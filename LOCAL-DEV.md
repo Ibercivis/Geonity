@@ -109,6 +109,23 @@ to the console. Any token from a free Mapbox account, in `VITE_MAPBOX_TOKEN`, is
 The Flutter app signs in with an Ibercivis account as well. It is a **worked example** rather than
 something shipped: the point is that whoever wires up the next mobile client has one to read.
 
+### Before the first build
+
+**This app builds with Flutter 3.38.x, and no other release line.** The current stable cannot build
+it: Flutter raised its minimum to AGP 9.1.1 and `android/` pins AGP 8.11.1 with Gradle 8.14, and
+`flutter_quill` 11.5.0 stopped compiling against the framework in 3.44.0. Nothing enforces this, so
+a `flutter` from `PATH` is a coin toss — point at a 3.38.x SDK explicitly.
+
+A `pub get` on the wrong SDK rewrites `characters`, `material_color_utilities`, `meta`,
+`vector_math`, `matcher` and `test_api` in `pubspec.lock`. Those six are pinned by the Flutter SDK
+itself, so a diff that touches them is this project's SDK version being changed by accident. Revert
+it; do not commit it.
+
+`lib/config/secrets.dart` has to exist, and `lib/config/secrets.example.dart` is not enough on its
+own: the example omits `observationsApiKey`, which `lib/config/app_config.dart` reads, so a verbatim
+copy does not compile. An empty string is fine for it locally — the API ignores the `X-Api-Key`
+header it ends up in.
+
 Two `--dart-define`s turn it on, and `API_BASE_URL` points the app at a local API:
 
 ```sh
