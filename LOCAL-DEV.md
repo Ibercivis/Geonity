@@ -1,7 +1,7 @@
 # Running the Geonity clients locally
 
-The web app and the admin panel against an API on your own machine, with a small sample of data
-and **nothing copied from production**.
+The web app, the admin panel and the mobile app against an API on your own machine, with a small
+sample of data and **nothing copied from production**.
 
 The API, the data and the reasoning about why no production extract is needed are in
 [`Ibercivis/citsci-api`](https://github.com/Ibercivis/citsci-api), branch `federation`,
@@ -106,25 +106,75 @@ to the console. Any token from a free Mapbox account, in `VITE_MAPBOX_TOKEN`, is
 
 ## The mobile client
 
-**Not exercised, and not changed.** It still registers accounts through the API. Two things would
-be in the way, both of them debug-only:
+The Flutter app signs in with an Ibercivis account as well. It is a **worked example** rather than
+something shipped: the point is that whoever wires up the next mobile client has one to read.
 
-- `flutter/lib/config/app_config.dart` hard-codes `baseUrl` to `https://geonity.ibercivis.es`.
-  There is a `PRODUCTION` `--dart-define` in that file, but `baseUrl` does not read it, so the
-  switch is dead: pointing the app at a local API means editing the file, or giving `baseUrl` an
-  environment hole the way `vite.config.ts` now has one.
-- Android blocks cleartext HTTP by default from API 28, and
-  `android/app/src/debug/AndroidManifest.xml` does not override it, so even then
-  `http://10.0.2.2:8000` would be refused. That override belongs in the debug manifest, which does
-  not merge into a release build.
+Two `--dart-define`s turn it on, and `API_BASE_URL` points the app at a local API:
 
-Signing in with an Ibercivis account from the mobile app would follow the web app: start the flow
-with PKCE, receive the code at the app's own scheme, and send the code and verifier to
-`POST /api/users/auth/ibercivis/`. The API redeems with the single `IBERCIVIS_ACCOUNT_REDIRECT_URI`,
-so it would have to accept the mobile redirect URI too, from a short allowed list.
+```sh
+cd flutter
+flutter run \
+  --dart-define=API_BASE_URL=http://geonity-api.localhost:8080 \
+  --dart-define=IBERCIVIS_ACCOUNT_ISSUER=http://broker.localhost:8080/realms/citsci \
+  --dart-define=IBERCIVIS_ACCOUNT_CLIENT_ID=geonity
+```
 
-None of this is done here, because there is no Flutter SDK on the machine this was written on and
-an unverified change to a shipping mobile app is worth less than a note saying what it would be.
+With both of the last two set, **"Continuar con una cuenta de Ibercivis"** appears on the login
+screen, under the same paragraph the web app shows: an address with no account here gets a new and
+separate Geonity account, and an address that already has one is refused. Without them the button is
+not shown and nothing else changes. The email-and-password sign-in and the Google button are
+untouched either way.
+
+What happens when it is pressed:
+
+- The sign-in happens in the **system browser** — a Custom Tab on Android, an
+  `ASWebAuthenticationSession` on iOS — and never in a WebView. `flutter_appauth` puts the PKCE
+  challenge in the request and keeps the verifier.
+- The browser hands the authorization code back at `es.ibercivis.geonity:/oauth2redirect`, a scheme
+  of the app's own, registered in `android/app/build.gradle.kts` and in `ios/Runner/Info.plist`.
+- The app sends that code, the verifier and that redirect URI to
+  `POST /api/users/auth/ibercivis/`, and stores the `key` it gets back. **The client secret and the
+  ID token stay on the API**; the app reads neither.
+
+So the API has to serve that callback as well as the web app's, and it is told both — see
+`IBERCIVIS_ACCOUNT_MOBILE_REDIRECT_URI` in the API's `LOCAL-DEV.md`. A `redirect_uri` outside the
+two is refused before the code is redeemed.
+
+**Signing out leaves the browser session alone.** The app forgets its `key`, and the service's own
+session survives in the system browser — so the next sign-in may not ask for a password again. That
+is the browser's session, not this app's, and nothing here ends it.
+
+### Reaching the service from a device
+
+The addresses above are names under `.localhost`, and the ID token names the issuer the API
+expects, so **the app has to reach the service at that same string** — not at some other address
+for the same host.
+
+- **An iOS simulator** shares the Mac's network stack and resolver, and macOS resolves every name
+  under `.localhost` to the loopback. The command above works as it stands.
+- **An Android emulator** resolves neither. It needs the host's ports forwarded onto its own
+  loopback, and the two names in its `hosts` file, which an image without Google Play allows:
+
+  ```sh
+  adb reverse tcp:8080 tcp:8080
+  adb root && adb remount
+  adb shell "echo '127.0.0.1 broker.localhost geonity-api.localhost' >> /system/etc/hosts"
+  ```
+
+  Plain HTTP is allowed in debug builds only, by `android/app/src/debug/AndroidManifest.xml`; a
+  release build still refuses it.
+- **A physical device** cannot get there at all without changing the stack that serves those two
+  addresses: it would need both of them on names it resolves to the development machine, and that
+  stack is in [`Ibercivis/citsci-federation`](https://github.com/Ibercivis/citsci-federation).
+
+**None of this was run.** There was no Flutter SDK where it was written, so the Dart code is
+unexercised and so are the three paths above. The API's half has tests, and so does the service's.
+
+### Registration is still open
+
+`POST /api/users/registration/` and `POST /api/users/auth/google/` are unchanged, and the app's own
+sign-up screen and Google button still use them. Closing mobile registration is a separate change
+and is not this one.
 
 ## Known issues
 

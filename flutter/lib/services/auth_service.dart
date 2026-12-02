@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config/app_config.dart';
 import '../config/secrets.dart';
+import 'ibercivis_account.dart';
 import 'locale_service.dart';
 
 class AuthService {
@@ -305,6 +306,66 @@ class AuthService {
       debugPrint('Google login exception: $e');
       debugPrint('Google login stacktrace: $stack');
       return 'Error de conexión: $e';
+    }
+  }
+
+  /// Signs in with an Ibercivis account and exchanges the code with the backend.
+  /// Returns null on success, or an error string on failure.
+  ///
+  /// The browser's half is `ibercivis_account.dart`; this is the API's half. What
+  /// comes back is the same `key` `login` above stores, and no token from the
+  /// service passes through here. `LOCAL-DEV.md` has the whole flow.
+  Future<String?> loginWithIbercivis() async {
+    final IbercivisAccountCode signIn;
+    try {
+      signIn = await startIbercivisAccountSignIn();
+    } on IbercivisAccountCancelled {
+      return 'Inicio de sesión cancelado';
+    } catch (e) {
+      debugPrint('Ibercivis account authorization failed: $e');
+      return 'No se ha podido iniciar sesión con tu cuenta de Ibercivis. Inténtalo de nuevo.';
+    }
+
+    try {
+      final response = await http.post(
+        Uri.parse('${AppConfig.apiUrl}/users/auth/ibercivis/'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept-Language': LocaleService.acceptLanguage,
+        },
+        body: jsonEncode({
+          'code': signIn.code,
+          'code_verifier': signIn.codeVerifier,
+          // Named, because the backend serves more than one callback.
+          'redirect_uri': signIn.redirectUri,
+        }),
+      ).timeout(const Duration(seconds: 15));
+
+      if (response.statusCode == 200) {
+        final key = jsonDecode(response.body)['key'];
+        if (key != null) {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString(keyStorageKey, key);
+          return null; // success
+        }
+      }
+
+      // The backend refuses an address an account here already holds, and says so
+      // under `email`, which nothing posted above carries. So this refusal is told
+      // apart by where it arrives rather than by the words it arrives in.
+      if (response.statusCode == 400) {
+        final body = jsonDecode(utf8.decode(response.bodyBytes));
+        if (body is Map && body['email'] != null) {
+          return 'Ya hay una cuenta de Geonity con esta dirección de correo, '
+              'así que no se ha creado otra. Inicia sesión con esa dirección y su contraseña.';
+        }
+      }
+
+      debugPrint('Ibercivis account login error: ${response.statusCode} ${response.body}');
+      return 'No se ha podido iniciar sesión con tu cuenta de Ibercivis. Inténtalo de nuevo.';
+    } catch (e) {
+      debugPrint('Ibercivis account login exception: $e');
+      return 'Error de conexión';
     }
   }
 

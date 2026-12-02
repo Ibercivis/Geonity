@@ -98,6 +98,12 @@ dependencies:
 
   # Google Sign-In
   google_sign_in: ^6.2.1
+
+  # Signing in with an Ibercivis account: AppAuth, for the authorization request
+  # in the system browser. Held below 13, whose Dart and Flutter floors are above
+  # this project's.
+  flutter_appauth: ^12.1.0
+
   flutter_quill: ^11.5.0
   flutter_quill_delta_from_html: ^1.5.3
   vsc_quill_delta_to_html: ^1.0.5
