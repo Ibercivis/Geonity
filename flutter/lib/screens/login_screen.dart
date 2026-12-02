@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../l10n/app_localizations.dart';
 import '../services/auth_service.dart';
+import '../services/ibercivis_account.dart';
 import 'consent_screen.dart';
 import 'forgot_password_screen.dart';
 import 'home_screen.dart';
@@ -81,6 +82,31 @@ class _LoginScreenState extends State<LoginScreen> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(error), backgroundColor: Colors.red),
+      );
+    }
+  }
+
+  Future<void> _handleIbercivisLogin() async {
+    setState(() => _isLoading = true);
+
+    final error = await _authService.loginWithIbercivis();
+
+    // Guarded, unlike the handlers above: this one waits on the system browser,
+    // so the screen may be gone by the time it answers.
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (error == null) {
+      await _navigateAfterLogin();
+    } else {
+      // Long enough to be read: this is where somebody who already has a Geonity
+      // account with that address is told so, and told what to do instead.
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 8),
+        ),
       );
     }
   }
@@ -249,7 +275,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 12),
 
-                  if (!Platform.isIOS) ...[
+                  if (ibercivisAccountEnabled || !Platform.isIOS) ...[
                     Row(
                       children: [
                         const Expanded(child: Divider()),
@@ -264,6 +290,45 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                     ),
                     const SizedBox(height: 12),
+                  ],
+
+                  // Signing in with an Ibercivis account. On both platforms,
+                  // unlike the Google button below, and off entirely in a build
+                  // that was given no service to reach.
+                  if (ibercivisAccountEnabled) ...[
+                    SizedBox(
+                      height: 52,
+                      child: OutlinedButton(
+                        onPressed: _isLoading ? null : _handleIbercivisLogin,
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(color: colorScheme.outline),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: const Text(
+                          'Continuar con una cuenta de Ibercivis',
+                          style: TextStyle(fontSize: 15),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    // Before the choice, not after it: an address that already has
+                    // a Geonity account is refused, and an address that does not
+                    // gets a new and separate one.
+                    Text(
+                      'Si entras así con una dirección de correo que no tiene cuenta aquí, '
+                      'se crea una cuenta de Geonity nueva y aparte. Si ya tienes una cuenta '
+                      'con esa dirección, inicia sesión arriba con su contraseña.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+
+                  if (!Platform.isIOS) ...[
                     SizedBox(
                       height: 52,
                       child: OutlinedButton.icon(

@@ -37,6 +37,14 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // The scheme an Ibercivis account sign-in comes back at, read by AppAuth's
+        // redirect activity. It is the application id above, and the same string
+        // as AppConfig.ibercivisAccountRedirectUri and the iOS Info.plist entry.
+        manifestPlaceholders.putAll(
+            mapOf(
+                "appAuthRedirectScheme" to "es.ibercivis.geonity"
+            )
+        )
     }
 
     signingConfigs {

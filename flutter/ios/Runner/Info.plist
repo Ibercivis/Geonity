@@ -32,6 +32,18 @@
 				<string>com.googleusercontent.apps.196939700044-eeilnpn18dhdnabvss9em576iqtrbu6n</string>
 			</array>
 		</dict>
+		<dict>
+			<!-- The same scheme as the Android placeholder in
+			     app/build.gradle.kts. The bundle identifier here is
+			     com.ibercivis.geonity, but only ibercivis.es is a domain the
+			     foundation holds, so it reverses that one instead. -->
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>es.ibercivis.geonity</string>
+			</array>
+		</dict>
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
