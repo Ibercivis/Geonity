@@ -115,7 +115,7 @@ Two `--dart-define`s turn it on, and `API_BASE_URL` points the app at a local AP
 cd flutter
 flutter run \
   --dart-define=API_BASE_URL=http://geonity-api.localhost:8080 \
-  --dart-define=IBERCIVIS_ACCOUNT_ISSUER=http://broker.localhost:8080/realms/citsci \
+  --dart-define=IBERCIVIS_ACCOUNT_ISSUER=https://broker.localtest.me:8443/realms/citsci \
   --dart-define=IBERCIVIS_ACCOUNT_CLIENT_ID=geonity
 ```
 
@@ -146,26 +146,39 @@ is the browser's session, not this app's, and nothing here ends it.
 
 ### Reaching the service from a device
 
-The addresses above are names under `.localhost`, and the ID token names the issuer the API
-expects, so **the app has to reach the service at that same string** — not at some other address
-for the same host.
+The sign-in service is served over **HTTPS**, at a name under `localtest.me` and with a certificate
+from the local stack's own certificate authority; the API is at a name under `.localhost`, over
+plain HTTP. The ID token names the issuer the API expects, so **the app has to reach the service at
+that same string** — not at some other address for the same host.
 
-- **An iOS simulator** shares the Mac's network stack and resolver, and macOS resolves every name
-  under `.localhost` to the loopback. The command above works as it stands.
-- **An Android emulator** resolves neither. It needs the host's ports forwarded onto its own
-  loopback, and the two names in its `hosts` file, which an image without Google Play allows:
+Two things have to hold wherever the app runs. Both names have to resolve to the machine the stack
+runs on; and that certificate authority has to be trusted both by the system browser, which shows
+the sign-in page, and by the app itself, which fetches the service's discovery document. The
+certificate is `proxy/data/ca/root.crt` in
+[`Ibercivis/citsci-federation`](https://github.com/Ibercivis/citsci-federation), whose README says
+how a Mac trusts it — a simulator or an emulator keeps a store of its own and inherits nothing from
+the Mac.
+
+- **An iOS simulator** shares the Mac's network stack and resolver: `localtest.me` resolves to the
+  loopback through public DNS, and macOS resolves every name under `.localhost` to it as well. The
+  command above works as it stands, once the authority is trusted on the simulator.
+- **An Android emulator** reaches its own loopback rather than the Mac's, so the host's two ports
+  have to be forwarded onto it, and `geonity-api.localhost` put in its `hosts` file, which an image
+  without Google Play allows:
 
   ```sh
-  adb reverse tcp:8080 tcp:8080
+  adb reverse tcp:8443 tcp:8443   # the sign-in service
+  adb reverse tcp:8080 tcp:8080   # the API
   adb root && adb remount
-  adb shell "echo '127.0.0.1 broker.localhost geonity-api.localhost' >> /system/etc/hosts"
+  adb shell "echo '127.0.0.1 geonity-api.localhost' >> /system/etc/hosts"
   ```
 
-  Plain HTTP is allowed in debug builds only, by `android/app/src/debug/AndroidManifest.xml`; a
-  release build still refuses it.
-- **A physical device** cannot get there at all without changing the stack that serves those two
-  addresses: it would need both of them on names it resolves to the development machine, and that
-  stack is in [`Ibercivis/citsci-federation`](https://github.com/Ibercivis/citsci-federation).
+  `localtest.me` needs no line of its own: public DNS already answers for it. Plain HTTP to the API
+  is allowed in debug builds only, by `android/app/src/debug/AndroidManifest.xml`; a release build
+  still refuses it.
+- **A physical device** cannot get there at all without changing the stack that serves those
+  addresses: it would need them on names it resolves to the development machine, and that stack is
+  in [`Ibercivis/citsci-federation`](https://github.com/Ibercivis/citsci-federation).
 
 **None of this was run.** There was no Flutter SDK where it was written, so the Dart code is
 unexercised and so are the three paths above. The API's half has tests, and so does the service's.
