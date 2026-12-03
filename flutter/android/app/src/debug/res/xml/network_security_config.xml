@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Debug builds only. This file is in src/debug/, so no release build is ever
+  built against it and there is nothing to remember to turn off again.
+
+  Two allowances a development machine needs and a phone refuses by default:
+
+  * Plain HTTP, refused since API 28. The local API is served over it.
+  * Certificates signed by an authority the person installed themselves,
+    ignored since API 24 unless an application opts in. The local sign-in
+    service is served over HTTPS with a certificate from the local stack's own
+    authority, and this app fetches that service's discovery document itself —
+    over the platform's HTTP stack, through AppAuth, which reads this file.
+    Chrome trusts a user-installed authority without being asked, so the
+    sign-in page itself would load either way; the discovery call is what fails
+    without this.
+
+  The release defaults are restated below rather than inherited, because an
+  application that declares this file at all declares the whole base
+  configuration: android:usesCleartextTraffic in the manifest is ignored from
+  API 24 up once it is present.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
