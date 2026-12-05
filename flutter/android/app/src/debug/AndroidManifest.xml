@@ -4,9 +4,10 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- A local API and a local sign-in service are reached over plain HTTP, which
-         Android has refused by default since API 28. This file is merged into debug
-         builds only, so no release build is affected: there is nothing to remember
-         to turn off again. -->
-    <application android:usesCleartextTraffic="true"/>
+    <!-- A local API over plain HTTP, and a local sign-in service whose certificate
+         is signed by an authority the person installed themselves. Both are
+         refused by default; res/xml/network_security_config.xml allows them and
+         says why. This file is merged into debug builds only, so no release build
+         is affected. -->
+    <application android:networkSecurityConfig="@xml/network_security_config"/>
 </manifest>

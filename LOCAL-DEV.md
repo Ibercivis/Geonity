@@ -174,14 +174,63 @@ the Mac.
   ```
 
   `localtest.me` needs no line of its own: public DNS already answers for it. Plain HTTP to the API
-  is allowed in debug builds only, by `android/app/src/debug/AndroidManifest.xml`; a release build
-  still refuses it.
-- **A physical device** cannot get there at all without changing the stack that serves those
-  addresses: it would need them on names it resolves to the development machine, and that stack is
-  in [`Ibercivis/citsci-federation`](https://github.com/Ibercivis/citsci-federation).
+  is allowed in debug builds only, by `android/app/src/debug/res/xml/network_security_config.xml`;
+  a release build still refuses it.
+- **A physical device** needs the same two things, and gets them without rooting anything. See
+  below: that is the path this section was written from.
 
-**None of this was run.** There was no Flutter SDK where it was written, so the Dart code is
-unexercised and so are the three paths above. The API's half has tests, and so does the service's.
+#### On a physical Android device
+
+Run once, with the device on wireless `adb`. Nothing here needs root.
+
+The API has to be served at a name the phone can resolve. `.localhost` is not one — Android
+answers `unknown host` for it, where `localtest.me` is public DNS pointing at the loopback and
+resolves anywhere. The stack in
+[`Ibercivis/citsci-federation`](https://github.com/Ibercivis/citsci-federation) takes the address
+from the shell for this one run, so nothing about it changes for everybody else:
+
+```sh
+GEONITY_API_BASE_URL=http://geonity-api.localtest.me:8080 pnpm apps:up
+```
+
+Then put the two ports on the phone's own loopback, which is where both names now resolve:
+
+```sh
+adb reverse tcp:8443 tcp:8443   # the sign-in service
+adb reverse tcp:8080 tcp:8080   # the API
+```
+
+Then install the stack's certificate authority as a **user** certificate on the phone:
+`proxy/data/ca/root.crt` from
+[`Ibercivis/citsci-federation`](https://github.com/Ibercivis/citsci-federation), pushed to the
+device and installed under Settings → Security and privacy → More security and privacy →
+Encryption and credentials → Install a certificate → CA certificate. It appears as *Caddy Local
+Authority*. Installing it needs the screen lock's PIN, so it is a person's step and not a script's.
+
+A user certificate is ignored by an application unless it opts in, which
+`android/app/src/debug/res/xml/network_security_config.xml` does for debug builds only. Chrome
+trusts one without being asked, so the sign-in page would have loaded either way; the call that
+fails without it is this app's own fetch of the discovery document, which goes over the platform's
+HTTP stack.
+
+Finally, build with the API on the same name the stack now serves:
+
+```sh
+cd flutter
+flutter run \
+  --dart-define=API_BASE_URL=http://geonity-api.localtest.me:8080 \
+  --dart-define=IBERCIVIS_ACCOUNT_ISSUER=https://broker.localtest.me:8443/realms/citsci \
+  --dart-define=IBERCIVIS_ACCOUNT_CLIENT_ID=geonity
+```
+
+Two things to expect while testing, neither of them a defect. The sign-in service ends the
+authorization attempt after a few minutes, so a slow run gets *"Your login attempt timed out"* and
+has to start again. And once it has signed you in, it keeps that session in the browser: the next
+attempt returns a code without showing a page at all, which is the browser's session rather than
+this app's.
+
+**The two paths above it are still unexercised.** The iOS simulator and the Android emulator were
+not run; only this one was, on a Pixel 9a.
 
 ### Registration is still open
 
