@@ -43,6 +43,7 @@
 
 ### 1.4 Cierre de sesión
 - [ ] Logout desde el menú de usuario → redirige a `/login`
+- [ ] Tras entrar con la cuenta de Ibercivis, Logout cierra también la sesión de Ibercivis: vuelve a `/` sin pedir confirmación, y el siguiente "Inicia sesión con tu cuenta de Ibercivis" pide la contraseña
 - [ ] Tras logout, intentar acceder a `/` redirige a `/login`
 - [ ] Tras logout, volver al navegador (back) no permite acceder
 

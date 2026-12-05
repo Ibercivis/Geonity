@@ -1,6 +1,6 @@
 import { api } from '@/lib/axios'
 import type { IbercivisAccountCode } from '@/lib/ibercivis-account'
-import type { AuthResponse, LoginCredentials, User, UserProfile } from '@/types'
+import type { AuthResponse, LoginCredentials, LogoutResponse, User, UserProfile } from '@/types'
 
 export const authApi = {
   login: (data: LoginCredentials) =>
@@ -38,4 +38,7 @@ export const authApi = {
   /** The API redeems the code the Ibercivis sign-in brought back, and answers with its own token. */
   loginWithIbercivis: (code: IbercivisAccountCode) =>
     api.post<AuthResponse>('/users/auth/ibercivis/', code).then((r) => r.data),
+
+  /** Deletes the token on the server. */
+  logout: () => api.post<LogoutResponse>('/users/authentication/logout/').then((r) => r.data),
 }

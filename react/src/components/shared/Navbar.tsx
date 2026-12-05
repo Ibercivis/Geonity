@@ -35,9 +35,16 @@ export function Navbar() {
   const { user, logout } = useAuthStore()
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    // The server deletes the token first. The token in localStorage is cleared even if that call fails.
+    const ibercivisSignOutUrl = await authApi.logout().then(
+      (r) => r.ibercivis_sign_out_url,
+      () => undefined,
+    )
     logout()
-    navigate('/login')
+    // The Ibercivis sign-out comes back to the home page on its own.
+    if (ibercivisSignOutUrl) window.location.assign(ibercivisSignOutUrl)
+    else navigate('/login')
   }
 
   const changeLanguage = (code: string) => {

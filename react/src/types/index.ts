@@ -9,6 +9,12 @@ export interface AuthResponse {
   key: string
 }
 
+/** What the API answers a sign-out with. */
+export interface LogoutResponse {
+  /** Present when this token came from an Ibercivis sign-in: the Ibercivis sign-out to visit. */
+  ibercivis_sign_out_url?: string
+}
+
 export interface User {
   pk: number
   email: string
