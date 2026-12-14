@@ -364,7 +364,7 @@ class AuthService {
           email: body['email'] as String,
         );
         if (!await confirmLink(offer)) {
-          return 'No se ha vinculado ninguna cuenta. Puedes iniciar sesión con esa dirección y su contraseña.';
+          return 'No se ha vinculado ninguna cuenta. Puedes seguir entrando en ella como hasta ahora.';
         }
         final accepted = await http.post(
           Uri.parse('${AppConfig.apiUrl}/users/auth/ibercivis/link/'),
