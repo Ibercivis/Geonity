@@ -5,4 +5,9 @@ class Secrets {
 
   // Web Client ID from the Google Console (OAuth 2.0 → type "Web application")
   static const String googleWebClientId = 'YOUR_WEB_CLIENT_ID.apps.googleusercontent.com';
+
+  // The mobile client's key for the API this build talks to. It has to match
+  // CLIENT_API_KEY_MOBILE in that API's environment, or sending an observation
+  // is answered with 403 "Invalid or missing API key."
+  static const String observationsApiKey = 'YOUR_OBSERVATIONS_API_KEY_HERE';
 }

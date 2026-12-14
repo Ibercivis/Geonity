@@ -121,10 +121,10 @@ A `pub get` on the wrong SDK rewrites `characters`, `material_color_utilities`, 
 itself, so a diff that touches them is this project's SDK version being changed by accident. Revert
 it; do not commit it.
 
-`lib/config/secrets.dart` has to exist, and `lib/config/secrets.example.dart` is not enough on its
-own: the example omits `observationsApiKey`, which `lib/config/app_config.dart` reads, so a verbatim
-copy does not compile. An empty string is fine for it locally — the API ignores the `X-Api-Key`
-header it ends up in.
+`lib/config/secrets.dart` has to exist: copy `lib/config/secrets.example.dart` over it. The map
+stays blank without a Mapbox token, as above, and `observationsApiKey` has to be `dev-mobile`
+locally — that is `CLIENT_API_KEY_MOBILE` in the API's `compose.yaml`, and the API refuses to
+create an observation whose `X-Api-Key` matches neither of its two client keys.
 
 Two `--dart-define`s turn it on, and `API_BASE_URL` points the app at a local API:
 
