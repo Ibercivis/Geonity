@@ -6,7 +6,9 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  // Frozen bundles and historical source copies are evidence, not lint inputs.
+  // Keep src, dev-ui, tests, scripts and live configuration in the normal scope.
+  globalIgnores(['dist', 'audit/**']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

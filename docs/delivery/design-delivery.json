@@ -1,0 +1,2978 @@
+{
+  "date": "2026-12-14 Europe/Madrid",
+  "status": "verified and consolidated in four selective local commits; push pending technical clearance and final product authorization",
+  "destination": "Ibercivis/Geonity refs/heads/design",
+  "preparationBranch": "prepare/geonity-design-20261214",
+  "base": "d9ff32aa75c41d668f8baac13fefb19986601891",
+  "count": 423,
+  "candidateCount": 504,
+  "groupNames": {
+    "1": "React",
+    "2": "Flutter",
+    "3": "Tools and configuration",
+    "4": "Documentation"
+  },
+  "hashPolicy": "SHA-256 of LF-normalized valid UTF-8 text without NUL; binary bytes unchanged. Self digest omitted. This is the complete delta against base; unchanged base files are inherited.",
+  "excluded": "Original historical commits/real test catalog; Admin/API delta; actual configuration/secrets; caches/builds; recovery; massive captures; historical/private inventories and security dossiers",
+  "files": [
+    {
+      "path": ".gitignore",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 364,
+      "sha256": "da28764151397a272759ba564afd010c850c7ccf24d6809024f8288dd6acab8a"
+    },
+    {
+      "path": ".vscode/settings.json",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 173,
+      "sha256": "1b3cefb19746598900ecc1660ec8506c52a8f92fc4de82c1cfd2f02150aaeb28"
+    },
+    {
+      "path": "AGENTS.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 5766,
+      "sha256": "10e7b7a43e0737c9fa1c9eca3b337d0d9b5248b2e22dc0b734c16420a9e2dcd9"
+    },
+    {
+      "path": "README.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1330,
+      "sha256": "41a42607d8e7ae3603e832e3d99efe8314cdfb8a18d7e2864013602078a68290"
+    },
+    {
+      "path": "SESSION_HANDOFF.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 87,
+      "sha256": "9f43fa428e46f09b0365f0b72d0bc120ec0b2023a1aec0842832707d01d9dfa2"
+    },
+    {
+      "path": "analysis_options.yaml",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 251,
+      "sha256": "4f9c927171d83ad62ab6e742ddb3d7d5b37b0bc1d694c99832112b794823b3f7"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 16400,
+      "sha256": "af6b0620c879ab71325d1cf1b9fa10d17f120c7204b81b07feccc0d943ad727f"
+    },
+    {
+      "path": "docs/BACKEND_CONTRACTS.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 13154,
+      "sha256": "73196d366e7fa4b463749451ebdad9702570b702c7832c9f076529a5ad748484"
+    },
+    {
+      "path": "docs/BACKLOG.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 31052,
+      "sha256": "0aa030d9c194739e4630a0559922d61e389b8c127739145cfa9e89a6b339283e"
+    },
+    {
+      "path": "docs/DECISIONS.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 30967,
+      "sha256": "62d1a9b2c6ef37593050a409e551737ef9374fa58d28e3acb1ac8f2a395c7ea4"
+    },
+    {
+      "path": "docs/DESIGN_SYSTEM.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 31762,
+      "sha256": "89cd07a819b71b38cdfd79c8ce17a275a4d8a9cd0ae4cbd8b49ed543efd07b22"
+    },
+    {
+      "path": "docs/DEVELOPMENT.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 7091,
+      "sha256": "84a58f77ba62b1e6e1690ab453d1b7cd85780e53f9434a0be6dbf458a7a969f9"
+    },
+    {
+      "path": "docs/PERFORMANCE.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 23173,
+      "sha256": "9bc4bfba7e14bb70d76edf89f38059d35391bab2f43c539b139e3021e8bf1d5c"
+    },
+    {
+      "path": "docs/PRODUCT.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 15408,
+      "sha256": "a450a0d6558ece8fa1b84673889a51e0d22cbb37942c721975c10426ac70f9d3"
+    },
+    {
+      "path": "docs/TECHNOLOGY_CATALOG.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 66506,
+      "sha256": "630a02ed07f9d91310fb67a6e8423db05a12911053933a878d992ef0dfe9c342"
+    },
+    {
+      "path": "docs/context/DESIGN_DELIVERY_2026_12_14.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 7635,
+      "sha256": "9202bfe0ba7a4364c549b0d8b30562e80f8ee94849938ecacc86c80498455cff"
+    },
+    {
+      "path": "docs/context/FLUTTER_STATE.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1275,
+      "sha256": "1f7ba32d206f9671c88411c28eeba3a490b260d5ed6bae0b6845d0487245c0d0"
+    },
+    {
+      "path": "docs/context/REACT_STATE.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1328,
+      "sha256": "dc60a669462034e74f5090b245d895519cce72ac4fb855c5d0937bfdb07264fd"
+    },
+    {
+      "path": "docs/context/SCIENTIFIC_MAPS_AUDIT_2026_12_13.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 32841,
+      "sha256": "0f416693e6807b8e1fa949075a9207da75f4da4b1d9a6ca1ca3c1e4f0d9e73a0"
+    },
+    {
+      "path": "docs/context/SESSION_HANDOFF.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2428,
+      "sha256": "e173cb2f0985206a0a15212ba5dd8ed93c3ec6815a261ab45b6707d44e490edd"
+    },
+    {
+      "path": "docs/delivery/design-delivery.json",
+      "group": 4,
+      "digest": "self omitted; complete blob recorded by Git"
+    },
+    {
+      "path": "docs/tasks/SCIENTIFIC_MAPS_HANDOFF.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 6853,
+      "sha256": "47cab5e3be5a91664ccdd3d22f81270bbcd0f7d25adb8eb818e4bae26ceefcf3"
+    },
+    {
+      "path": "flutter/.gitignore",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1021,
+      "sha256": "02ab00ec5d4a410a216d3c6156c1037a79a307d3901bc4878e7e8a392f346804"
+    },
+    {
+      "path": "flutter/AGENTS.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 5252,
+      "sha256": "8d0ae86c0f4cf098c8a4bba7dea45e09a895a7100062708d6059ba2548a4cff6"
+    },
+    {
+      "path": "flutter/README.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2121,
+      "sha256": "c739bf5c5a2d8b64bfbc4d547c0ee69d020b443b60ab7deae4410388275a835d"
+    },
+    {
+      "path": "flutter/analysis_options.yaml",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1546,
+      "sha256": "403d2c563287e55f12ff36526c0eeebec0510f7bf1a7b18a44bb6fef89cf7661"
+    },
+    {
+      "path": "flutter/android/.gitignore",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 444,
+      "sha256": "f52bf9e6a83f9666c75f6a0d51547cb6f665bbdcb8cb250cd2184cf497eae27f"
+    },
+    {
+      "path": "flutter/android/app/build.gradle.kts",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3217,
+      "sha256": "9f465418a592fd985230bc14c889bfb02a84c58912bd828d3e98d896376bbe67"
+    },
+    {
+      "path": "flutter/android/app/src/main/AndroidManifest.xml",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3431,
+      "sha256": "053fcbfef5cfd65d63bea63bbc952eae4f62566d835e13536158333e840691d0"
+    },
+    {
+      "path": "flutter/android/app/src/main/kotlin/es/ibercivis/geonity/MainActivity.kt",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2768,
+      "sha256": "95bee5ef1ff38be072933072edabfad8f3f14333159a837c57bc67fd06930456"
+    },
+    {
+      "path": "flutter/android/app/src/main/res/animator/geonity_blue_acceleration.xml",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 312,
+      "sha256": "0fc5f23d529a31a40711a7f19fcca5eabbd5369a48041972a5f4725e9fffeaaf"
+    },
+    {
+      "path": "flutter/android/app/src/main/res/animator/geonity_blue_cruise.xml",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 380,
+      "sha256": "70564c2c9d3f18748c0058cb3057455cd74758aee0c7a3fd0974a8389e0b884f"
+    },
+    {
+      "path": "flutter/android/app/src/main/res/drawable-hdpi/geonity_launch_logo.png",
+      "group": 2,
+      "kind": "binary",
+      "normalizedBytes": 21644,
+      "sha256": "a8077e82c1173029f5dd929a30db25049b673baf76141a67a81b7acb29287136"
+    },
+    {
+      "path": "flutter/android/app/src/main/res/drawable-mdpi/geonity_launch_logo.png",
+      "group": 2,
+      "kind": "binary",
+      "normalizedBytes": 12960,
+      "sha256": "d4e239bfcd0a9e2b71deca8bf04b03128f7d19af7f30d70db5eb0dd42a6003d0"
+    },
+    {
+      "path": "flutter/android/app/src/main/res/drawable-v21/launch_background.xml",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 287,
+      "sha256": "c31f974e757783cc03d38794b5656a71fa69acf95ba52bcd3b011b97f8ec1181"
+    },
+    {
+      "path": "flutter/android/app/src/main/res/drawable-v31/geonity_launch_animated.xml",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 378,
+      "sha256": "edc403275900b8475c4120ce687c1e9ffede617040159fba59e70c9bbbffdf4c"
+    },
+    {
+      "path": "flutter/android/app/src/main/res/drawable-v31/geonity_launch_vector.xml",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3075,
+      "sha256": "5a58c0aaccba7e808485000d5ce72141c38c232454c2c294aea0efcf64c24117"
+    },
+    {
+      "path": "flutter/android/app/src/main/res/drawable-v31/geonity_launch_wordmark.xml",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 16657,
+      "sha256": "148e2fbdc6d9b011979dd07973564a071752d5acce40523fafd7bdde3d1c935d"
+    },
+    {
+      "path": "flutter/android/app/src/main/res/drawable-xhdpi/geonity_launch_logo.png",
+      "group": 2,
+      "kind": "binary",
+      "normalizedBytes": 31543,
+      "sha256": "1db2d0d107a060344856f75bc2dc2b3a55e32d8fc4168705a1462cec977b46bb"
+    },
+    {
+      "path": "flutter/android/app/src/main/res/drawable-xxhdpi/geonity_launch_logo.png",
+      "group": 2,
+      "kind": "binary",
+      "normalizedBytes": 53216,
+      "sha256": "4183973170d97d0c3c2472d0b2c4e36378441b8d8ef397a3933f95d755633a3b"
+    },
+    {
+      "path": "flutter/android/app/src/main/res/drawable-xxxhdpi/geonity_launch_logo.png",
+      "group": 2,
+      "kind": "binary",
+      "normalizedBytes": 79917,
+      "sha256": "9aa8b9020939b1227b8db3e954581a670be5645db91683f308347c189f546cf5"
+    },
+    {
+      "path": "flutter/android/app/src/main/res/drawable/launch_background.xml",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 287,
+      "sha256": "c31f974e757783cc03d38794b5656a71fa69acf95ba52bcd3b011b97f8ec1181"
+    },
+    {
+      "path": "flutter/android/app/src/main/res/interpolator/geonity_blue_acceleration.xml",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3943,
+      "sha256": "c8e33f093adc27580d25793ae00afc15fadf267947f83cc2f75cd35cdea2673d"
+    },
+    {
+      "path": "flutter/android/app/src/main/res/values-night-v31/styles.xml",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1245,
+      "sha256": "22643b9b5315d47922ae686ecd790fc099b7e817ce0adc7ac154c48aed768c07"
+    },
+    {
+      "path": "flutter/android/app/src/main/res/values-night/styles.xml",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 893,
+      "sha256": "dda48547403ea46220af0f01a3fbd5ef63e684e48b666b0af85e9b2c3e4931a4"
+    },
+    {
+      "path": "flutter/android/app/src/main/res/values-v31/styles.xml",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1245,
+      "sha256": "22643b9b5315d47922ae686ecd790fc099b7e817ce0adc7ac154c48aed768c07"
+    },
+    {
+      "path": "flutter/android/app/src/main/res/values/styles.xml",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 893,
+      "sha256": "dda48547403ea46220af0f01a3fbd5ef63e684e48b666b0af85e9b2c3e4931a4"
+    },
+    {
+      "path": "flutter/android/app/src/profile/AndroidManifest.xml",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 517,
+      "sha256": "2f2d076085b59c422d660bb017b6e1ddfffb543d74eb524c396875f491b9ac74"
+    },
+    {
+      "path": "flutter/android/gradle.properties",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 320,
+      "sha256": "4922e39cd2ea910bd97156fd4320b0be9217df262fc45435ce408bad534a20d0"
+    },
+    {
+      "path": "flutter/android/gradle/wrapper/gradle-wrapper.jar",
+      "group": 2,
+      "kind": "binary",
+      "normalizedBytes": 53636,
+      "sha256": "16caeaf66d57a0d1d2087fef6a97efa62de8da69afa5b908f40db35afc4342da"
+    },
+    {
+      "path": "flutter/android/gradlew",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4971,
+      "sha256": "ec56c02543666d92d9ac5ae7fcc48f88ce4de0deb8b7f9b39928ca46f68c1b2b"
+    },
+    {
+      "path": "flutter/android/gradlew.bat",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2314,
+      "sha256": "f4f428c5626b3d90cef3bd4e7fd3ad3ea5760442db8c09d586b5bfe031dbe5e3"
+    },
+    {
+      "path": "flutter/assets/changelog/debug/.gitkeep",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "path": "flutter/assets/onboarding/01-earth.png",
+      "group": 2,
+      "kind": "binary",
+      "normalizedBytes": 1282532,
+      "sha256": "9d17df6c2a19e516987ce999328680bfa65773a902ec64369def109684f1a7f4"
+    },
+    {
+      "path": "flutter/assets/onboarding/02-explore.png",
+      "group": 2,
+      "kind": "binary",
+      "normalizedBytes": 1256820,
+      "sha256": "a40ed46785bd2db551152f6fc85a3cf41c49de19eebda392fca215289522a843"
+    },
+    {
+      "path": "flutter/assets/onboarding/03-observe.png",
+      "group": 2,
+      "kind": "binary",
+      "normalizedBytes": 1307662,
+      "sha256": "2c9fffd02a86653a3db45fb0799f1894f53944663d5d9c000ba1cbadcdfe438b"
+    },
+    {
+      "path": "flutter/assets/onboarding/04-create.png",
+      "group": 2,
+      "kind": "binary",
+      "normalizedBytes": 1266552,
+      "sha256": "b16387c9d603b03a30a561d47f08106d849715a7a8ab41f29577a80724603b5c"
+    },
+    {
+      "path": "flutter/assets/splash/Splash iOS.svg",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 19384,
+      "sha256": "03a226bc9adbbcf92d1c99f297811f6e439b6b65b45a0c9689517636d1829a91"
+    },
+    {
+      "path": "flutter/ios/Runner.xcodeproj/project.pbxproj",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 33066,
+      "sha256": "0d510d4a7d9fd4cd506df721820caf1584e8e0cca92d05acf8be91704a34b645"
+    },
+    {
+      "path": "flutter/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage.png",
+      "group": 2,
+      "kind": "binary",
+      "normalizedBytes": 16113,
+      "sha256": "5acdb9e20327689606859808d562edfbdeae85223b0ac466c93d081dc2a81157"
+    },
+    {
+      "path": "flutter/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@2x.png",
+      "group": 2,
+      "kind": "binary",
+      "normalizedBytes": 38565,
+      "sha256": "1c536692c0590b2bcb45560cda5327eeeea73080c5e80a721bd6292b7c9dc83f"
+    },
+    {
+      "path": "flutter/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png",
+      "group": 2,
+      "kind": "binary",
+      "normalizedBytes": 62936,
+      "sha256": "682c4ccd1224b291b4052275440d81572d502821cb73bba2cdc9b7fa175400c5"
+    },
+    {
+      "path": "flutter/ios/Runner/Base.lproj/LaunchScreen.storyboard",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2734,
+      "sha256": "dd339df2d22f2b734901225cd5d34070d3d1d1cb14846fe8c12696e652817556"
+    },
+    {
+      "path": "flutter/ios/Runner/Info.plist",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3115,
+      "sha256": "f9e41c7527da49068983a156b69acf8d30fe97644416877c9c29e447506d4ade"
+    },
+    {
+      "path": "flutter/ios/Runner/Runner.entitlements",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 312,
+      "sha256": "a70fca9f763328befb811b61a4d0a218255d09c862ce08f578889b3240624dcb"
+    },
+    {
+      "path": "flutter/lib/config/community.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 667,
+      "sha256": "fd5802459379698c1d31c1ff34962535f95be97707d1c2348b85cb1524c45903"
+    },
+    {
+      "path": "flutter/lib/config/secrets.example.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 577,
+      "sha256": "fec666cae01dae0824b3e52ebb6fe9d062bdf7f79d110bfe2774aec7c30caece"
+    },
+    {
+      "path": "flutter/lib/l10n/app_en.arb",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 44504,
+      "sha256": "ab27d1fdfcc681d294c35eb7227d8d3c504ae45559c604e2158b96d7d067d47e"
+    },
+    {
+      "path": "flutter/lib/l10n/app_es.arb",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 48153,
+      "sha256": "e56fcd2b69e51d14cd357fb93c8c82fa1d90773f8147e256f6bc02e5808ae5ef"
+    },
+    {
+      "path": "flutter/lib/l10n/app_it.arb",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 47374,
+      "sha256": "7d439f5e1c3915bd776c819451a8ed75648ed5863f4144688d74f02e1dceccfc"
+    },
+    {
+      "path": "flutter/lib/l10n/app_localizations.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 139778,
+      "sha256": "1df20eee2d2b834c8784cb9ed433aff06a9342be8e2fed93706b0b01c15412ec"
+    },
+    {
+      "path": "flutter/lib/l10n/app_localizations_en.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 60693,
+      "sha256": "3bcf3b1e585b33c6a87ec354a808ce5d249a9b30dd9c3fd62c53d0be65174718"
+    },
+    {
+      "path": "flutter/lib/l10n/app_localizations_es.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 64473,
+      "sha256": "89817690caf7cc3b73f5fc88fb9f86ffcadf81eb2adc595686229ed739db4b22"
+    },
+    {
+      "path": "flutter/lib/l10n/app_localizations_it.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 63772,
+      "sha256": "33d1c23cb4f492e509fdc929168489ef6a7dd468d8ea22cf1c26862df39fc611"
+    },
+    {
+      "path": "flutter/lib/l10n/app_localizations_pt.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 63836,
+      "sha256": "e25495f2bc49a2bdab9e8508d897861ba9a5abe711b9390ce4e353b3960458b7"
+    },
+    {
+      "path": "flutter/lib/l10n/app_pt.arb",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 47529,
+      "sha256": "154159b35323ab229c92c8c83d2757e2c2f37fbeed5439c2b5ceac3dbd88dac2"
+    },
+    {
+      "path": "flutter/lib/main.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 7555,
+      "sha256": "f15f66fc2b0b3cd558af77025f56e191abd8f2d291e2da49ee2957a52c002faf"
+    },
+    {
+      "path": "flutter/lib/models/explore_projects.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 11392,
+      "sha256": "6f3905e2c37e29a255d7b7d34083895daaab65dfb8c805e8f89102fed3f0ac68"
+    },
+    {
+      "path": "flutter/lib/models/home_projects.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 6005,
+      "sha256": "9c778e29c01523b53ad0b69adcbb3d72d92bcd9a1a895a738c97382703e99d44"
+    },
+    {
+      "path": "flutter/lib/models/map_observation_data.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4906,
+      "sha256": "9b60a871c07f15e3f8b42c4ee89343d88d1bd449630bd9d141aec1681fa41215"
+    },
+    {
+      "path": "flutter/lib/models/observation.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 5593,
+      "sha256": "58308817e9d3442ac9f91fe9bf36f52d979d275049e4fa856ddd5ce9d6502d2d"
+    },
+    {
+      "path": "flutter/lib/models/observation_page.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 861,
+      "sha256": "985ba1d140c19b7c60f64456d5e1c1ec8c8fd6d566e007b815faaf282fc855c5"
+    },
+    {
+      "path": "flutter/lib/models/organization.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2175,
+      "sha256": "a7d1f26f4e9e2eaa81d054196a2b6a0d8dabd96438ce198e4eac198c23c4fe9c"
+    },
+    {
+      "path": "flutter/lib/models/project.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 6686,
+      "sha256": "ad92e23f465da1bfe749dc3bc85f3233d27bd85e22e63a2987cf2ad17b37acea"
+    },
+    {
+      "path": "flutter/lib/models/project_detail.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2257,
+      "sha256": "f9724ce6755d9afffbb581f1b433f7a4a0af395f278cbd4a3516eeac11a1f1cb"
+    },
+    {
+      "path": "flutter/lib/models/project_editor.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 7660,
+      "sha256": "b7dd636b11dbd1a3b34d94b1e1a1213e88a3c8d0db3400b2a14b38b367d83f9e"
+    },
+    {
+      "path": "flutter/lib/screens/add_observation_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 41553,
+      "sha256": "cf0ccc1939439db65f8966b21be5b37adae80f4202e4156cd300be68f1998552"
+    },
+    {
+      "path": "flutter/lib/screens/adjust_observation_location_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 9803,
+      "sha256": "bc42f61c6ffad4e21a2756a79205e5b5a1956fd69b7f2845dd105e8bc33130e7"
+    },
+    {
+      "path": "flutter/lib/screens/changelog_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2328,
+      "sha256": "34d51c6a1e575d7dacf1688063099dfbebeb1061cec222d99a36380022e6b11c"
+    },
+    {
+      "path": "flutter/lib/screens/consent_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 6123,
+      "sha256": "70837c37ac0965d77048618410373544f5bb1596dbffc970a576e7a824f7fcd7"
+    },
+    {
+      "path": "flutter/lib/screens/create_organization_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 33080,
+      "sha256": "f0b2705b7a814b65fb45fc935083efa2802eb22502ad353f35a530973c3a6ac1"
+    },
+    {
+      "path": "flutter/lib/screens/create_project_fields_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 58885,
+      "sha256": "9213e7a9b51736edc1e2515c9302d44fae1fd34a9d173d4c2a01d69c81760211"
+    },
+    {
+      "path": "flutter/lib/screens/create_project_message_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 8685,
+      "sha256": "9f59cec167a472f95a71a97365298b54f2eb9bd02f57fa2528b1cdd6ff1b8b49"
+    },
+    {
+      "path": "flutter/lib/screens/create_project_organizations_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 25721,
+      "sha256": "159126056263f90dc91350f732cd0d07f2a127976dcf6128854c5150c8c543ae"
+    },
+    {
+      "path": "flutter/lib/screens/create_project_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 474,
+      "sha256": "49c7541c47aac25e635e02ebca5d0b8feac6f88f9ee6900f2e8ee966ece18ab4"
+    },
+    {
+      "path": "flutter/lib/screens/create_project_translation_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 27369,
+      "sha256": "78aa296ddf2e3a9753807ea7c6af9a0221961cb4825bc7a705b689503e93e7b4"
+    },
+    {
+      "path": "flutter/lib/screens/edit_profile_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 16067,
+      "sha256": "765808b83e6697865555b5e98a422c18162e3d7aa0f35f97fbced3a206d9c1f3"
+    },
+    {
+      "path": "flutter/lib/screens/explore_projects_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 35938,
+      "sha256": "adec38a073e8d5fa05e988e80f8bc1e68551ede55033ac72e2b43ff1954deb4d"
+    },
+    {
+      "path": "flutter/lib/screens/forgot_password_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4696,
+      "sha256": "a9cdc628894522dd7ca94954371e024c27412f8838d6325c38eaf059fdcb1e06"
+    },
+    {
+      "path": "flutter/lib/screens/home_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 36335,
+      "sha256": "f6600f8b56f4deedd0f79b4ee2867577fa86aa14a4836eda1e7d2e901cfe2a95"
+    },
+    {
+      "path": "flutter/lib/screens/login_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 10841,
+      "sha256": "47d3dda246c4923335a5627e6d73deab939dc96ac87e6a122ab03572feb6ac8d"
+    },
+    {
+      "path": "flutter/lib/screens/manage_organization_admins_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 28789,
+      "sha256": "a388cb7c2f304e524288d487f93ddad90e2ca31725c1258b7373ddb9629582af"
+    },
+    {
+      "path": "flutter/lib/screens/map_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 61882,
+      "sha256": "7e06d958d0651e446c562964339e6099c63b3e51101300c7173727063a0ffbf9"
+    },
+    {
+      "path": "flutter/lib/screens/onboarding_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 20192,
+      "sha256": "3b2e199f2e3eb8950f16da111ed7251814cd7a87771bf24a4540320133baaa3c"
+    },
+    {
+      "path": "flutter/lib/screens/organization_detail_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 16314,
+      "sha256": "73f85c9740ce9240b4de1aba4bb2bf693e9ec2c17ee38f64016f9bdeb547af2f"
+    },
+    {
+      "path": "flutter/lib/screens/organizations_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 14062,
+      "sha256": "0686f9bcbe8848982169ccbab3edbb00a2641f28cf9c884d3d5412493790f1ea"
+    },
+    {
+      "path": "flutter/lib/screens/personal_activity_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 15577,
+      "sha256": "50f1a7bbf7aab8e3ebe81db4658d2d20c023c9c55ba4c63861cac8d9792fbc73"
+    },
+    {
+      "path": "flutter/lib/screens/personal_management_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 7864,
+      "sha256": "1d5013e2180b6b963bd077f03024dfacd81f8928398bc9cb5bd26b2c0ed9c9cf"
+    },
+    {
+      "path": "flutter/lib/screens/profile_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 12889,
+      "sha256": "a46032ab006ccb5300f313f3951c9c98639abddbbe0dd219b1265d93a97e2ad6"
+    },
+    {
+      "path": "flutter/lib/screens/project_detail_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 30631,
+      "sha256": "187b759e7ff88e8430f377d54ad52a970a9920d83ed3179de752fc37fd10f460"
+    },
+    {
+      "path": "flutter/lib/screens/project_form_builder_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 12289,
+      "sha256": "cb5ba55c16ab3416469c8219df452b0d04287839eceb0987100972c9ae2042d6"
+    },
+    {
+      "path": "flutter/lib/screens/project_link_resume_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1123,
+      "sha256": "ae951071e9e1952054651632d0929c3be28a8232c4c422f46551bfbb2be6f6a4"
+    },
+    {
+      "path": "flutter/lib/screens/project_question_editor_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 8165,
+      "sha256": "ac914e202ebb357f374b70259037ad20a4c369afca37cdfca89a03555e79d538"
+    },
+    {
+      "path": "flutter/lib/screens/project_workspace_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 59458,
+      "sha256": "7d275e9453f3c8707b1a9c5e635688665530523ed545d0c2484cfa0d9480d1f8"
+    },
+    {
+      "path": "flutter/lib/screens/qr_scanner_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 7367,
+      "sha256": "715ae1d72fb978ece220b726b427a555c4b339f5a48d26984d38cc05642ac854"
+    },
+    {
+      "path": "flutter/lib/screens/register_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 13505,
+      "sha256": "430e6157b0ce190fc33589443501131b65b6123761f17748c7d462d0d0ee24f6"
+    },
+    {
+      "path": "flutter/lib/screens/topic_explore_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4318,
+      "sha256": "80ddc54a70b407f46077d4321a2da0b932987683efb4c74311b3b8affda5f55b"
+    },
+    {
+      "path": "flutter/lib/services/auth_service.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 11523,
+      "sha256": "9d8cae3eae2734dac7c9b5ed34df68c5cdd841c95f7a5e1d9365de623472340e"
+    },
+    {
+      "path": "flutter/lib/services/explore_projects_service.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1154,
+      "sha256": "9442491ca09f957c787e0ac98bbb02f987dcabd4b48c54116d5d4aadbdd4ebe7"
+    },
+    {
+      "path": "flutter/lib/services/home_projects_service.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3495,
+      "sha256": "1d22f1c53fa4c34b66a3008ad8487f8f2de235bbe0ba770f556a8af2784e522e"
+    },
+    {
+      "path": "flutter/lib/services/locale_service.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1581,
+      "sha256": "2e0ae12c8aa6d51638fef462d22a3fb5965f161f8c67eb2ec399927b93b3b72d"
+    },
+    {
+      "path": "flutter/lib/services/observation_location_controller.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 9398,
+      "sha256": "9ea1aae813d3a7ef3ef5b377ce3a5e4b618e2363ce1296d044f25abf3ed39d8a"
+    },
+    {
+      "path": "flutter/lib/services/observation_media_store.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 937,
+      "sha256": "42767271b60ec5b50f7997fa44be46eefb4d20f788ce70345e4ab207afb9fe03"
+    },
+    {
+      "path": "flutter/lib/services/observation_service.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 14229,
+      "sha256": "4ba42853f842bc646be7acc783a91d422cae4ad83edaeccc326e11af09e77ab6"
+    },
+    {
+      "path": "flutter/lib/services/offline_service.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 13757,
+      "sha256": "7510f94792f3911e7db3f9bf0f7a6946271c27f40721d9440aed1064af717b92"
+    },
+    {
+      "path": "flutter/lib/services/organization_service.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 15889,
+      "sha256": "08ece3c97cffb8f00ca0ac93712d3c4ed9ff87d7aecf77768d96506f700e9818"
+    },
+    {
+      "path": "flutter/lib/services/pending_observation_store.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 317,
+      "sha256": "0ed5092c4bf762876ecbf4117bc34f67fc61a929ecb3286e6a383547341e6934"
+    },
+    {
+      "path": "flutter/lib/services/personal_activity_service.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 5418,
+      "sha256": "c13167b6bb3885eaa7a3fa546c36672cb72cbb47cf13ba9a04744dc420cb448c"
+    },
+    {
+      "path": "flutter/lib/services/project_cover_service.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2236,
+      "sha256": "e08aa10dc3fb1994aca445b0d3b89aa3252078dda510635e50be9e5f0cdc93f1"
+    },
+    {
+      "path": "flutter/lib/services/project_editor_controller.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 9407,
+      "sha256": "14badcd74184d3cc052307697fb065e7c433c9ac55b64c0b4c1ba444447861ce"
+    },
+    {
+      "path": "flutter/lib/services/project_editor_service.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 7610,
+      "sha256": "7504c1a7b018c1e73c58bdc74f80c653bd873d8d0416d766501632c994ab3e2d"
+    },
+    {
+      "path": "flutter/lib/services/project_links.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1866,
+      "sha256": "ce661b58cd7408a1c75b3af1891c9b7455e22e59749cea413050c14eb11b587c"
+    },
+    {
+      "path": "flutter/lib/services/project_map_preferences.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1439,
+      "sha256": "aaeb4b6147ce07ccb7c0e6659017f8014f23649562124da02d9306f58a799cb2"
+    },
+    {
+      "path": "flutter/lib/services/project_service.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 21279,
+      "sha256": "974ba595f01023d6e59a02d34432966c8205fa8e9a93f31734d6d4b3c076ae49"
+    },
+    {
+      "path": "flutter/lib/services/screen_routes.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 185,
+      "sha256": "93e55cfd4dfb214e3eb020c21e2f3b19ab7babf6824f53a1627e79738130b2b4"
+    },
+    {
+      "path": "flutter/lib/services/sync_service.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 6383,
+      "sha256": "0df42f3f9c526968e365670ecaa3789d023c76e6f10015959e4e5e0aa13292a7"
+    },
+    {
+      "path": "flutter/lib/services/theme_service.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1556,
+      "sha256": "e9dadc31d3400a6614093025e4d170ca871459df0ce02d36609fdd369e9b7724"
+    },
+    {
+      "path": "flutter/lib/services/welcome_preferences.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3699,
+      "sha256": "3a8b6b9d8aea17ecffcdeec476d1e9941a8a1ed9a24cb6ffc1f7d341c55b1b10"
+    },
+    {
+      "path": "flutter/lib/theme/app_icons.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 8266,
+      "sha256": "74b5027165a6e15c5a318fc9f067a48d7700088dd659500c5decc7f11f481fe1"
+    },
+    {
+      "path": "flutter/lib/theme/app_theme.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 8339,
+      "sha256": "f6f7e237a2e7ec3929b168fccda598ea3b81b723172b60b273b139f36504145c"
+    },
+    {
+      "path": "flutter/lib/theme/map_point_style.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3231,
+      "sha256": "a5e51ec06fd38bb34b2bf1ac54a58aea1f5c660cf99b613eeeee0af4e39f265f"
+    },
+    {
+      "path": "flutter/lib/theme/observation_surfaces.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 673,
+      "sha256": "41a158ae19ea35cefd78e9b17aad58d36c60016d5517177c94ea9f4edc7b31bd"
+    },
+    {
+      "path": "flutter/lib/theme/screen_insets.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1173,
+      "sha256": "64aa781ab3e42ba2ede0c6b60d123b4da72917c506032b3da601d08459add5c8"
+    },
+    {
+      "path": "flutter/lib/utils/thumbnail_decode.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 365,
+      "sha256": "7178f5e91497c168f36514b1a931e5c925e475fd53a360af3ff23bfb47fec581"
+    },
+    {
+      "path": "flutter/lib/widgets/animated_like_button.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2870,
+      "sha256": "3e350c0f9b697a4cd882207215be3c778e1a54feee41e5d0d92aefda459a705b"
+    },
+    {
+      "path": "flutter/lib/widgets/audio_player_tile.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3336,
+      "sha256": "b94c140e878dfe03c4ce2c6ff71ecf6a5d02d01ca0b1cb95e37a7c341020f1fe"
+    },
+    {
+      "path": "flutter/lib/widgets/audio_recorder_field.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 6369,
+      "sha256": "f4d2412bff8c38b7b5a0acf16a67128ee5373a903506bd6a0b381ac6f7718889"
+    },
+    {
+      "path": "flutter/lib/widgets/brand_header.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3696,
+      "sha256": "c59b647fcaea10c03c49a3d441df66ae0e944d9696ff0892244c776d45226702"
+    },
+    {
+      "path": "flutter/lib/widgets/brand_wash.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1652,
+      "sha256": "03cd4c1cf202a8e956ffa25b6469dc613f77851de628ab8b89cde7910b0d6eff"
+    },
+    {
+      "path": "flutter/lib/widgets/connection_error_screen.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3347,
+      "sha256": "1a8bb2c885458cead85174b6f5c9e07aeead70950151ff018028b35bd9cc41c1"
+    },
+    {
+      "path": "flutter/lib/widgets/discovery_project_card.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 11176,
+      "sha256": "81f80da0658e86ed8b1ab99bea21dd616bce9326491c5270e7c675d07f2e3831"
+    },
+    {
+      "path": "flutter/lib/widgets/explore_project_card.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 9772,
+      "sha256": "5874b9c75a396151e13a7381c1df76c176753d940e1cc16b24ec979106ab9f57"
+    },
+    {
+      "path": "flutter/lib/widgets/home_getting_started.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3098,
+      "sha256": "5e64d65127481ecb58e943c6fbeeebe18100bd9055c3563a5201616f59bbd6bf"
+    },
+    {
+      "path": "flutter/lib/widgets/home_projects.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 19374,
+      "sha256": "17be2fab23216123f6a3b6eeaaa79883fee6c0907a598d2df40be491189e4731"
+    },
+    {
+      "path": "flutter/lib/widgets/html_rich_editor.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 7056,
+      "sha256": "4c428be8e06c35bb5ac19489c512308421ca10206ec999deda587333b7e9911b"
+    },
+    {
+      "path": "flutter/lib/widgets/local_project_drafts.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 6296,
+      "sha256": "3da2de0fc0c9d6e16097012072b1c7a472790487dd2bc17cf2860c1b1f903200"
+    },
+    {
+      "path": "flutter/lib/widgets/managed_project_actions.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 6678,
+      "sha256": "6dbeac7490492301084c29a5b9568e2178d049844c9c306c0999ca611630099c"
+    },
+    {
+      "path": "flutter/lib/widgets/map_context_header.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2548,
+      "sha256": "dd503dd7804be9bd1ac58104e2a3afb5e5d9a338e9eeac818e4dd7c360935171"
+    },
+    {
+      "path": "flutter/lib/widgets/markdown_editor.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 10831,
+      "sha256": "3e2b78801b564d6b12fe0a9a96dc27f2672ec5e8473a8e355f573532a9f19542"
+    },
+    {
+      "path": "flutter/lib/widgets/mobile_navigation.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 6241,
+      "sha256": "2cd141630e8fd26e71e73f594a36eda8a1f70fefac205035f9c6aedc254a1b7a"
+    },
+    {
+      "path": "flutter/lib/widgets/observation_location_map.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 11201,
+      "sha256": "281da28cf7d7e8aeeb830bc29f04725ea018609d04038796e74fe9011f24dbfc"
+    },
+    {
+      "path": "flutter/lib/widgets/observation_question_card.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2868,
+      "sha256": "decbf10538d8f02a60659c458acd0b9e9abf76603e596c688cb345bda0db0f28"
+    },
+    {
+      "path": "flutter/lib/widgets/organization_card.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4176,
+      "sha256": "d5e1ba58940d63324c33910ae33cb3bb74538b484d27d6e68e8a528005063527"
+    },
+    {
+      "path": "flutter/lib/widgets/organization_content.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 22613,
+      "sha256": "454b890e9757374931f099df7a2253398c478bee9e39ea2b78a6a08ab0146fc6"
+    },
+    {
+      "path": "flutter/lib/widgets/own_profile_content.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 8580,
+      "sha256": "8223fe46c54e47d63db8b9c18b5f9fc61449b86814c28ba80e6f282c1cfd6483"
+    },
+    {
+      "path": "flutter/lib/widgets/personal_project_row.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 7381,
+      "sha256": "aef32b3fcbf473147e1d81fe7fe9aa065380c227f5b5cf64ed265309fb8779dd"
+    },
+    {
+      "path": "flutter/lib/widgets/project_card.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 7295,
+      "sha256": "45e9c6470380fdd45edaad3477edf516c4187327fb8e041f6c7401dd130f817c"
+    },
+    {
+      "path": "flutter/lib/widgets/project_detail_content.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 33364,
+      "sha256": "89c9b544bdcb41c4f9fd5af61d5c0cf4f303d5742c5abeaf3dcaefd305f8ba4d"
+    },
+    {
+      "path": "flutter/lib/widgets/project_discovery_card.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 8175,
+      "sha256": "71c0fe9786a8f18a899450a652955f5360ba676c7ec490dae27c0b9f8be08584"
+    },
+    {
+      "path": "flutter/lib/widgets/project_editor_widgets.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 11175,
+      "sha256": "b46ed9a69448021df58db573b3e21de1d05d19a229d8d7af89bb0ef4878a2be1"
+    },
+    {
+      "path": "flutter/lib/widgets/project_topic_selector.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2940,
+      "sha256": "d5438570e0a2c5592fccbb1eff8e2d574710614ab07a0061971fded009615774"
+    },
+    {
+      "path": "flutter/lib/widgets/project_validation.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4533,
+      "sha256": "0df8698bf40edeb6ec96a4f3a381db7db2675baa01c96b1568872804b7de74cd"
+    },
+    {
+      "path": "flutter/lib/widgets/read_only_value_field.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1542,
+      "sha256": "e0f7396a056dacba9f9b3f680e215575b7102dd4e930b788277495a4fabee974"
+    },
+    {
+      "path": "flutter/lib/widgets/splash/geonity_splash.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2794,
+      "sha256": "db1c95d09b9e3b5dea5129679b0924d3a4c412c2886c18b0e94d06bacfc216a4"
+    },
+    {
+      "path": "flutter/lib/widgets/splash/geonity_splash_artwork.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 6789,
+      "sha256": "db9736540dd6fdc76cc253f89052b82c9be99b6780d665185c0d4d9169eea380"
+    },
+    {
+      "path": "flutter/lib/widgets/splash/geonity_splash_vectors.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 28253,
+      "sha256": "8cb72668ee379fe004c05f343b479bcbc00bb604df124914f3549ea41afbd584"
+    },
+    {
+      "path": "flutter/lib/widgets/splash/startup_content_ready.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2785,
+      "sha256": "16cad7cc8c8d23e50b30004f18130ae33f559dd81f2f3083bf138ea8a442c77d"
+    },
+    {
+      "path": "flutter/lib/widgets/splash/startup_splash_gate.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 7150,
+      "sha256": "d4174fbd3460579fe27eb7d46374d10b6e44eaafb8bdb57e315317eb5c2f65ee"
+    },
+    {
+      "path": "flutter/lib/widgets/topic_action.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1921,
+      "sha256": "0341927cc28268a0f415baff1727cc25db2f817edc41370d2d3a932ec66fe46b"
+    },
+    {
+      "path": "flutter/lib/widgets/welcome_flow.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4377,
+      "sha256": "aefff496d9335886a382f3c5789538d642844e4cb3469a7c7606c011797de253"
+    },
+    {
+      "path": "flutter/pubspec.lock",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 52769,
+      "sha256": "f724f07fba3a9f241b0b99723b5721f6ffa205b3cd9dc51fbff169904785ab30"
+    },
+    {
+      "path": "flutter/pubspec.yaml",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 5362,
+      "sha256": "327369b754f4f19a76e294edc6b46e3dd8648353e063d48a833dce88a0d57629"
+    },
+    {
+      "path": "flutter/test/auth_entry_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4292,
+      "sha256": "7e091c74fd975dc5aee93be2fb63f1bcdbd603523455159aa6b2693016ad68eb"
+    },
+    {
+      "path": "flutter/test/community_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1058,
+      "sha256": "0bf74734e968923ce8df9d381f4300731d41d52ff018d7c2403023e424a788c5"
+    },
+    {
+      "path": "flutter/test/confirmed_location_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 6728,
+      "sha256": "342b66a24f2ad28688b6962f29bd802520bdaff5236e0f2be0953e3511ca281e"
+    },
+    {
+      "path": "flutter/test/explore_projects_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 21838,
+      "sha256": "7e5e5f4744709082cbca89dc6e0713c17fcd504cdc66a8af1c0e8aed4f3102ee"
+    },
+    {
+      "path": "flutter/test/home_projects_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 16477,
+      "sha256": "491e9e7e4b4e8103813649fc2d26282838296a9317067e280b94254fc519afad"
+    },
+    {
+      "path": "flutter/test/html_rich_editor_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3157,
+      "sha256": "81b9c1629e4a412dd68915e8f4254d19b9a46f7805a59c5a8e59c8477fafb4e2"
+    },
+    {
+      "path": "flutter/test/live_refinements_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 9776,
+      "sha256": "f460be3ff9966664c37ef06655da7a060766ee3adfb520cd6061fae6ce5ad9a3"
+    },
+    {
+      "path": "flutter/test/managed_project_actions_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 5167,
+      "sha256": "44daa37c25bed23053fa3f58732275ab0e71112f4188a6f5ccb1f323b88a0810"
+    },
+    {
+      "path": "flutter/test/map_data_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4298,
+      "sha256": "c09510fcfd2a52d20a42caa6eb5ea5d9a888a6d3bf5c62b9e037bbe136b5f19f"
+    },
+    {
+      "path": "flutter/test/mobile_design_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 8206,
+      "sha256": "4c99d5b0947596478563ab0fc5b60a96351b5450bc8144a769db811cf4302000"
+    },
+    {
+      "path": "flutter/test/mobile_navigation_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3582,
+      "sha256": "39752ecc0478a6653d20240bf2eef4ec3f3bca6bba0e07d689e980cd035b5f7e"
+    },
+    {
+      "path": "flutter/test/neutral_field_controls_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2078,
+      "sha256": "d082f1f3341cb6750bebb2d00f1224a293832a78f6dcb5dc2720f3e660c2f95d"
+    },
+    {
+      "path": "flutter/test/observation_capture_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 18917,
+      "sha256": "d3465e719b4477d1517953b97e772c746a7b906c2916d036aafd496f0687631c"
+    },
+    {
+      "path": "flutter/test/observation_transport_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4411,
+      "sha256": "ab87224c1c9051311632c42bbd74248ceee65014925571b15063c004e3c9aa5a"
+    },
+    {
+      "path": "flutter/test/offline_integrity_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 7317,
+      "sha256": "ad5a7d1259cb17de07809a5afaf10ccdcb153b9230d13f71603ec08aad921e18"
+    },
+    {
+      "path": "flutter/test/organization_final_ux_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 11581,
+      "sha256": "d7826e95139b328e541ed8a13e820b3c9bc5d6a0ffdffc678b5d1d2c64cdc102"
+    },
+    {
+      "path": "flutter/test/organization_refinement_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 14222,
+      "sha256": "9e5bd7a7e1bf0696b78819b2ad10a8e3182d95f575c1a7d2b4e8efffcb372d1c"
+    },
+    {
+      "path": "flutter/test/organization_transport_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3229,
+      "sha256": "3bab9640c9f5d6f246a5c04f7ee7c40622a43beaf8b3f553293d5c38e1f5029f"
+    },
+    {
+      "path": "flutter/test/personal_activity_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 11211,
+      "sha256": "40976530498e2b32b3c0acb145f215cdd1ea12154b076465e9fc37f072ae46b1"
+    },
+    {
+      "path": "flutter/test/personal_management_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 6390,
+      "sha256": "75b761c7f27de40e61b68ce0d9dc3e89b1fbf9bcc3885a543c986c09dcc89317"
+    },
+    {
+      "path": "flutter/test/phase14_review_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 14855,
+      "sha256": "a9234ce7a8528e57cd66c2c4157d733473e000ba986e814403abff63f278ad3b"
+    },
+    {
+      "path": "flutter/test/phosphor_icons_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3554,
+      "sha256": "93c34ead9dff2129a6577060be419393a0a1ed9e24f6261e0f23fb9661db0eb9"
+    },
+    {
+      "path": "flutter/test/project_detail_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4290,
+      "sha256": "f52f931e3209e7efcafa3a11c462605f21582666b40ece88b696f4619720276d"
+    },
+    {
+      "path": "flutter/test/project_detail_widgets_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 14393,
+      "sha256": "8aa179b8e3054db379f8d4151d507ba95bf36542397acf13c38135ad59985f8f"
+    },
+    {
+      "path": "flutter/test/project_editor_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 14646,
+      "sha256": "b4cb91a4debf687d6eca744ad8a7afb33910240a2560974d037fbc35d5a5b4a3"
+    },
+    {
+      "path": "flutter/test/project_editor_widgets_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 10084,
+      "sha256": "8dda3a866582f2ff248d6662f47c0e7ce9e30f7c8b72d8bdf2224c40db53d9aa"
+    },
+    {
+      "path": "flutter/test/project_link_app_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2045,
+      "sha256": "64141bb3f61eddb99cb68a97895f39dcd35c19c6aceaa308eebc6dd45c74a100"
+    },
+    {
+      "path": "flutter/test/scientific_map_audit_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 7743,
+      "sha256": "c5ccf4df11bf72e2c08f17295cafe1a61385d2e318cb2bd0c370e2e293fe8789"
+    },
+    {
+      "path": "flutter/test/splash_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 13736,
+      "sha256": "8c999d542fac5f733e116ed7f9131689679d9208dd9cbcae67d9bf547b3bcef1"
+    },
+    {
+      "path": "flutter/test/startup_content_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 6901,
+      "sha256": "258bc9e6af7322d362940f72ab84e04c59577b42c658e33248d3f5f80f76f49f"
+    },
+    {
+      "path": "flutter/test/ux_refinement_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 12739,
+      "sha256": "c474db3c724bc5e3cf0c1906d71d30e013a353126e98a4d9af309170c14743e2"
+    },
+    {
+      "path": "flutter/test/welcome_test.dart",
+      "group": 2,
+      "kind": "utf8-lf",
+      "normalizedBytes": 12899,
+      "sha256": "da1f8db3aad3acd081d6a4381c66981e92fc1ce83af7769fcead8c57bf12ad38"
+    },
+    {
+      "path": "flutter/tool/audit_profile.dart",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 9782,
+      "sha256": "f9245a35240d1c09a9ae22894086e6dab61ef5ac1b3f70ffa30ebe80c8b2be99"
+    },
+    {
+      "path": "flutter/tool/capture_final_ux_test.dart",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 7458,
+      "sha256": "0d6c7f1375293795dec1b283bf34dd326ebcd84677be5dd305d2fba578181674"
+    },
+    {
+      "path": "flutter/tool/capture_observation_redesign_test.dart",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 9208,
+      "sha256": "e143d1e5145390925cbd57099ef41b613556a0f0021caa7e320f847c35e9dd76"
+    },
+    {
+      "path": "flutter/tool/capture_organization_refinement_test.dart",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 8346,
+      "sha256": "bcfdcf3f20a68e2f2c294bfdf5dfe02a42576e3d61e1c12b806abc1ce008bbe1"
+    },
+    {
+      "path": "flutter/tool/capture_project_editor_test.dart",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 13704,
+      "sha256": "4cdab1be38a00c58a8214a6bc450584ed2f226ca566197f29d8d7b7052cf7871"
+    },
+    {
+      "path": "flutter/tool/capture_welcome_test.dart",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 5569,
+      "sha256": "9762bee3590399930432ce67fc03fb2ba1cb1757726543ea645f8538181f8d5e"
+    },
+    {
+      "path": "flutter/tool/main_startup_diagnostic.dart",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1795,
+      "sha256": "fe1f3e74b5b4f106711c54ab402e56ce0c8c30c705d58bdae9d739ba04451785"
+    },
+    {
+      "path": "flutter/tool/onboarding_preview.dart",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3735,
+      "sha256": "0998bf75f972cb58f45007601fea6ec8b9f1678deed6a4349d9a524eef63354a"
+    },
+    {
+      "path": "flutter/tool/onboarding_review/AndroidManifest.xml",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1199,
+      "sha256": "f994b055e59b0eed9ca42d82757be4dce438f375505859c4fb40ccc92d39f5cf"
+    },
+    {
+      "path": "flutter/tool/render_splash_assets_test.dart",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3531,
+      "sha256": "6f9c1a9bbd369b53c65a38124065a1e063a7bd94f0a88e72bc156cb8a9a3c7bc"
+    },
+    {
+      "path": "flutter/tool/run_safe_tests.ps1",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1695,
+      "sha256": "a162d1e4c2b977b72f76370a829b6af5a3b6bc5883a0a51832709620e2a7ae5a"
+    },
+    {
+      "path": "flutter/tool/splash_preview.dart",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1084,
+      "sha256": "e74165b1f54056776c2a0ad32791d9c079e901743f781171770aa4cb540f8342"
+    },
+    {
+      "path": "flutter/tool/verify_splash_android_test.dart",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3869,
+      "sha256": "66f81582d1e3e77953dce34188ea751491dd324d04ae9c00cc80c05bbe95ef35"
+    },
+    {
+      "path": "flutter/tool/verify_splash_parity_test.dart",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2463,
+      "sha256": "637e204086022d0136a1bc811763a5beb8caaec5b35a080e318c4523177ec3a9"
+    },
+    {
+      "path": "flutter/tool/verify_sync_disabled_test.dart",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1837,
+      "sha256": "251596681562e6ab2042631eb0874f0a28c777b66b0a399d73f0ad2a55aa8421"
+    },
+    {
+      "path": "react/.env.example",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 126,
+      "sha256": "929cd338d03b7fa10fcb7c7d5e8a8952bb1010e64247ae04146bc69b6df0a86a"
+    },
+    {
+      "path": "react/AGENTS.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3936,
+      "sha256": "48f4f2152205e0e2219312e25f6833e67c01c15c76ac53a3d518e85db2a05ca0"
+    },
+    {
+      "path": "react/README.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 912,
+      "sha256": "afaa732f4f2d57ddf0467165dad1ba97e05dfdd5334c6d192fcb4613bc2f810f"
+    },
+    {
+      "path": "react/TESTING.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 487,
+      "sha256": "63de68b3cf4b4c9de483a15f43511c7e1b5e9e25e9dc0c8c61c41b6211c6f255"
+    },
+    {
+      "path": "react/appearance-plugin.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 470,
+      "sha256": "2948a7279ad2f85593e3fb80aacaaa00c46be13478401604248b5b1d2a5512b8"
+    },
+    {
+      "path": "react/dev-ui/CatalogApp.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 14758,
+      "sha256": "3bc9af077b5450082e17791c8fd0e94d582524f72d93511812bc324432741660"
+    },
+    {
+      "path": "react/dev-ui/README.md",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 557,
+      "sha256": "244ea83d07527a4ec98d4009c43a2b24399dda939bc39ed25f9daae61a03123c"
+    },
+    {
+      "path": "react/dev-ui/SEMANTICS.md",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 15213,
+      "sha256": "320432073a27a47567d12dc33548bbbd288bfd44d284ca79e6529740664f7b3d"
+    },
+    {
+      "path": "react/dev-ui/catalog.css",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3019,
+      "sha256": "5861b86df5394af9b9e131c9fcb8af2b832075be4e17dd11ad326eee027baa25"
+    },
+    {
+      "path": "react/dev-ui/compositions.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 7558,
+      "sha256": "7c3d4232d5412e61ea3ea7856d1ac86f9ccf9031ffd66a899206ba2774843f7d"
+    },
+    {
+      "path": "react/dev-ui/index.html",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 247,
+      "sha256": "b9440bdf655f33c56809cc4a6f1a7a4edd92fd847e9cc3ed16519c19ad39db54"
+    },
+    {
+      "path": "react/dev-ui/main.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 550,
+      "sha256": "89d716d585fca24d6710448dae9e9ca22bf1aacab2a273762129fa3b304859e3"
+    },
+    {
+      "path": "react/dev-ui/observation-examples.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1530,
+      "sha256": "cb546c419f21f64012ec1440642e273f66546bf7de3082ebcfbec3991bfa514d"
+    },
+    {
+      "path": "react/dev-ui/semantic-examples.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4604,
+      "sha256": "bbb03dd78e6085f70283f1e8f18e6aed4cba297bb5991b5932c6c5b37559ce57"
+    },
+    {
+      "path": "react/dev-ui/synthetic-cover.svg",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 200,
+      "sha256": "97d9931a3c974436164bdd87bca8710a727b03d30531f54f9ead768c946d042c"
+    },
+    {
+      "path": "react/dev-ui/theme.css",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 46,
+      "sha256": "0ed115dbc8fb0e716844b32e46e88aeb18495b2565fd9c6985324fbd606d51e5"
+    },
+    {
+      "path": "react/dev-ui/tsconfig.json",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 134,
+      "sha256": "12560879e4bd8b758d2ad06e7963a8d599a7334603e9aab29a6edb9c3c3282f0"
+    },
+    {
+      "path": "react/dev-ui/vite.config.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 750,
+      "sha256": "07e3d919e6948613645fc2e47fd6213281ae8f72da02a8aa1428b81dbf732c46"
+    },
+    {
+      "path": "react/docs/MAP_BACKEND_CONTRACT.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 6206,
+      "sha256": "42e0d6cd12235e139bf540ff6899ec6fdfdbadcf80c1c0a4e1ec59e8dadee2e9"
+    },
+    {
+      "path": "react/docs/MAP_V1.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 7055,
+      "sha256": "435bae5a8296c31346209bc1eeae17a57706d819d1af5c0062e324557e891212"
+    },
+    {
+      "path": "react/docs/MAP_V1_QA.md",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4802,
+      "sha256": "3a6973638c0ef85749451fd3667cd229e5dea1eb25b303946d86d70fa0d3de69"
+    },
+    {
+      "path": "react/eslint.config.js",
+      "group": 4,
+      "kind": "utf8-lf",
+      "normalizedBytes": 790,
+      "sha256": "050741bd33b9093ada5088753ee56d0b0f2a14d600a4ff67a3e3bf2dcba7b93a"
+    },
+    {
+      "path": "react/package-lock.json",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 275933,
+      "sha256": "292a6f69e63b0644a16c88775405ff465a90a09aca4be6054dc897482f62894f"
+    },
+    {
+      "path": "react/package.json",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3077,
+      "sha256": "fc5a5bfba916ccdc4f366eb574645bd69e5b393ec578cfc67a5282a0f5698b42"
+    },
+    {
+      "path": "react/scripts/browser-runtime.mjs",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 475,
+      "sha256": "d852fb5021110ccf99fec563b327a6a652223b508a6804d43c98deccac4929da"
+    },
+    {
+      "path": "react/scripts/capture12-fixture.mjs",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2981,
+      "sha256": "6d7627e2b2fb435e4a4bccaa84209cb5a4e95e34ca5e9101ea6185fb24658832"
+    },
+    {
+      "path": "react/scripts/design-delivery-browser-qa.mjs",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4117,
+      "sha256": "76248d5558130274577f5819fc6c934c3683e4c3ae8083aeefeb6662578dc7bc"
+    },
+    {
+      "path": "react/scripts/dev-environment-route-qa.mjs",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2838,
+      "sha256": "34d848606ff0c5eef4cc75ad2025716d9080be02ed6bc15784c476ec9f585ebd"
+    },
+    {
+      "path": "react/scripts/editor-browser-qa.mjs",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 189,
+      "sha256": "227fc31c8bb0f4433d74150af3d75f529d95db836bd925edf0e97e1ba5adba6b"
+    },
+    {
+      "path": "react/scripts/final-delivery-qa.mjs",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 5155,
+      "sha256": "c1f3ece372d40a2f5946c96f09254a9e04323d3dbbaf30722fc151418650c01d"
+    },
+    {
+      "path": "react/scripts/generate-synthetic-fixture.mjs",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1831,
+      "sha256": "6a3d0755ca9fe8083f9ebb3bf3b314eee286559d54c49bf00260bb558576a20d"
+    },
+    {
+      "path": "react/scripts/main-pages-browser-qa.mjs",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 138,
+      "sha256": "73526a7703d914b6df6220ee17b9aa09cd418a39895fd11af248b479f1847272"
+    },
+    {
+      "path": "react/scripts/observation113-fixture.mjs",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 9283,
+      "sha256": "4a7a196bcd472b82cd8288d0b57ff44a0644962b05c9d456ae8ac3259c7b5fff"
+    },
+    {
+      "path": "react/scripts/phase13-fixture.mjs",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 6012,
+      "sha256": "6265e67133a94bbc9898dbe2982ba06175d4b08842b3ba9fdc39bd7aa9660f3f"
+    },
+    {
+      "path": "react/scripts/phase15-static.mjs",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1183,
+      "sha256": "14510123b2a6c942cd418471b2a1826afed4be739c5ab960b75c703d15c68a42"
+    },
+    {
+      "path": "react/scripts/profile-new-browser-qa.mjs",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 130,
+      "sha256": "d3965935d4c4fbd614e0a54836527914b7261c04fa31140edf62080196a333b4"
+    },
+    {
+      "path": "react/scripts/run-frozen-qa.mjs",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 677,
+      "sha256": "050f214de6583b6c7042d8f68da3a1ed0a5d9056c5f921890b1ddbe7875759d8"
+    },
+    {
+      "path": "react/scripts/scientific-audit-browser.mjs",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 10614,
+      "sha256": "792c25bf8b8730d811366b4f7d8bb9d350d5df29502598c00fc1d7f7f2564dac"
+    },
+    {
+      "path": "react/scripts/scientific-audit-edges.mjs",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 5857,
+      "sha256": "4ca6edbb152724db59342131141515d7b603af3fe22d45b548cf40458e7cabb3"
+    },
+    {
+      "path": "react/scripts/scientific-audit-fixture.mjs",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4870,
+      "sha256": "88ed6842e650159b8c4d578e6d5e9c92cc01479eb809601b590b382777909965"
+    },
+    {
+      "path": "react/scripts/scientific-audit-server.mjs",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 6532,
+      "sha256": "1ded21285a83243fad26e43c3cd95b5d7cd689494741e98d9c47b43b6c061edc"
+    },
+    {
+      "path": "react/src/App.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2527,
+      "sha256": "ee955155399e3389cf6fef88a54a4f223be5d59304e795b2f1e9ef1f44460936"
+    },
+    {
+      "path": "react/src/api/collection.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2639,
+      "sha256": "d11f90a871eb797c11745f0e37487227513a9d2bba3ae2b587e410b9fc9b1a77"
+    },
+    {
+      "path": "react/src/api/explore.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 6634,
+      "sha256": "6914400534c4ff3989b52650090806e533c6d4c4b409ca9d7237fea7e86d3aba"
+    },
+    {
+      "path": "react/src/api/home.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 7179,
+      "sha256": "f11d63e4f215ef2effb5d25b5072ad22cd6a26cb6dc9fd3c155588b60d116a0d"
+    },
+    {
+      "path": "react/src/api/manage.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 6196,
+      "sha256": "a730c3db6ad4267677edfb62672e1f38e6031a237ba7f1bc259956d9dadb30d5"
+    },
+    {
+      "path": "react/src/api/orgExplore.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 5510,
+      "sha256": "f51839a56f649ee81b096ec48cfcd785a7adff23d81b06ae859fbc2fa4c8369a"
+    },
+    {
+      "path": "react/src/api/projects.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4832,
+      "sha256": "ff91696491a2c4d34c1bbad6c15e6efef8c840a4f6723009003395a5800fbaa3"
+    },
+    {
+      "path": "react/src/assets/geonity-header-gradient.svg",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2937,
+      "sha256": "f204ad2faacac04fc0f0d1ae10165bfac5f3cb9c527223b5a81a2c0ef39587d5"
+    },
+    {
+      "path": "react/src/assets/project-landscape.svg",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1600,
+      "sha256": "490fd4beb550742c85866b7d1ea24dc3734b35515cedf324ec59485457a9cdfd"
+    },
+    {
+      "path": "react/src/components/ConsentCheckboxes.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2244,
+      "sha256": "51671928039d9b719f5a65a1123a08cc836cd0b4feb1d9876ff579c81addf5ad"
+    },
+    {
+      "path": "react/src/components/explore/TopicFilter.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2908,
+      "sha256": "801db714d29bb4e9cbf85d6354482b65b73dc59fcc394649ea6507ad8de0d2ce"
+    },
+    {
+      "path": "react/src/components/home/ContinueProjectCard.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1955,
+      "sha256": "9d8a74b08d54dd08b8ba76fc5cf7fc6a182215168086dafb3d78536dbe37f6ab"
+    },
+    {
+      "path": "react/src/components/home/DiscoverProjectCard.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 225,
+      "sha256": "ef201c6331f4a153737fc848ba7723921ebecc0cdb8bc6f94254358816e60663"
+    },
+    {
+      "path": "react/src/components/home/ExploreProjectCard.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 216,
+      "sha256": "53724ba8125cf7e0e6be1bfc952023a8529648f392d9f04923a9872739b19052"
+    },
+    {
+      "path": "react/src/components/home/HomeHero.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1602,
+      "sha256": "451f05d35d1127fc43dbaf0c91d350dfbb1a29a309114ee8ab36d9d0cc4fc29a"
+    },
+    {
+      "path": "react/src/components/home/HomeTopicChips.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4080,
+      "sha256": "9e2fa4b3886dd8734e2a1b8c001ed0e89a5476d3373a03f9100f80a28708c219"
+    },
+    {
+      "path": "react/src/components/home/ImpactCard.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1549,
+      "sha256": "a0bd3099d5b70e4c2edd70cbac4bc9d49c585a30f3ca10894c42ea1a7d254ba2"
+    },
+    {
+      "path": "react/src/components/home/ManageCard.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1323,
+      "sha256": "67a2263d5c8300b7ca1a123170460d588a039541c2c971c0f26ab35d63adf516"
+    },
+    {
+      "path": "react/src/components/home/home-greeting.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 535,
+      "sha256": "6ba9b1c147d45896b6482579a5e89fce2bd17d38b932665eb64b5c0b48c2b26b"
+    },
+    {
+      "path": "react/src/components/home/project-utils.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1220,
+      "sha256": "c7cc7a65f95eb0ba0eba2d9f841a497cd5b4d3d4a9a87d97b8b2b0a1a92c8f39"
+    },
+    {
+      "path": "react/src/components/main/MainUI.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4936,
+      "sha256": "2377802238f02797afbdc586a508116dddab12e9c0093eb13dc2afba3d0a66d6"
+    },
+    {
+      "path": "react/src/components/main/ProjectCard.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 5199,
+      "sha256": "8c43dbb1de7499ce065614359ba5938b6d7bac891d8f7066aac96a4b0b78b980"
+    },
+    {
+      "path": "react/src/components/main/ProjectTopics.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2492,
+      "sha256": "782d98e35d03efd2a29dd68a81495d850b45f6e0e422833fbc4e0ddd07ac6588"
+    },
+    {
+      "path": "react/src/components/main/icons.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4480,
+      "sha256": "de9fc3832669d6ba7bcd305926ae134daaf6fa0510f9a13212644029cc6c7acc"
+    },
+    {
+      "path": "react/src/components/main/project-content.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1547,
+      "sha256": "7f1e838b36cb403843c3efbc55179f083849089dd0f928f31443363ebeb3d54c"
+    },
+    {
+      "path": "react/src/components/manage/ActivityRow.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2418,
+      "sha256": "f122648e802db38b590e95822af6360d43f8be3e0e1c10e2a360f71041fc88aa"
+    },
+    {
+      "path": "react/src/components/manage/ManageProjectRow.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4060,
+      "sha256": "ebe4ee25287247c77efba5155c84b608d3c98680036f53c4c8638969bcf75081"
+    },
+    {
+      "path": "react/src/components/manage/ProjectActionsMenu.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4392,
+      "sha256": "690c6d91482316c8d3161e41b9d708fae32d91f56e597733e5ba9a6f8a199061"
+    },
+    {
+      "path": "react/src/components/manage/RecentActivityCard.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2076,
+      "sha256": "2fc26407dc898936e1e7774a72b6104e4d6ac39fac34ced2ef10515a7bdbd745"
+    },
+    {
+      "path": "react/src/components/map/MapConfigurationEditor.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 37049,
+      "sha256": "cda17470ec3e13bf903cc724ea435d72012717bbfd22f2d8b32a4f02cdfb1d37"
+    },
+    {
+      "path": "react/src/components/map/ObservationGallery.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 11403,
+      "sha256": "9035fed3b2611bfc94784f2c044d39ec92e0a57fb5a600374e7f079d1f7e9a01"
+    },
+    {
+      "path": "react/src/components/map/ObservationPanel.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 14268,
+      "sha256": "d0fcd4d32106605a46b5b43b78551a9e09a702f7d46a3564dfd289a49aab9a12"
+    },
+    {
+      "path": "react/src/components/map/ObservationTeamData.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1292,
+      "sha256": "2a2e89db174c86b951728afdaab1490ebe91ccc484a958656055b3633c894cc6"
+    },
+    {
+      "path": "react/src/components/map/ObservationValues.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3103,
+      "sha256": "417cb6fd5b53417f0eb52f3a5d87f7df29c27198a76e649011a5688a8eef0a4a"
+    },
+    {
+      "path": "react/src/components/map/ProjectMap.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 21658,
+      "sha256": "32be0c8fed06d5c2652d11fab364b67004919c85037aa06ca43c5a727a37389c"
+    },
+    {
+      "path": "react/src/components/map/WorkspaceMapControls.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4355,
+      "sha256": "0586b1a927428647e5279e2006d99f41fa65247674a2e083a8ca63a0d7fe4140"
+    },
+    {
+      "path": "react/src/components/map/mapConfiguration.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 9454,
+      "sha256": "0b7006263cc1f7ea6d6441d1fd89cdc813babc62631cda0ea245f24cb07610ca"
+    },
+    {
+      "path": "react/src/components/map/mapDraftStorage.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 658,
+      "sha256": "c27336447b21b6f7af0eaf7a1f6ddd2aebea78534ad414b763ead8152e1c4c91"
+    },
+    {
+      "path": "react/src/components/map/mapHelpers.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 7244,
+      "sha256": "82dc5e0ee0b8c961cddaf3aa016b612f0e4e898e4cd70e4a270a47afd187f5b0"
+    },
+    {
+      "path": "react/src/components/map/observationPresentation.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4415,
+      "sha256": "ccb821f1e713b3cc33ca066483cc68e1f9dea86708bbdbaa5b170bc901c64b58"
+    },
+    {
+      "path": "react/src/components/map/workspaceControls.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 919,
+      "sha256": "5b9106f84b5f5fb433349f3bf3157ff1214d00776813bedac577def30239f7ff"
+    },
+    {
+      "path": "react/src/components/observation-form/ObservationForm.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 11009,
+      "sha256": "9b4041a3a5576d876e63af36b03c5c8aa71cfc756cefb75a0bc9e1cc1fd2097d"
+    },
+    {
+      "path": "react/src/components/observation-form/fields.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 21456,
+      "sha256": "aea532966f6a2b4f4fc0b6a93f9f80e0c25ff89a6047662e888ef863a934c40e"
+    },
+    {
+      "path": "react/src/components/organizations/CreateOrgDialog.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 13077,
+      "sha256": "b83a1893939389f9a7dea1a3d7fb6d5ca482bea4d1d148d2be539c0dde5e4221"
+    },
+    {
+      "path": "react/src/components/organizations/EditOrgDialog.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 14763,
+      "sha256": "57420c6cad8079eca373ebd825d6877cad9ab425b8fcb9f5967ba6cb44b6526a"
+    },
+    {
+      "path": "react/src/components/organizations/FeaturedOrgCard.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1453,
+      "sha256": "445c7d1dfa6fc9a8a833da25157d4347f19edb008793a4b25666ef110d80955f"
+    },
+    {
+      "path": "react/src/components/organizations/OrgRowCard.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1607,
+      "sha256": "d59456b42664604d83d57b8af77bab892a875edb4711dc560dbf2406b346a347"
+    },
+    {
+      "path": "react/src/components/organizations/OrgTypePicker.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 695,
+      "sha256": "90199de4c85905a7386eeebfa3a357d8cb04ec128bdb81da339b60c335242290"
+    },
+    {
+      "path": "react/src/components/organizations/PendingInvitationsBanner.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2588,
+      "sha256": "8c667a68514b7e7094780ef2da3c135a7a89f2837c8e1d4d1e8c1b2a3a3e3c90"
+    },
+    {
+      "path": "react/src/components/profile/ProfileDialogs.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 12934,
+      "sha256": "89bb0adbd0c96ff4d1b1d92410ee0376f35406a992b3355a543186a30cf4b0cd"
+    },
+    {
+      "path": "react/src/components/profile/profile-data.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2336,
+      "sha256": "9619ea3504bb8fbc6dffb2a1703f0bdef7962e6bde37ff10bb657226b153c8bf"
+    },
+    {
+      "path": "react/src/components/profile/profile.css",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 11226,
+      "sha256": "70acd870600b0759031a1b1780cce3a11e60a38d69b9065eaa6fc42e26c6e6bb"
+    },
+    {
+      "path": "react/src/components/project-editor/EditorPanels.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4446,
+      "sha256": "17046ea4ca2ab43eedc35cdb685a2c67d606831baa1a09bb355e4cc05a819550"
+    },
+    {
+      "path": "react/src/components/project-editor/NewProjectStart.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 9216,
+      "sha256": "f540c7419ccfb410a6775040681818ad89e19250e994d429679c2eabcfd519de"
+    },
+    {
+      "path": "react/src/components/project-editor/editor.css",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 14648,
+      "sha256": "e3aff9ece4ec77f14cec2bd670bb01bbce531aa20c45783e22b8b8a0173a0541"
+    },
+    {
+      "path": "react/src/components/project-editor/new-project.css",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 5897,
+      "sha256": "ee103e462ddde99ce926de6c957f03755bf081e023eadaf9d295f7db97005af2"
+    },
+    {
+      "path": "react/src/components/project-editor/validation.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4199,
+      "sha256": "96541979920c4d57f316e8f221a308ec617d37572e6e89d2ae7d994742be47d7"
+    },
+    {
+      "path": "react/src/components/project/AnonymousQrBlock.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 6869,
+      "sha256": "ea28f5cf44de8e18ce613406a168f7aaad60bad10cc4db2f9cf14ab744f6aa3a"
+    },
+    {
+      "path": "react/src/components/project/ProjectAppLanding.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2447,
+      "sha256": "ba2fee8bf50aedf0e0d84704bca18fac9bb9d9fca5efc564fbff7445e8c1e6ac"
+    },
+    {
+      "path": "react/src/components/shared/AppLayout.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2311,
+      "sha256": "dedf369f05f24e308d4365245addf2bb1f4be202cd18d0a46b0829a0fdb37866"
+    },
+    {
+      "path": "react/src/components/shared/AppearanceMenu.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2093,
+      "sha256": "5cc3884ca97f2b1a436bebc4c9b0a8eb15c1e2c59236bfff89ba7ec5494a2daf"
+    },
+    {
+      "path": "react/src/components/shared/HomePromotionGate.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1042,
+      "sha256": "13caa74861c8fe8f63bb047936e6c447b53b6690b4706502f2fd5cafaeda74f5"
+    },
+    {
+      "path": "react/src/components/shared/MobilePromotionBanner.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1436,
+      "sha256": "33bbb62554f03e69a5b0d90dcf786f710c2d071571db9b366683d6b416e1ebfc"
+    },
+    {
+      "path": "react/src/components/shared/Navbar.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 11228,
+      "sha256": "8bed5cb7801bb0954aaddb5bdad990db17fad7e48d126b7fc6f95184342763f9"
+    },
+    {
+      "path": "react/src/components/shared/PageHero.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1606,
+      "sha256": "b4794a69e0fcab5621d87b0e5a1903bbb2e90f4180b8dd311208cc404b3f962e"
+    },
+    {
+      "path": "react/src/components/shared/ProjectSearchBox.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1510,
+      "sha256": "be6b105225e1c349c77133f4156029f980cef17c9ef3feefc70e14d196891451"
+    },
+    {
+      "path": "react/src/components/shared/RouteAccess.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1654,
+      "sha256": "b04db32550129e0651d110fa071a8cf6f0fdc9f01bf342d84dfe5e15523151eb"
+    },
+    {
+      "path": "react/src/components/shared/SearchCombobox.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4082,
+      "sha256": "e3ca1a7aefd43c3666cdea0c42a07a9144637422e98511b55b806f7ce30a6ce7"
+    },
+    {
+      "path": "react/src/components/shared/SiteFooter.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2857,
+      "sha256": "2c8c42aa602121f4dd72d3bb97683b66ca19ba21f6f9db526393e5fd51c2f016"
+    },
+    {
+      "path": "react/src/components/stats/PlatformDonut.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2925,
+      "sha256": "6ed132ae112678bb6f414f03d26570b379a4c076f0b1270b39ee71b000552297"
+    },
+    {
+      "path": "react/src/components/stats/StatCard.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2062,
+      "sha256": "09ec33afb8092fd9f82cd31bc5c66d3c75405509fb1e3efd349c0f123002b079"
+    },
+    {
+      "path": "react/src/components/stats/StatsPageShell.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1275,
+      "sha256": "3d9c7711420c13159c97c1eafebbd3f4d3cbce25baffd373ec2a3b8553c33b0a"
+    },
+    {
+      "path": "react/src/components/ui/alert.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1513,
+      "sha256": "f516944f6f2c310950377657b1d92f3305b8d65e903a8f0e8666adda030d119a"
+    },
+    {
+      "path": "react/src/components/ui/badge.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1067,
+      "sha256": "62872af5d67e6118e3e90631e9b3da25478536c7741318775832dfc991a7c3b8"
+    },
+    {
+      "path": "react/src/components/ui/button.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1742,
+      "sha256": "ebca3c21c5b7b5f1c0a0894c5889b92d37aca9deccd3c18369a3bf4a498ddc86"
+    },
+    {
+      "path": "react/src/components/ui/card.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1819,
+      "sha256": "13fa642bcb43336c9986d9810988e0ca9f02d06fae16f186882e2ca5ed430e2d"
+    },
+    {
+      "path": "react/src/components/ui/country-select.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4614,
+      "sha256": "b3afc5ba7db35f516f71999930532900863cbcb81a89273eaba0a03c1f8eec67"
+    },
+    {
+      "path": "react/src/components/ui/dialog.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3758,
+      "sha256": "e83322515b2b6b9153da10397c5c43e30a06692dd35a9de35dad93cf07d43ec8"
+    },
+    {
+      "path": "react/src/components/ui/input.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 629,
+      "sha256": "74b8c07f3afcf5bb5860ee2092ba68bb421bf024104d1724d7691fb803229b08"
+    },
+    {
+      "path": "react/src/components/ui/localized-field.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2429,
+      "sha256": "372d0266e093f6f65311054951539fef9823cd802970c3ca2f1c5b371c0f0a43"
+    },
+    {
+      "path": "react/src/components/ui/rich-text-editor.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3956,
+      "sha256": "ec61eaa238175d75eb5f79c5c8643433a813e2ccce817f90f85f46085f272ea5"
+    },
+    {
+      "path": "react/src/components/ui/select.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 5411,
+      "sha256": "20efb8ec5b1f3a7213ff069caf97d15dacfa2b83ab579a55543715faab41766d"
+    },
+    {
+      "path": "react/src/components/ui/tabs.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1848,
+      "sha256": "771664464cdb414ea9287e46da4dff4263e62947c3bd3f65d99c2220eb6a7641"
+    },
+    {
+      "path": "react/src/components/ui/textarea.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 556,
+      "sha256": "b4ca37491ebd449ddc07a8fe6b22f13269190bc486fea4f84d821cd21a84e060"
+    },
+    {
+      "path": "react/src/components/ui/toast.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4798,
+      "sha256": "a10c257116ef582721930644d258dd1bcc73dbdd74bb077b0683ed9cd127a20c"
+    },
+    {
+      "path": "react/src/config/env.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 544,
+      "sha256": "2bd124fd1be9ac6a4dac32ae21097513033232e91f87349f1282379f6691f69a"
+    },
+    {
+      "path": "react/src/hooks/use-all-projects.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 737,
+      "sha256": "3ffc553b71539c20b7f5fad3196fd561769814653e389571c36e363b650f57ca"
+    },
+    {
+      "path": "react/src/hooks/use-appearance.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 610,
+      "sha256": "6d29f5d65f3fc90c48cb5a5f935ab3380f29f35322e93a8616d69f99bd540cff"
+    },
+    {
+      "path": "react/src/hooks/use-managed-projects.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 455,
+      "sha256": "ce10c9367e25f1c56d42953707f17f43bd930f37b7115e1c94b0e7e53bb58af1"
+    },
+    {
+      "path": "react/src/hooks/use-map-resize.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 740,
+      "sha256": "722590fea969df7e2ff023acdc9a8006b1dd794eb17fcec151256dd9ada2e4b4"
+    },
+    {
+      "path": "react/src/hooks/use-map-workspace-height.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1434,
+      "sha256": "e5ee55d1cb8e66a90efc4a4ff025a2752099b00c90a9c6f7329f9f3c8b156d2a"
+    },
+    {
+      "path": "react/src/hooks/use-orgs-data.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1110,
+      "sha256": "18db0682443ea1e8892722a2f6ae277ff0fce60472f8f934cbb605cb5f3a7aff"
+    },
+    {
+      "path": "react/src/index.css",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 5241,
+      "sha256": "1c81b7d8e53b43f2be15259e6b588fadd598055571a2da7c514116ef9627492f"
+    },
+    {
+      "path": "react/src/lib/appearance-init.js",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1527,
+      "sha256": "6a8d5e73d5773d6a93884cb7398e4e8f03fee1a98891127bf9ac6267c64abf93"
+    },
+    {
+      "path": "react/src/lib/axios.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1319,
+      "sha256": "58ce74c595a0f4a6f380d3a4faa6b60d8058ce2a97f116e1e9208cd97a8ac8e7"
+    },
+    {
+      "path": "react/src/lib/community.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 274,
+      "sha256": "1071ce088e434e523f8145b5156633efa8df5afc9f3b36ce428641b17cc9bdd3"
+    },
+    {
+      "path": "react/src/lib/i18n.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1221,
+      "sha256": "fa67a2c5f7a9bb38c0785c7968bcecc306cb250f7939ae44ba5a89017368db17"
+    },
+    {
+      "path": "react/src/lib/mobile-promotion.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2420,
+      "sha256": "df23c1f7a5c0dd1039ba8e9dd7bc2fcefee70da61344110d723afc36edfe3995"
+    },
+    {
+      "path": "react/src/lib/utils.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2250,
+      "sha256": "b472c3e97757de67a4e33371e7edbe3d1def181508b1754e98ade6f7546632e4"
+    },
+    {
+      "path": "react/src/lib/validation-language.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 442,
+      "sha256": "70d7513c6284024b42f8015a63d9b35e8a2fc95e88b305a757395bac68db9dba"
+    },
+    {
+      "path": "react/src/locales/de.json",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 38897,
+      "sha256": "44f206b817a60968a33728e52fdca59947a12db90a9b4a451041dfa67320a4e1"
+    },
+    {
+      "path": "react/src/locales/en.json",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 45441,
+      "sha256": "3183a385a0be30a796581a37fb5a736eeb61fd9bd7be35224644c358808d1f8a"
+    },
+    {
+      "path": "react/src/locales/es.json",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 49488,
+      "sha256": "346057ae5866ce1e398b514f41e11d528a31393370776cb5d432ce93765b6d6b"
+    },
+    {
+      "path": "react/src/locales/fr.json",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 39857,
+      "sha256": "8320a9c70d7f23ea73b39fe728d951cfc593c91f1ae3e9373e0b4455b58be510"
+    },
+    {
+      "path": "react/src/locales/it.json",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 37717,
+      "sha256": "5e171c4ad1f3b48cef930893590574eef0cb752fa181b6c0c2e36df51415e400"
+    },
+    {
+      "path": "react/src/locales/nl.json",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 37882,
+      "sha256": "84c04bb34c371f7d42a124a3a1e7a54a152840e65c8c02bc86c7f8259de77fbc"
+    },
+    {
+      "path": "react/src/locales/pt.json",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 37820,
+      "sha256": "559061d6a12250cc1088d0a2a2dcd5f1052f267e507aae9c471771bd810e36f0"
+    },
+    {
+      "path": "react/src/pages/AboutPage.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 16145,
+      "sha256": "1a60687f219142464a9a266823d18056bf44f4ab951552a39aa161aaa44bdb3a"
+    },
+    {
+      "path": "react/src/pages/ActivityPage.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 5058,
+      "sha256": "9039788bcdc6001ba4e9b68b5d56df96de937b1ee81426edd023640c1878a24c"
+    },
+    {
+      "path": "react/src/pages/AddObservationPage.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3778,
+      "sha256": "bd5fb6be1264fb2b047a7762f122971482aec30efda9c37753ec13ecf72809ef"
+    },
+    {
+      "path": "react/src/pages/DeleteAccountPage.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4951,
+      "sha256": "f11c9fcda0cec1d1b97c77ee92545bd91741636d740d3450a0a9c863052f8cac"
+    },
+    {
+      "path": "react/src/pages/ExplorePage.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 13150,
+      "sha256": "76c34a786825cf403ac4dcb3f3ab9ae2d500a8728277fde25d4bf7ce0b6361f8"
+    },
+    {
+      "path": "react/src/pages/ForgotPasswordPage.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3055,
+      "sha256": "658311d710a38d0303376b6c05b06bf60d9722d9052348c68b2a59f16c6743c5"
+    },
+    {
+      "path": "react/src/pages/HomePage.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3993,
+      "sha256": "5799ba337361d9f2d4ee15ff9ba06fc9c1a7bfc2ab4a2ce93a9bc10d4185ce0b"
+    },
+    {
+      "path": "react/src/pages/InvitationsPage.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 8523,
+      "sha256": "696e0a207cc58fcca68fc0e427a847841c7e13a73b9fce3c49d113edff1ede73"
+    },
+    {
+      "path": "react/src/pages/LoginPage.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 10548,
+      "sha256": "369597fb68760327daa8f969faba6a3e662cd2ba11c0a684bc3c15940f68914b"
+    },
+    {
+      "path": "react/src/pages/ManagePage.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 7964,
+      "sha256": "f79eeb37a77a9acab25e25dbdfc23d89775ad1d83ceac1353999955fbd69f421"
+    },
+    {
+      "path": "react/src/pages/OrgDetailPage.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 20202,
+      "sha256": "bd119ae0e3f1fb1779aad42d3237194714c796a824ee752dafb3420af2fb6d64"
+    },
+    {
+      "path": "react/src/pages/OrganizationsPage.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 12804,
+      "sha256": "985b60afa88dd29e5a7ac4e76eed91ae8bfcc35fa2d26db8a2b6794460e6796c"
+    },
+    {
+      "path": "react/src/pages/PrivacyPolicyPage.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3853,
+      "sha256": "1210042bf7aa85fb3d455e144db4f9beca92f8503104ea5503a9145ec21a7213"
+    },
+    {
+      "path": "react/src/pages/ProfilePage.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 19391,
+      "sha256": "6b5fc401d0c475267f9553844b3e053fa586ce14702d9551d6177cb04a530e6e"
+    },
+    {
+      "path": "react/src/pages/ProjectDetailPage.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 30047,
+      "sha256": "72eedb4db0de6543de4a82baacc2c77d3c99a4ce72e3bc1ef4318a3ddbd35fe6"
+    },
+    {
+      "path": "react/src/pages/ProjectFormPage.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 92538,
+      "sha256": "2b4265616a3330c3d7039b8ffe58d02f277e9c97d0fe15878c78bc275f6ab467"
+    },
+    {
+      "path": "react/src/pages/PublicMapPage.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 18771,
+      "sha256": "aa2fa32d895e6ca9921b0201c14b0c0a46df3ed355aab47afaf19e535c5d8b81"
+    },
+    {
+      "path": "react/src/pages/RegisterPage.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 8398,
+      "sha256": "265c35ae59e1b77feabf03ff1dd1ef42d75f3949855f32be6cb8fe02717eaedc"
+    },
+    {
+      "path": "react/src/pages/TermsOfUsePage.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2951,
+      "sha256": "b5ad6431031cb4dacd9f31f39684a74a3fa37d21033d9986ad8898350cfcccf1"
+    },
+    {
+      "path": "react/src/router.tsx",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4532,
+      "sha256": "7abee317aa52ec3d919c2f6af29107416de13a416330a62cf4d05e105b48823c"
+    },
+    {
+      "path": "react/src/styles/explore.css",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3272,
+      "sha256": "b8a93ead5aa3242261cc68720c3f0e931cf11fcac4d37f7e4950b1f2e8416a42"
+    },
+    {
+      "path": "react/src/styles/field-controls.css",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1426,
+      "sha256": "e9635d607ecb841cadd37672934e3626361fb248a4ac2dd2908ec7efc42de039"
+    },
+    {
+      "path": "react/src/styles/finalize-pages.css",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 5003,
+      "sha256": "4ba784da04035dc5a8864fd17d35e7ab51baeb888b83168c8f25ef6dd95e17ae"
+    },
+    {
+      "path": "react/src/styles/home.css",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 14411,
+      "sha256": "008fa41cf1c1686ad938951e58d55aba66d600ffecf92d6ce05905488136e16a"
+    },
+    {
+      "path": "react/src/styles/main-pages.css",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 26571,
+      "sha256": "67d07264722dd9ac09b4b55a09570d9e8a7cf1dd198c5d41d33769b6c3ecde8e"
+    },
+    {
+      "path": "react/src/styles/map-workspace-tools.css",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 5586,
+      "sha256": "eaccc426926fe16d7c92dcfa0b3e9f8ffbd26a69e333bd1d1ccd4781a606524a"
+    },
+    {
+      "path": "react/src/styles/mobile-promotion.css",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 542,
+      "sha256": "a06b741c2aa7653df6c54d8c9d0af36d2fa7a5bee040de0021898dc64dcaa1a9"
+    },
+    {
+      "path": "react/src/styles/observation-capture.css",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3101,
+      "sha256": "14dabb0a20a2feeb0e4931bc28956c240192c2b2a9168e1bed2c693d7b7f3e9a"
+    },
+    {
+      "path": "react/src/styles/observation-panel.css",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 9955,
+      "sha256": "d2c3fc22d34d8cd8d56616d6a1ac3d975e8f7ea2215b96a3bff4fc9d56f568bc"
+    },
+    {
+      "path": "react/src/styles/organization-form.css",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1297,
+      "sha256": "42c1999ea556e9ab9cbb8246ea80bfd3afaf79b6abfc32f22dc017c7773207df"
+    },
+    {
+      "path": "react/src/styles/project-workspace.css",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4469,
+      "sha256": "96a180616989ccf57ea77a5783d1769bd2c2f80f7e3aadc7d25ddfa766bc735b"
+    },
+    {
+      "path": "react/src/styles/responsive.css",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 12645,
+      "sha256": "700bd47b331bba36512970a0f1cad38a4ec04bc82ad1b730e748dc1ce2da4531"
+    },
+    {
+      "path": "react/src/types/index.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 8361,
+      "sha256": "921e982e5454bbf0bf32957b0a0ca57359944c3f889de45d8f127fdd32ae0b9a"
+    },
+    {
+      "path": "react/tests/appearance.test.mjs",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3329,
+      "sha256": "7de33c26387ab4958645515baaec20ce3883e685fe50023b48f4459f1d9b5f03"
+    },
+    {
+      "path": "react/tests/editor-validation.test.mjs",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3786,
+      "sha256": "b865a6fc5e1dba4c9ae920427ab39a7b937effa19fabe0a2bf363cd973f3489b"
+    },
+    {
+      "path": "react/tests/explore-filters.test.mjs",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3284,
+      "sha256": "b4c11d6d531727263a279e43d54c42d947a106b1e6626e7f3937bf2a0487fdd9"
+    },
+    {
+      "path": "react/tests/fixtures/synthetic-main-pages.json",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 24276,
+      "sha256": "04eab842e4494438cf380355bca1adfce336f550644b702519a714fd15bba00f"
+    },
+    {
+      "path": "react/tests/home-greeting.test.mjs",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1241,
+      "sha256": "71bd912cfac196e312d98fd44c9ac45b20e3d96db404f386f6e5f0b8d8cb60f7"
+    },
+    {
+      "path": "react/tests/map-authorship.test.mjs",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 3649,
+      "sha256": "5197f2787422bda472b1a524232813b14590b14916b45967daf42a1d797fdb14"
+    },
+    {
+      "path": "react/tests/map-configuration.test.mjs",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 4963,
+      "sha256": "272d1b0896d70f21e840ce487b1cc7c969e680f06f25297a33e13d60e6e3a56b"
+    },
+    {
+      "path": "react/tests/mobile-promotion.test.mjs",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1941,
+      "sha256": "158c74d17e442c109a435cc13d32a2d5dfb4e9c03b45ba082a0b4f4cced7469c"
+    },
+    {
+      "path": "react/tests/observation-presentation.test.mjs",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 6640,
+      "sha256": "49493a2123474543c035b83fa5468ba5c3029f37f669212caeaecf5c16e9eb33"
+    },
+    {
+      "path": "react/tests/profile-data.test.mjs",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2342,
+      "sha256": "de134073d069c143042006f1153a854acbfb237e89d2e030a6b1aa64dd2dd01a"
+    },
+    {
+      "path": "react/tests/validation-language.test.mjs",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1252,
+      "sha256": "4b37b81e4710319ae8a09cc284169d88dd20171f65ae58cd4f46f8826096066b"
+    },
+    {
+      "path": "react/vite.config.ts",
+      "group": 1,
+      "kind": "utf8-lf",
+      "normalizedBytes": 1295,
+      "sha256": "e8bf88cbc33a99aa8a3c2cf99075f03c8381675298295821e0183250d73df895"
+    },
+    {
+      "path": "scripts/verify-delivery.mjs",
+      "group": 3,
+      "kind": "utf8-lf",
+      "normalizedBytes": 2113,
+      "sha256": "848fa98b552fcc233d1cede8e867293b14c9450fb1a0b051a4e447db6582ecea"
+    }
+  ]
+}
