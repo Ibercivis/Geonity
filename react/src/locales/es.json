@@ -579,6 +579,13 @@
   "ibercivisAccount.failed": "No se ha podido iniciar sesión con tu cuenta de Ibercivis. Inténtalo de nuevo.",
   "ibercivisAccount.backToLogin": "Volver a iniciar sesión",
   "ibercivisAccount.signIn": "Inicia sesión con tu cuenta de Ibercivis",
-  "ibercivisAccount.separateAccount": "Si entras así con una dirección de correo que no tiene cuenta aquí, se crea una cuenta de Geonity nueva y aparte. Si ya tienes una cuenta con esa dirección, inicia sesión abajo con su contraseña.",
-  "ibercivisAccount.identifier": "Cuenta de Ibercivis"
+  "ibercivisAccount.separateAccount": "Si entras así con una dirección de correo que no tiene cuenta aquí, se crea una cuenta de Geonity nueva y aparte. Si ya hay una cuenta de Geonity con esa dirección, puede que se te pida vincularla a tu cuenta de Ibercivis; si no, inicia sesión abajo con su contraseña.",
+  "ibercivisAccount.identifier": "Cuenta de Ibercivis",
+  "ibercivisAccount.linkTitle": "¿Vincular tu cuenta de Geonity?",
+  "ibercivisAccount.linkBody": "Ya hay una cuenta de Geonity con {{email}}. Vincúlala a tu cuenta de Ibercivis para entrar en ella así a partir de ahora, con todos sus proyectos y observaciones.",
+  "ibercivisAccount.linkTerms": "Al vincularla aceptas las <terms>condiciones de uso</terms> y la <privacy>política de privacidad</privacy> de Geonity.",
+  "ibercivisAccount.linkDeclineNote": "Si no aceptas, no cambia nada: no inicias sesión, esa cuenta queda como está y no se crea una segunda.",
+  "ibercivisAccount.linkAccept": "Vincular mi cuenta",
+  "ibercivisAccount.linkDecline": "No, gracias",
+  "ibercivisAccount.linkFailed": "No se han vinculado las cuentas. Vuelve a iniciar sesión."
 }

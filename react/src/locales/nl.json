@@ -436,6 +436,13 @@
   "ibercivisAccount.failed": "Inloggen met je Ibercivis-account is niet gelukt. Probeer het opnieuw.",
   "ibercivisAccount.backToLogin": "Terug naar inloggen",
   "ibercivisAccount.signIn": "Inloggen met je Ibercivis-account",
-  "ibercivisAccount.separateAccount": "Log je zo in met een e-mailadres dat hier geen account heeft, dan wordt er een nieuw, apart Geonity-account aangemaakt. Heb je al een account met dat adres, log dan hieronder in met het bijbehorende wachtwoord.",
-  "ibercivisAccount.identifier": "Ibercivis-account"
+  "ibercivisAccount.separateAccount": "Log je zo in met een e-mailadres dat hier geen account heeft, dan wordt er een nieuw, apart Geonity-account aangemaakt. Gebruikt een Geonity-account dat adres al, dan kan je gevraagd worden het aan je Ibercivis-account te koppelen; log anders hieronder in met het bijbehorende wachtwoord.",
+  "ibercivisAccount.identifier": "Ibercivis-account",
+  "ibercivisAccount.linkTitle": "Je Geonity-account koppelen?",
+  "ibercivisAccount.linkBody": "Een Geonity-account gebruikt {{email}} al. Koppel het aan je Ibercivis-account om er voortaan zo in te loggen, met al zijn projecten en waarnemingen.",
+  "ibercivisAccount.linkTerms": "Door te koppelen ga je akkoord met de <terms>gebruiksvoorwaarden</terms> en het <privacy>privacybeleid</privacy> van Geonity.",
+  "ibercivisAccount.linkDeclineNote": "Als je weigert, verandert er niets: je bent niet ingelogd, dat account blijft zoals het is en er wordt geen tweede aangemaakt.",
+  "ibercivisAccount.linkAccept": "Mijn account koppelen",
+  "ibercivisAccount.linkDecline": "Nee, bedankt",
+  "ibercivisAccount.linkFailed": "De accounts zijn niet gekoppeld. Log opnieuw in."
 }

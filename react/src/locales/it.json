@@ -436,6 +436,13 @@
   "ibercivisAccount.failed": "Non è stato possibile accedere con il tuo account Ibercivis. Riprova.",
   "ibercivisAccount.backToLogin": "Torna all'accesso",
   "ibercivisAccount.signIn": "Accedi con il tuo account Ibercivis",
-  "ibercivisAccount.separateAccount": "Accedendo così con un indirizzo email che qui non ha un account si crea un nuovo account Geonity separato. Se hai già un account con quell'indirizzo, accedi qui sotto con la sua password.",
-  "ibercivisAccount.identifier": "Account Ibercivis"
+  "ibercivisAccount.separateAccount": "Accedendo così con un indirizzo email che qui non ha un account si crea un nuovo account Geonity separato. Se un account Geonity usa già quell'indirizzo, potrebbe esserti chiesto di collegarlo al tuo account Ibercivis; altrimenti accedi qui sotto con la sua password.",
+  "ibercivisAccount.identifier": "Account Ibercivis",
+  "ibercivisAccount.linkTitle": "Collegare il tuo account Geonity?",
+  "ibercivisAccount.linkBody": "Un account Geonity usa già {{email}}. Collegalo al tuo account Ibercivis per accedervi così d'ora in poi, con tutti i suoi progetti e le sue osservazioni.",
+  "ibercivisAccount.linkTerms": "Collegandolo accetti i <terms>termini di utilizzo</terms> e l'<privacy>informativa sulla privacy</privacy> di Geonity.",
+  "ibercivisAccount.linkDeclineNote": "Se rifiuti non cambia nulla: non accedi, quell'account resta com'è e non ne viene creato un secondo.",
+  "ibercivisAccount.linkAccept": "Collega il mio account",
+  "ibercivisAccount.linkDecline": "No, grazie",
+  "ibercivisAccount.linkFailed": "Gli account non sono stati collegati. Accedi di nuovo."
 }

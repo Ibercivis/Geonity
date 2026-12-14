@@ -436,6 +436,13 @@
   "ibercivisAccount.failed": "La connexion avec votre compte Ibercivis n'a pas abouti. Veuillez réessayer.",
   "ibercivisAccount.backToLogin": "Retour à la connexion",
   "ibercivisAccount.signIn": "Se connecter avec votre compte Ibercivis",
-  "ibercivisAccount.separateAccount": "Se connecter ainsi avec une adresse e-mail qui n'a pas de compte ici crée un nouveau compte Geonity distinct. Si vous avez déjà un compte avec cette adresse, connectez-vous ci-dessous avec son mot de passe.",
-  "ibercivisAccount.identifier": "Compte Ibercivis"
+  "ibercivisAccount.separateAccount": "Se connecter ainsi avec une adresse e-mail qui n'a pas de compte ici crée un nouveau compte Geonity distinct. Si un compte Geonity utilise déjà cette adresse, il pourra vous être proposé de le lier à votre compte Ibercivis ; sinon, connectez-vous ci-dessous avec son mot de passe.",
+  "ibercivisAccount.identifier": "Compte Ibercivis",
+  "ibercivisAccount.linkTitle": "Lier votre compte Geonity ?",
+  "ibercivisAccount.linkBody": "Un compte Geonity utilise déjà {{email}}. Liez-le à votre compte Ibercivis pour vous y connecter ainsi désormais, avec tous ses projets et observations.",
+  "ibercivisAccount.linkTerms": "En le liant, vous acceptez les <terms>conditions d'utilisation</terms> et la <privacy>politique de confidentialité</privacy> de Geonity.",
+  "ibercivisAccount.linkDeclineNote": "Si vous refusez, rien ne change : vous n'êtes pas connecté, ce compte reste tel quel et aucun second compte n'est créé.",
+  "ibercivisAccount.linkAccept": "Lier mon compte",
+  "ibercivisAccount.linkDecline": "Non, merci",
+  "ibercivisAccount.linkFailed": "Les comptes n'ont pas été liés. Veuillez vous reconnecter."
 }

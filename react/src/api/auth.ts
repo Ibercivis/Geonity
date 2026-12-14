@@ -1,5 +1,9 @@
 import { api } from '@/lib/axios'
-import type { IbercivisAccountCode } from '@/lib/ibercivis-account'
+import {
+  IBERCIVIS_ACCOUNT_LINK_WORDING,
+  type IbercivisAccountCode,
+  type IbercivisAccountLinkOffer,
+} from '@/lib/ibercivis-account'
 import type { AuthResponse, LoginCredentials, LogoutResponse, User, UserProfile } from '@/types'
 
 export const authApi = {
@@ -35,9 +39,26 @@ export const authApi = {
       .post<AuthResponse>('/users/auth/google/', { access_token: accessToken })
       .then((r) => r.data),
 
-  /** The API redeems the code the Ibercivis sign-in brought back, and answers with its own token. */
+  /**
+   * The API redeems the code the Ibercivis sign-in brought back, and answers with its own token --
+   * unless a Geonity account already holds the address. Then it answers 202 with an offer to link
+   * that account, and no token.
+   */
   loginWithIbercivis: (code: IbercivisAccountCode) =>
-    api.post<AuthResponse>('/users/auth/ibercivis/', code).then((r) => r.data),
+    api
+      .post<AuthResponse | IbercivisAccountLinkOffer>('/users/auth/ibercivis/', code)
+      .then((r): AuthResponse | { offer: IbercivisAccountLinkOffer } =>
+        r.status === 202 ? { offer: r.data as IbercivisAccountLinkOffer } : (r.data as AuthResponse)
+      ),
+
+  /** Accepts the offer: links the two accounts, and answers with a token like any sign-in. */
+  acceptIbercivisLink: (offer: IbercivisAccountLinkOffer) =>
+    api
+      .post<AuthResponse>('/users/auth/ibercivis/link/', {
+        link_ticket: offer.link_ticket,
+        wording: IBERCIVIS_ACCOUNT_LINK_WORDING,
+      })
+      .then((r) => r.data),
 
   /** Deletes the token on the server. */
   logout: () => api.post<LogoutResponse>('/users/authentication/logout/').then((r) => r.data),

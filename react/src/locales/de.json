@@ -436,6 +436,13 @@
   "ibercivisAccount.failed": "Die Anmeldung mit deinem Ibercivis-Konto hat nicht geklappt. Bitte versuche es erneut.",
   "ibercivisAccount.backToLogin": "Zurück zur Anmeldung",
   "ibercivisAccount.signIn": "Mit deinem Ibercivis-Konto anmelden",
-  "ibercivisAccount.separateAccount": "Wenn du dich so mit einer E-Mail-Adresse anmeldest, die hier kein Konto hat, entsteht ein neues, eigenes Geonity-Konto. Wenn du schon ein Konto mit dieser Adresse hast, melde dich unten mit seinem Passwort an.",
-  "ibercivisAccount.identifier": "Ibercivis-Konto"
+  "ibercivisAccount.separateAccount": "Wenn du dich so mit einer E-Mail-Adresse anmeldest, die hier kein Konto hat, entsteht ein neues, eigenes Geonity-Konto. Wenn ein Geonity-Konto diese Adresse schon verwendet, wirst du vielleicht gefragt, ob du es mit deinem Ibercivis-Konto verknüpfen möchtest; sonst melde dich unten mit seinem Passwort an.",
+  "ibercivisAccount.identifier": "Ibercivis-Konto",
+  "ibercivisAccount.linkTitle": "Dein Geonity-Konto verknüpfen?",
+  "ibercivisAccount.linkBody": "Ein Geonity-Konto verwendet {{email}} bereits. Verknüpfe es mit deinem Ibercivis-Konto, um dich ab jetzt so darin anzumelden, mit allen seinen Projekten und Beobachtungen.",
+  "ibercivisAccount.linkTerms": "Mit der Verknüpfung akzeptierst du die <terms>Nutzungsbedingungen</terms> und die <privacy>Datenschutzerklärung</privacy> von Geonity.",
+  "ibercivisAccount.linkDeclineNote": "Wenn du ablehnst, ändert sich nichts: Du wirst nicht angemeldet, das Konto bleibt, wie es ist, und es wird kein zweites angelegt.",
+  "ibercivisAccount.linkAccept": "Mein Konto verknüpfen",
+  "ibercivisAccount.linkDecline": "Nein, danke",
+  "ibercivisAccount.linkFailed": "Die Konten wurden nicht verknüpft. Bitte melde dich erneut an."
 }

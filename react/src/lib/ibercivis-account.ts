@@ -31,6 +31,24 @@ interface Pending {
   state: string
 }
 
+/**
+ * The version of the wording `IbercivisAccountLinkStep` shows. The API records it
+ * with the acceptance and refuses an acceptance of any other, so it changes with
+ * that text, in the mobile app and in the API's `IBERCIVIS_ACCOUNT_LINK_WORDING`,
+ * together. The text is a placeholder until the wording shared by the Ibercivis
+ * sites is agreed.
+ */
+export const IBERCIVIS_ACCOUNT_LINK_WORDING = '2026-12-placeholder'
+
+/**
+ * The API's answer when a Geonity account already holds the address: no token
+ * yet, and an offer to link that account, good for one answer within minutes.
+ */
+export interface IbercivisAccountLinkOffer {
+  link_ticket: string
+  email: string
+}
+
 /** What the callback page hands to the API. */
 export interface IbercivisAccountCode {
   code: string
