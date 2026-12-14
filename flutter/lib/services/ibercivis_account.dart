@@ -50,6 +50,25 @@ class IbercivisAccountCode {
 /// Somebody closed the browser or declined. Not a failure to report as one.
 class IbercivisAccountCancelled implements Exception {}
 
+/// Names the text `showIbercivisAccountLinkDialog` shows. It is the web app's
+/// `IBERCIVIS_ACCOUNT_LINK_WORDING`, which says when it changes.
+const String ibercivisAccountLinkWording = '2026-12-placeholder';
+
+/// The 202 the API sends instead of a `key`; the web app's
+/// `IbercivisAccountLinkOffer` describes it.
+class IbercivisAccountLinkOffer {
+  const IbercivisAccountLinkOffer({required this.linkTicket, required this.email});
+
+  /// Opaque. Sent back as it came, and only if the person accepts.
+  final String linkTicket;
+
+  /// The address of the account that would be linked.
+  final String email;
+}
+
+/// Asks the person whether to link the account the offer names. True links it.
+typedef ConfirmIbercivisAccountLink = Future<bool> Function(IbercivisAccountLinkOffer offer);
+
 /// Opens the service's sign-in in the system browser and waits for the code.
 ///
 /// Throws [IbercivisAccountCancelled] when the person backs out, and whatever

@@ -665,5 +665,11 @@
   "consentAcceptButton": "Accept and continue",
   "consentError": "Error saving consent. Please try again.",
   "registerTermsAccept": "I accept the Terms of Use and Privacy Policy",
-  "registerTermsRequired": "You must accept the terms to register"
+  "registerTermsRequired": "You must accept the terms to register",
+  "ibercivisLinkTitle": "Link your Geonity account?",
+  "ibercivisLinkBody": "A Geonity account already uses {email}. Link it to your Ibercivis account to sign in to it this way from now on, with all its projects and observations.",
+  "ibercivisLinkTerms": "By linking, you accept Geonity's terms of use and privacy policy:",
+  "ibercivisLinkDeclineNote": "If you decline, nothing changes: you are not signed in, that account stays as it is, and no second account is created.",
+  "ibercivisLinkAccept": "Link my account",
+  "ibercivisLinkDecline": "No, thanks"
 }

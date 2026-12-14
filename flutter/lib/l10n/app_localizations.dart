@@ -2693,6 +2693,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Debes aceptar los términos para registrarte'**
   String get registerTermsRequired;
+
+  /// No description provided for @ibercivisLinkTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Vincular tu cuenta de Geonity?'**
+  String get ibercivisLinkTitle;
+
+  /// No description provided for @ibercivisLinkBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya hay una cuenta de Geonity con {email}. Vincúlala a tu cuenta de Ibercivis para entrar en ella así a partir de ahora, con todos sus proyectos y observaciones.'**
+  String ibercivisLinkBody(Object email);
+
+  /// No description provided for @ibercivisLinkTerms.
+  ///
+  /// In es, this message translates to:
+  /// **'Al vincularla aceptas las condiciones de uso y la política de privacidad de Geonity:'**
+  String get ibercivisLinkTerms;
+
+  /// No description provided for @ibercivisLinkDeclineNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Si no aceptas, no cambia nada: no inicias sesión, esa cuenta queda como está y no se crea una segunda.'**
+  String get ibercivisLinkDeclineNote;
+
+  /// No description provided for @ibercivisLinkAccept.
+  ///
+  /// In es, this message translates to:
+  /// **'Vincular mi cuenta'**
+  String get ibercivisLinkAccept;
+
+  /// No description provided for @ibercivisLinkDecline.
+  ///
+  /// In es, this message translates to:
+  /// **'No, gracias'**
+  String get ibercivisLinkDecline;
 }
 
 class _AppLocalizationsDelegate

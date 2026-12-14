@@ -40,9 +40,8 @@ export const authApi = {
       .then((r) => r.data),
 
   /**
-   * The API redeems the code the Ibercivis sign-in brought back, and answers with its own token --
-   * unless a Geonity account already holds the address. Then it answers 202 with an offer to link
-   * that account, and no token.
+   * The API redeems the code the Ibercivis sign-in brought back, and answers with its own token, or
+   * with a 202 carrying an `IbercivisAccountLinkOffer` instead.
    */
   loginWithIbercivis: (code: IbercivisAccountCode) =>
     api

@@ -315,7 +315,12 @@ class AuthService {
   /// The browser's half is `ibercivis_account.dart`; this is the API's half. What
   /// comes back is the same `key` `login` above stores, and no token from the
   /// service passes through here. `LOCAL-DEV.md` has the whole flow.
-  Future<String?> loginWithIbercivis() async {
+  ///
+  /// [confirmLink] answers an [IbercivisAccountLinkOffer], if the backend makes
+  /// one, and the accounts are linked only if it answers true.
+  Future<String?> loginWithIbercivis({
+    required ConfirmIbercivisAccountLink confirmLink,
+  }) async {
     final IbercivisAccountCode signIn;
     try {
       signIn = await startIbercivisAccountSignIn();
@@ -325,7 +330,14 @@ class AuthService {
       debugPrint('Ibercivis account authorization failed: $e');
       return 'No se ha podido iniciar sesión con tu cuenta de Ibercivis. Inténtalo de nuevo.';
     }
+    return redeemIbercivisAccountCode(signIn, confirmLink: confirmLink);
+  }
 
+  /// The backend's half of [loginWithIbercivis], from the code onwards.
+  Future<String?> redeemIbercivisAccountCode(
+    IbercivisAccountCode signIn, {
+    required ConfirmIbercivisAccountLink confirmLink,
+  }) async {
     try {
       final response = await http.post(
         Uri.parse('${AppConfig.apiUrl}/users/auth/ibercivis/'),
@@ -341,13 +353,35 @@ class AuthService {
         }),
       ).timeout(const Duration(seconds: 15));
 
-      if (response.statusCode == 200) {
-        final key = jsonDecode(response.body)['key'];
-        if (key != null) {
-          final prefs = await SharedPreferences.getInstance();
-          await prefs.setString(keyStorageKey, key);
+      if (response.statusCode == 200 && await _keepIbercivisKey(response)) {
+        return null; // success
+      }
+
+      if (response.statusCode == 202) {
+        final body = jsonDecode(utf8.decode(response.bodyBytes));
+        final offer = IbercivisAccountLinkOffer(
+          linkTicket: body['link_ticket'] as String,
+          email: body['email'] as String,
+        );
+        if (!await confirmLink(offer)) {
+          return 'No se ha vinculado ninguna cuenta. Puedes iniciar sesión con esa dirección y su contraseña.';
+        }
+        final accepted = await http.post(
+          Uri.parse('${AppConfig.apiUrl}/users/auth/ibercivis/link/'),
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept-Language': LocaleService.acceptLanguage,
+          },
+          body: jsonEncode({
+            'link_ticket': offer.linkTicket,
+            'wording': ibercivisAccountLinkWording,
+          }),
+        ).timeout(const Duration(seconds: 15));
+        if (accepted.statusCode == 200 && await _keepIbercivisKey(accepted)) {
           return null; // success
         }
+        debugPrint('Ibercivis account link refused: ${accepted.statusCode} ${accepted.body}');
+        return 'No se han vinculado las cuentas. Vuelve a iniciar sesión.';
       }
 
       // The backend refuses an address an account here already holds, and says so
@@ -367,6 +401,15 @@ class AuthService {
       debugPrint('Ibercivis account login exception: $e');
       return 'Error de conexión';
     }
+  }
+
+  /// Stores the `key` an Ibercivis sign-in answered with. False if there is none.
+  Future<bool> _keepIbercivisKey(http.Response response) async {
+    final key = jsonDecode(response.body)['key'];
+    if (key is! String || key.isEmpty) return false;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(keyStorageKey, key);
+    return true;
   }
 
   Future<bool> updateProfile({

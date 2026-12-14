@@ -665,5 +665,11 @@
   "consentAcceptButton": "Aceitar e continuar",
   "consentError": "Erro ao guardar o consentimento. Tenta novamente.",
   "registerTermsAccept": "Aceito os Termos de utilização e a Política de privacidade",
-  "registerTermsRequired": "Deves aceitar os termos para te registares"
+  "registerTermsRequired": "Deves aceitar os termos para te registares",
+  "ibercivisLinkTitle": "Associar a sua conta Geonity?",
+  "ibercivisLinkBody": "Já existe uma conta Geonity com {email}. Associe-a à sua conta Ibercivis para passar a entrar nela desta forma, com todos os seus projetos e observações.",
+  "ibercivisLinkTerms": "Ao associá-la, aceita os termos de utilização e a política de privacidade da Geonity:",
+  "ibercivisLinkDeclineNote": "Se recusar, nada muda: não inicia sessão, essa conta fica como está e não é criada uma segunda.",
+  "ibercivisLinkAccept": "Associar a minha conta",
+  "ibercivisLinkDecline": "Não, obrigado"
 }

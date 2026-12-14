@@ -64,15 +64,22 @@ With both set, the login page changes:
 
 - **"Sign in with your Ibercivis account"** appears, with a paragraph saying what it means: a
   separate Geonity account, without the projects and observations of an existing one. Anyone who
-  already has an account keeps signing in with its email and password, and an address already in
-  use here is refused.
+  already has an account keeps signing in with its email and password. An address already in use
+  here is refused, unless the API offers to link that account.
 - The browser goes to the service with a PKCE challenge and comes back to
   `/auth/ibercivis/callback`. That page posts the code to the API, which redeems it with its own
   secret — the API's `LOCAL-DEV.md` has the four variables it needs. The browser never holds a
   token from the service.
 - The profile page shows the identifier of the Ibercivis account, under "Ibercivis account".
+- When the API offers to link an existing account (`IBERCIVIS_ACCOUNT_LINKING` in its
+  `LOCAL-DEV.md`), the callback page asks before signing anybody in. "Link my account" signs in to
+  that account; "No, thanks" goes back to the sign-in page and sends nothing. The wording version
+  it sends, `IBERCIVIS_ACCOUNT_LINK_WORDING` in `src/lib/ibercivis-account.ts`, has to match the
+  API's or the API refuses the acceptance.
 
 Without them, the button is not shown and nothing else changes.
+
+`npm test` runs the web app's tests, with Vitest.
 
 **The web app no longer creates accounts.** The "register" link is gone and `/register` leads to
 `/login`, with or without the two variables. The API's `POST /api/users/registration/` stays open,
@@ -97,6 +104,9 @@ cd admin && npm install && npm run dev
 
 Sign in as `rosa@geonity.invalid`, which is the staff account that owns the sample projects: the
 panel's listings are staff-only, so a volunteer account sees nothing.
+
+The panel signs in with a password or with Google only. It has no Ibercivis sign-in, so it never
+offers to link an account either.
 
 ## Maps
 
@@ -138,7 +148,8 @@ flutter run \
 
 With both of the last two set, **"Continuar con una cuenta de Ibercivis"** appears on the login
 screen, under the same paragraph the web app shows: an address with no account here gets a new and
-separate Geonity account, and an address that already has one is refused. Without them the button is
+separate Geonity account, and an address that already has one is refused. An offer to link it is
+asked about in a dialog, as on the web. Without them the button is
 not shown and nothing else changes. The email-and-password sign-in and the Google button are
 untouched either way.
 

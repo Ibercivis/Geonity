@@ -1442,4 +1442,26 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get registerTermsRequired =>
       'Devi accettare i termini per registrarti';
+
+  @override
+  String get ibercivisLinkTitle => 'Collegare il tuo account Geonity?';
+
+  @override
+  String ibercivisLinkBody(Object email) {
+    return 'Un account Geonity usa già $email. Collegalo al tuo account Ibercivis per accedervi così d\'ora in poi, con tutti i suoi progetti e le sue osservazioni.';
+  }
+
+  @override
+  String get ibercivisLinkTerms =>
+      'Collegandolo accetti i termini di utilizzo e l\'informativa sulla privacy di Geonity:';
+
+  @override
+  String get ibercivisLinkDeclineNote =>
+      'Se rifiuti non cambia nulla: non accedi, quell\'account resta com\'è e non ne viene creato un secondo.';
+
+  @override
+  String get ibercivisLinkAccept => 'Collega il mio account';
+
+  @override
+  String get ibercivisLinkDecline => 'No, grazie';
 }

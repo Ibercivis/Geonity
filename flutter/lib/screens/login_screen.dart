@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../l10n/app_localizations.dart';
 import '../services/auth_service.dart';
 import '../services/ibercivis_account.dart';
+import '../widgets/ibercivis_account_link_dialog.dart';
 import 'consent_screen.dart';
 import 'forgot_password_screen.dart';
 import 'home_screen.dart';
@@ -89,7 +90,10 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _handleIbercivisLogin() async {
     setState(() => _isLoading = true);
 
-    final error = await _authService.loginWithIbercivis();
+    final error = await _authService.loginWithIbercivis(
+      confirmLink: (offer) async =>
+          mounted && await showIbercivisAccountLinkDialog(context, offer),
+    );
 
     // Guarded, unlike the handlers above: this one waits on the system browser,
     // so the screen may be gone by the time it answers.
@@ -314,12 +318,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 8),
                     // Before the choice, not after it: an address that already has
-                    // a Geonity account is refused, and an address that does not
-                    // gets a new and separate one.
+                    // a Geonity account may be offered a link to it, and is otherwise
+                    // refused; an address that does not gets a new and separate one.
                     Text(
                       'Si entras así con una dirección de correo que no tiene cuenta aquí, '
-                      'se crea una cuenta de Geonity nueva y aparte. Si ya tienes una cuenta '
-                      'con esa dirección, inicia sesión arriba con su contraseña.',
+                      'se crea una cuenta de Geonity nueva y aparte. Si ya hay una cuenta '
+                      'de Geonity con esa dirección, puede que se te pida vincularla a tu '
+                      'cuenta de Ibercivis; si no, inicia sesión arriba con su contraseña.',
                       style: TextStyle(
                         fontSize: 12,
                         color: colorScheme.onSurfaceVariant,

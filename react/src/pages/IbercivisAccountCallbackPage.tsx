@@ -17,8 +17,8 @@ function isAddressInUse(error: unknown) {
 /**
  * Where the Ibercivis sign-in service sends the person back to.
  *
- * When a Geonity account already holds the address, the API may offer to link it
- * instead, and the page asks before signing anybody in.
+ * When the API answers with an offer to link an existing account, the page asks
+ * before signing anybody in.
  */
 export function IbercivisAccountCallbackPage() {
   const { t } = useTranslation()
