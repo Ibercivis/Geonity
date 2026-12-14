@@ -23,7 +23,7 @@ export function PlatformDonut({ byPlatform }: Props) {
   const data = series.map((s) => ({ key: s.key, name: s.label, value: byPlatform[s.key as keyof typeof byPlatform] }))
 
   return (
-    <div className="flex flex-col sm:flex-row items-center gap-4">
+    <div className="flex flex-wrap items-center justify-center gap-4">
       <div className="h-[180px] w-[180px] shrink-0" role="img" aria-label={t('statsByPlatform')}>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>

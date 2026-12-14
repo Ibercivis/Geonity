@@ -46,7 +46,7 @@ function ConsentRow({
         </Label>
       </div>
       {error && (
-        <p className="text-xs text-destructive pl-7">{t('consent.required')}</p>
+        <p className="text-xs text-destructive-text pl-7">{t('consent.required')}</p>
       )}
     </div>
   )

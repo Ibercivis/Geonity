@@ -50,7 +50,8 @@ export function parseGeoposition(geo: string): [number, number] | null {
   return [lon, lat]
 }
 
-const MEDIA_BASE = import.meta.env.VITE_MEDIA_URL as string
+const MEDIA_BASE = (import.meta.env.VITE_MEDIA_URL as string | undefined)?.trim().replace(/\/+$/, '')
+  || (import.meta.env?.DEV ? '/media-proxy' : '')
 const PROD_MEDIA_ORIGIN = 'http://geonity.ibercivis.es:10003'
 
 /** Build full media URL, rewriting absolute backend URLs through the dev proxy */

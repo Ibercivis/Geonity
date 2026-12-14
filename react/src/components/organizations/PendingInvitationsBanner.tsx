@@ -50,7 +50,7 @@ export function PendingInvitationsBanner() {
           </div>
           <Button
             size="sm" variant="outline" aria-label={t('reject')}
-            className="h-7 border-destructive px-2 text-destructive hover:bg-destructive/10"
+            className="h-7 border-destructive px-2 text-destructive-text hover:bg-destructive/10"
             disabled={reject.isPending} onClick={() => reject.mutate(inv.id)}
           >
             <X className="h-3.5 w-3.5" />

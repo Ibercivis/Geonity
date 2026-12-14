@@ -1,35 +1,106 @@
+import { NewProjectStart } from '@/components/project-editor/NewProjectStart'
 import React, { useState, useEffect, useRef } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useBlocker } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
-  ArrowLeft, Save, Lock, Globe, MapPin, Plus, Trash2, GripVertical,
-  Eye, EyeOff, Heart, ShieldX, Download, Upload, Archive, Camera, X, Mail,
-  Type, Hash, Calendar, Image, File, ChevronDown, CheckSquare, QrCode, ToggleLeft,
-  Copy, ExternalLink, Code,
-} from 'lucide-react'
+  ArrowLeftIcon as ArrowLeft,
+  FloppyDiskIcon as Save,
+  LockSimpleIcon as Lock,
+  GlobeIcon as Globe,
+  MapPinIcon as MapPin,
+  PlusIcon as Plus,
+  TrashIcon as Trash2,
+  DotsSixVerticalIcon as GripVertical,
+  DownloadSimpleIcon as Download,
+  UploadSimpleIcon as Upload,
+  XIcon as X,
+  TextTIcon as Type,
+  HashIcon as Hash,
+  CalendarIcon as Calendar,
+  ImageIcon as Image,
+  FileIcon as File,
+  CaretDownIcon as ChevronDown,
+  CheckSquareIcon as CheckSquare,
+  QrCodeIcon as QrCode,
+  ToggleLeftIcon as ToggleLeft,
+  CopyIcon as Copy,
+  InfoIcon as Info,
+  BuildingsIcon as Building2,
+  GearIcon as Settings,
+  ListBulletsIcon as ListBullets,
+  CheckCircleIcon as CheckCircle,
+  DotsThreeVerticalIcon as More,
+  ArrowUpIcon as ArrowUp,
+  ArrowDownIcon as ArrowDown,
+  MapTrifoldIcon as MapIcon,
+  DeviceMobileIcon as DeviceMobile,
+  DatabaseIcon as Database,
+  EnvelopeIcon as Mail,
+  ArchiveIcon as Archive,
+} from '@phosphor-icons/react'
 import {
-  DndContext, closestCenter, PointerSensor, useSensor, useSensors,
+  DndContext,
+  closestCenter,
+  PointerSensor,
+  useSensor,
+  useSensors,
   type DragEndEvent,
 } from '@dnd-kit/core'
 import {
-  SortableContext, useSortable, verticalListSortingStrategy, arrayMove,
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy,
+  arrayMove,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Separator } from '@/components/ui/separator'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Card } from '@/components/ui/card'
+
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from '@/components/ui/dropdown-menu'
+import {
+  EditorSection,
+  PreviewPanel,
+  PublishChecklist,
+  FormPreview,
+  SafeContent,
+} from '@/components/project-editor/EditorPanels'
+import {
+  publicationChecks,
+  apiErrorText,
+  parseLocalized,
+  type Check,
+} from '@/components/project-editor/validation'
+import '@/components/project-editor/editor.css'
 import { CoverCropDialog } from '@/components/ui/cover-crop-dialog'
 import { LocalizedField } from '@/components/ui/localized-field'
 import { LOCALIZED_LANGS, type LocalizedLang } from '@/lib/languages'
 import { CountrySelect } from '@/components/ui/country-select'
 import { AnonymousQrBlock } from '@/components/project/AnonymousQrBlock'
+import { MapConfigurationEditor } from '@/components/map/MapConfigurationEditor'
+import { canUseScientificField, type MapVariable } from '@/components/map/mapConfiguration'
 import { projectsApi } from '@/api/projects'
 import { config } from '@/config/env'
 import { orgsApi } from '@/api/organizations'
@@ -37,48 +108,32 @@ import { resolveLocalized, mediaUrl } from '@/lib/utils'
 import { toast } from '@/hooks/use-toast'
 import { useTranslationLang } from '@/hooks/use-translation-lang'
 import type { AnswerType } from '@/types'
-
+import { normalizeChoices } from '@/components/observation-form/normalize-choices'
 
 const FIELD_TYPE_ICON: Record<string, React.ElementType> = {
-  STR:     Type,
-  NUM:     Hash,
-  INT:     Hash,
-  FLOAT:   Hash,
-  DATE:    Calendar,
-  CHOICE:  ChevronDown,
+  STR: Type,
+  NUM: Hash,
+  INT: Hash,
+  FLOAT: Hash,
+  DATE: Calendar,
+  CHOICE: ListBullets,
   MCHOICE: CheckSquare,
-  IMG:     Image,
-  IMAGE:   Image,
-  FILE:    File,
-  QR:      QrCode,
+  IMG: Image,
+  IMAGE: Image,
+  FILE: File,
+  QR: QrCode,
   BARCODE: QrCode,
-  BOOL:    ToggleLeft,
-}
-
-const FIELD_TYPE_COLOR: Record<string, string> = {
-  STR:     'border-l-blue-400',
-  NUM:     'border-l-emerald-400',
-  INT:     'border-l-emerald-400',
-  FLOAT:   'border-l-emerald-400',
-  DATE:    'border-l-orange-400',
-  CHOICE:  'border-l-violet-400',
-  MCHOICE: 'border-l-purple-400',
-  IMG:     'border-l-pink-400',
-  IMAGE:   'border-l-pink-400',
-  FILE:    'border-l-pink-400',
-  QR:      'border-l-cyan-400',
-  BARCODE: 'border-l-cyan-400',
-  BOOL:    'border-l-gray-400',
+  BOOL: ToggleLeft,
 }
 
 const FIELD_TYPES: { value: AnswerType; label: string; icon: React.ElementType }[] = [
-  { value: 'STR',     label: 'Text',            icon: Type },
-  { value: 'NUM',     label: 'Number',           icon: Hash },
-  { value: 'DATE',    label: 'Date',             icon: Calendar },
-  { value: 'CHOICE',  label: 'Single choice',    icon: ChevronDown },
-  { value: 'MCHOICE', label: 'Multiple choice',  icon: CheckSquare },
-  { value: 'IMG',     label: 'Image',            icon: Image },
-  { value: 'QR',      label: 'QR / barcode',     icon: QrCode },
+  { value: 'STR', label: 'Texto', icon: Type },
+  { value: 'NUM', label: 'Número', icon: Hash },
+  { value: 'DATE', label: 'Fecha', icon: Calendar },
+  { value: 'CHOICE', label: 'Selección única', icon: ListBullets },
+  { value: 'MCHOICE', label: 'Selección múltiple', icon: CheckSquare },
+  { value: 'IMG', label: 'Imagen', icon: Image },
+  { value: 'QR', label: 'QR / Código de barras', icon: QrCode },
 ]
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -87,20 +142,22 @@ interface ChoiceDef {
   id: string
   value: string
   label: Record<string, string>
-  autoValue: boolean  // true → value is derived from default label
+  autoValue: boolean // true → value is derived from default label
 }
 
 function slugify(text: string): string {
   return text
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase().trim()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
     .replace(/[^a-z0-9\s]/g, '')
     .replace(/\s+/g, '_')
 }
 
 interface FieldDef {
-  id: string          // local React key (UUID)
-  serverId?: number   // backend question id (present for existing questions)
+  id: string // local React key (UUID)
+  serverId?: number // backend question id (present for existing questions)
   question_text: Record<string, string>
   question_help: Record<string, string>
   type: AnswerType
@@ -162,10 +219,14 @@ const emptyForm = (): FormState => ({
   anonymousContribution: false,
 })
 
-
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export function ProjectFormPage() {
+  const { id } = useParams()
+  return <ProjectEditor key={id ?? 'new'} />
+}
+
+function ProjectEditor() {
   const { id } = useParams<{ id?: string }>()
   const projectId = id ? Number(id) : null
   const isEdit = projectId !== null
@@ -175,28 +236,64 @@ export function ProjectFormPage() {
   const qc = useQueryClient()
   const lang = useTranslationLang()
 
-
   const [form, setForm] = useState<FormState>(emptyForm())
+  const [activeTab, setActiveTab] = useState('info')
+  const [infoLang, setInfoLang] = useState<LocalizedLang>('default')
+  const [messageLang, setMessageLang] = useState<LocalizedLang>('default')
+  const [mapVisited, setMapVisited] = useState(false)
+  const [mapDirty, setMapDirty] = useState(false)
   const [cropSrc, setCropSrc] = useState<string | null>(null)
   const [coverObjectUrl, setCoverObjectUrl] = useState<string | null>(null)
   const coverInputRef = useRef<HTMLInputElement>(null)
   const importRef = useRef<HTMLInputElement>(null)
   const formInitialized = useRef(false)
-  const exitAfterSave = useRef(false)
+  const submitLock = useRef(false)
+  const allowSavedNavigation = useRef(false)
+  const [saveAction, setSaveAction] = useState<'save' | 'exit' | 'publish'>('save')
+  const [baseline, setBaseline] = useState(() => JSON.stringify(emptyForm()))
+  const [saveError, setSaveError] = useState('')
+  const [needsReload, setNeedsReload] = useState(false)
+  const [savedOnce, setSavedOnce] = useState(false)
+  const [afterSavePath, setAfterSavePath] = useState<string | null>(null)
+
+  const [newStarted, setNewStarted] = useState(isEdit)
+  const [confirmAction, setConfirmAction] = useState<{ title: string; run: () => void } | null>(
+    null,
+  )
+  const [orgPicker, setOrgPicker] = useState(false)
+  const [orgSearch, setOrgSearch] = useState('')
+  const [topicSearch, setTopicSearch] = useState('')
+  const [topicsOpen, setTopicsOpen] = useState(false)
+  const fingerprint = JSON.stringify({
+    ...form,
+    cover: form.cover ? [form.cover.name, form.cover.size, form.cover.lastModified] : null,
+  })
+  const formDirty = fingerprint !== baseline
+  const dirty = formDirty || mapDirty
+  useEffect(() => {
+    if (afterSavePath && !dirty) navigate(afterSavePath, { replace: true })
+  }, [afterSavePath, dirty, navigate])
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      !allowSavedNavigation.current && dirty && currentLocation.pathname !== nextLocation.pathname,
+  )
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      if (dirty) {
+        event.preventDefault()
+        event.returnValue = ''
+      }
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
 
   const loadFromJson = (file: File) => {
     const reader = new FileReader()
     reader.onload = () => {
       try {
         const json = JSON.parse(reader.result as string)
-        const parseLang = (val: unknown): Record<string, string> => {
-          if (!val) return {}
-          if (typeof val === 'object' && !Array.isArray(val)) return val as Record<string, string>
-          if (typeof val === 'string') {
-            try { return JSON.parse(val) } catch { return { default: val } }
-          }
-          return {}
-        }
+        const parseLang = parseLocalized
 
         const questions: FieldDef[] = (json.field_form?.questions ?? []).map(
           (q: Record<string, unknown>, i: number) => ({
@@ -207,33 +304,29 @@ export function ProjectFormPage() {
             mandatory: Boolean(q.mandatory),
             allowOther: Boolean(q.allow_other),
             order: typeof q.order === 'number' ? q.order : i + 1,
-            choices: Array.isArray(q.choices)
-              ? q.choices.map((c: unknown) => {
-                  const obj = c && typeof c === 'object' ? c as Record<string, unknown> : {}
-                  return {
-                    id: crypto.randomUUID(),
-                    value: String(obj.value ?? ''),
-                    label: parseLang(obj.label ?? c),
-                    autoValue: false,
-                  }
-                })
-              : [],
-          })
+            choices: normalizeChoices(Array.isArray(q.choices) ? q.choices : []).map((choice) => ({
+              id: crypto.randomUUID(),
+              value: choice.value,
+              label: parseLang(choice.label),
+              autoValue: false,
+            })),
+          }),
         )
 
         setForm((prev) => ({
           ...prev,
-          name: typeof json.name === 'string' ? json.name : (json.name?.default ?? json.name?.en ?? ''),
+          name:
+            typeof json.name === 'string' ? json.name : (json.name?.default ?? json.name?.en ?? ''),
           description: parseLang(json.description),
           postObservationMessage: parseLang(json.post_observation_message),
           isPrivate: Boolean(json.is_private),
-          draft: json.draft !== undefined ? Boolean(json.draft) : true,
+          draft: prev.draft,
           isGlobal: json.is_global !== undefined ? Boolean(json.is_global) : true,
           fuzzy: Boolean(json.fuzzy),
 
           topicIds: Array.isArray(json.topic) ? json.topic.filter(Number.isInteger) : [],
           countries: Array.isArray(json.countries) ? json.countries : [],
-          fields: questions,
+          fields: structureLocked ? prev.fields : questions,
         }))
 
         toast({ title: t('formFromJson') })
@@ -250,7 +343,7 @@ export function ProjectFormPage() {
     enabled: isEdit,
   })
 
-  const { data: existingFieldForm } = useQuery({
+  const { data: existingFieldForm, isError: fieldFormError } = useQuery({
     queryKey: ['field-form-raw', project?.field_form],
     queryFn: () => projectsApi.getFieldForm(project!.field_form!, 'en'),
     enabled: isEdit && !!project?.field_form,
@@ -268,8 +361,7 @@ export function ProjectFormPage() {
   })
   const topics = Array.isArray(topicsRaw)
     ? topicsRaw
-    : ((topicsRaw as { results?: unknown[] }).results ?? []) as { id: number; topic: string }[]
-
+    : (((topicsRaw as { results?: unknown[] }).results ?? []) as { id: number; topic: string }[])
 
   // Populate form when project loads (edit mode) — only once
   useEffect(() => {
@@ -277,25 +369,24 @@ export function ProjectFormPage() {
     if (!project) return
     if (isEdit && project.field_form && !existingFieldForm) return
     formInitialized.current = true
-    const parseLang = (val: unknown): Record<string, string> => {
-      if (!val) return {}
-      if (typeof val === 'object' && !Array.isArray(val)) return val as Record<string, string>
-      if (typeof val === 'string') {
-        try { return JSON.parse(val) } catch { return { default: val } }
-      }
-      return {}
-    }
+    const parseLang = parseLocalized
     const cover = project.cover
-    const coverUrl = !cover ? null
-      : typeof cover === 'string' ? mediaUrl(cover)
-      : Array.isArray(cover) ? (cover.length > 0 ? mediaUrl(cover[0].image) : null)
-      : mediaUrl((cover as { image: string }).image)
+    const coverUrl = !cover
+      ? null
+      : typeof cover === 'string'
+        ? mediaUrl(cover)
+        : Array.isArray(cover)
+          ? cover.length > 0
+            ? mediaUrl(cover[0].image)
+            : null
+          : mediaUrl((cover as { image: string }).image)
 
-    const projectCountries = typeof project.countries === 'string'
-      ? JSON.parse(project.countries || '[]')
-      : (project.countries ?? [])
+    const projectCountries =
+      typeof project.countries === 'string'
+        ? JSON.parse(project.countries || '[]')
+        : (project.countries ?? [])
 
-    setForm({
+    const loaded: FormState = {
       name: typeof project.name === 'string' ? project.name : resolveLocalized(project.name, 'en'),
       description: parseLang(project.description),
       cover: null,
@@ -308,32 +399,28 @@ export function ProjectFormPage() {
 
       topicIds: Array.isArray(project.topic) ? project.topic : [project.topic].filter(Boolean),
       countries: projectCountries,
-      fields: (existingFieldForm?.questions ?? []).slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map((q, i) => ({
-        id: crypto.randomUUID(),
-        serverId: q.id,
-        question_text: typeof q.question_text === 'string'
-          ? { default: q.question_text }
-          : (q.question_text as Record<string, string>),
-        question_help: typeof q.question_help === 'string'
-          ? { default: q.question_help ?? '' }
-          : ((q.question_help ?? {}) as Record<string, string>),
-        type: q.answer_type,
-        mandatory: q.mandatory,
-        allowOther: q.allow_other,
-        order: q.order ?? i + 1,
-        choices: (q.choices ?? []).map((c: unknown) => {
-          const obj = c && typeof c === 'object' ? c as Record<string, unknown> : {}
-          return {
+      fields: (existingFieldForm?.questions ?? [])
+        .slice()
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+        .map((q, i) => ({
+          id: crypto.randomUUID(),
+          serverId: q.id,
+          question_text: parseLang(q.question_text),
+          question_help: parseLang(q.question_help),
+          type: q.answer_type,
+          mandatory: q.mandatory,
+          allowOther: q.allow_other,
+          order: q.order ?? i + 1,
+          choices: normalizeChoices(q.choices ?? []).map((choice) => ({
             id: crypto.randomUUID(),
-            value: String(obj.value ?? ''),
-            label: parseLang(obj.label ?? c),
+            value: choice.value,
+            label: parseLang(choice.label),
             autoValue: false,
-          }
-        }),
-      })),
+          })),
+        })),
       postObservationMessage: parseLang(project.post_observation_message),
       showPostMessage: project.show_post_message ?? false,
-      organizationIds: (project.organizations ?? []).map((o) => typeof o === 'number' ? o : o.id),
+      organizationIds: (project.organizations ?? []).map((o) => (typeof o === 'number' ? o : o.id)),
       ended: project.ended ?? false,
       allowedPlatforms: (project.allowed_platforms as 'all' | 'mobile' | 'web') ?? 'all',
       emailOnObservation: project.email_on_observation ?? false,
@@ -341,14 +428,26 @@ export function ProjectFormPage() {
       draft: project.draft ?? true,
       publicMap: project.public_map ?? false,
       anonymousContribution: project.anonymous_contribution ?? false,
-    })
-  }, [project, existingFieldForm])
+    }
+    // Hydrate a completed remote read once; tab switches never replace local edits.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setForm(loaded)
+    setBaseline(JSON.stringify(loaded))
+    setCoverObjectUrl(null)
+  }, [project, existingFieldForm, isEdit])
+
+  const structureLocked =
+    isEdit &&
+    (project?.draft === false || Boolean(project?.published_at) || !!project?.has_observations)
+  const canEdit = !isEdit || !!(project?.is_creator || project?.is_admin)
 
   const [fieldLang, setFieldLang] = useState<LocalizedLang>('default')
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null)
 
-  const set = <K extends keyof FormState>(key: K, val: FormState[K]) =>
+  const set = <K extends keyof FormState>(key: K, val: FormState[K]) => {
+    if (key === 'fields' && structureLocked) return
     setForm((prev) => ({ ...prev, [key]: val }))
+  }
 
   const setLoc = (field: 'description' | 'postObservationMessage', l: string, val: string) =>
     setForm((prev) => ({ ...prev, [field]: { ...prev[field], [l]: val } }))
@@ -360,7 +459,7 @@ export function ProjectFormPage() {
       const unique = new Set(values)
       if (unique.size !== values.length) {
         const label = resolveLocalized(field.question_text, lang) || `Field ${field.order}`
-        return `"${label}" has duplicate choice values`
+        return `"${label}" tiene valores de opciones duplicados`
       }
     }
     return null
@@ -368,11 +467,14 @@ export function ProjectFormPage() {
 
   // Submit
   const saveMutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (action: 'save' | 'exit' | 'publish') => {
+      if (!canEdit) throw new Error('Sin permisos de edición')
+      const publishing = action === 'publish'
       const fd = new FormData()
       fd.append('name', form.name)
       fd.append('description', JSON.stringify(form.description))
-      fd.append('is_private', String(form.isPrivate))
+      if (!isEdit || form.isPrivate !== project?.is_private || form.rawPassword)
+        fd.append('is_private', String(form.isPrivate))
       fd.append('is_global', String(form.isGlobal))
       fd.append('fuzzy', String(form.fuzzy))
 
@@ -387,28 +489,31 @@ export function ProjectFormPage() {
       fd.append('allowed_platforms', form.allowedPlatforms)
       fd.append('email_on_observation', String(form.emailOnObservation))
       fd.append('email_monthly_stats', String(form.emailMonthlyStats))
-      fd.append('draft', String(form.draft))
+      if (publishing || !isEdit) fd.append('draft', String(!publishing))
       fd.append('public_map', String(form.publicMap))
       fd.append('anonymous_contribution', String(form.anonymousContribution && !form.isPrivate))
       if (!form.isGlobal) fd.append('countries', JSON.stringify(form.countries))
 
-      const buildQuestions = () => form.fields.map((f, i) => ({
-        ...(f.serverId !== undefined ? { id: f.serverId } : {}),
-        question_text: f.question_text,
-        question_help: Object.keys(f.question_help).length > 0 ? f.question_help : null,
-        answer_type: f.type,
-        mandatory: f.mandatory,
-        order: i + 1,
-        allow_other: f.allowOther,
-        choices: (f.type === 'CHOICE' || f.type === 'MCHOICE') && f.choices.length > 0
-          ? f.choices.map((c) => ({ value: c.value, label: c.label }))
-          : null,
-      }))
+      const buildQuestions = () =>
+        form.fields.map((f, i) => ({
+          ...(existingFieldForm?.questions.find((q) => q.id === f.serverId) ?? {}),
+          ...(f.serverId !== undefined ? { id: f.serverId } : {}),
+          question_text: f.question_text,
+          question_help: Object.keys(f.question_help).length > 0 ? f.question_help : null,
+          answer_type: f.type,
+          mandatory: f.mandatory,
+          order: i + 1,
+          allow_other: f.allowOther,
+          choices:
+            (f.type === 'CHOICE' || f.type === 'MCHOICE') && f.choices.length > 0
+              ? f.choices.map((c) => ({ value: c.value, label: c.label }))
+              : null,
+        }))
 
       if (isEdit) {
         if (form.cover) {
           // Cover changed: multipart/form-data, field_form as JSON string
-          if (existingFieldForm || form.fields.length > 0) {
+          if (!structureLocked && (existingFieldForm || form.fields.length > 0)) {
             fd.append('field_form', JSON.stringify({ questions: buildQuestions() }))
           }
           return projectsApi.update(projectId!, fd)
@@ -417,7 +522,9 @@ export function ProjectFormPage() {
           const body: Record<string, unknown> = {
             name: form.name,
             description: form.description,
-            is_private: form.isPrivate,
+            ...(!isEdit || form.isPrivate !== project?.is_private || form.rawPassword
+              ? { is_private: form.isPrivate }
+              : {}),
             is_global: form.isGlobal,
             fuzzy: form.fuzzy,
             private_data: form.privateData,
@@ -429,13 +536,14 @@ export function ProjectFormPage() {
             allowed_platforms: form.allowedPlatforms,
             email_on_observation: form.emailOnObservation,
             email_monthly_stats: form.emailMonthlyStats,
-            draft: form.draft,
+            ...(publishing ? { draft: false } : {}),
             public_map: form.publicMap,
             anonymous_contribution: form.anonymousContribution && !form.isPrivate,
           }
           if (!form.isGlobal) body.countries = form.countries
           if (form.isPrivate && form.rawPassword) body.raw_password = form.rawPassword
-          if (existingFieldForm || form.fields.length > 0) body.field_form = { questions: buildQuestions() }
+          if (!structureLocked && (existingFieldForm || form.fields.length > 0))
+            body.field_form = { questions: buildQuestions() }
           return projectsApi.update(projectId!, body)
         }
       } else {
@@ -446,60 +554,64 @@ export function ProjectFormPage() {
         return projectsApi.create(fd)
       }
     },
-    onSuccess: (saved) => {
+    onSuccess: async (saved, action) => {
+      if (action === 'publish' && saved.draft !== false) {
+        setSaveError(
+          'El servidor no ha confirmado la publicación. El proyecto sigue como borrador; revisa su estado antes de volver a intentarlo.',
+        )
+        return
+      }
+      setSaveError('')
+      setSavedOnce(true)
+      setBaseline(fingerprint)
+      if (action === 'publish') setForm((prev) => ({ ...prev, draft: false }))
+      toast({ title: action === 'publish' ? 'Proyecto publicado' : t('projectSaved') })
       qc.invalidateQueries({ queryKey: ['projects'] })
-      if (isEdit) {
-        qc.invalidateQueries({ queryKey: ['project', projectId] })
-        qc.invalidateQueries({ queryKey: ['project-raw', projectId] })
-        qc.invalidateQueries({ queryKey: ['field-form-raw', project?.field_form] })
-        qc.invalidateQueries({ queryKey: ['field-form', project?.field_form] })
+      qc.invalidateQueries({ queryKey: ['managed-projects'] })
+      qc.invalidateQueries({ queryKey: ['manage'] })
+      qc.invalidateQueries({ queryKey: ['home'] })
+      if (action === 'exit' || !isEdit) {
+        allowSavedNavigation.current = true
+        // Allow the confirmed save navigation; the blocker is released below after baseline renders.
+        setAfterSavePath(action === 'exit' ? '/gestionar' : `/projects/${saved.id}/edit`)
+      } else {
+        try {
+          const canonical = await projectsApi.get(saved.id, true)
+          const canonicalFields = canonical.field_form
+            ? await projectsApi.getFieldForm(canonical.field_form)
+            : undefined
+          formInitialized.current = false
+          if (canonicalFields)
+            qc.setQueryData(['field-form-raw', canonical.field_form], canonicalFields)
+          qc.setQueryData(['project-raw', projectId], canonical)
+        } catch {
+          setNeedsReload(true)
+          setSaveError(
+            'El servidor ha confirmado el guardado, pero no se ha podido recargar. Reabre el editor antes de seguir modificando preguntas.',
+          )
+        }
       }
-      toast({ title: isEdit ? t('projectSaved') : t('projectCreated') })
-      if (exitAfterSave.current) {
-        navigate(`/projects/${saved.id}`, { replace: true })
-      } else if (!isEdit) {
-        // After create, land on the new project's edit page so the user can keep editing
-        navigate(`/projects/${saved.id}/edit`, { replace: true })
-      }
-      exitAfterSave.current = false
     },
     onError: (error) => {
-      const apiData = (error as { response?: { data?: Record<string, unknown> } }).response?.data
-      const raw = apiData?.draft
-      const draftMsg = typeof raw === 'string'
-        ? raw
-        : Array.isArray(raw) && typeof raw[0] === 'string'
-          ? raw[0]
-          : null
-      if (draftMsg) {
-        set('draft', true) // revert switch — server kept it as draft
-        toast({ title: draftMsg, variant: 'destructive' })
-      } else {
-        toast({ title: t('error'), variant: 'destructive' })
-      }
+      setSaveError(apiErrorText(error))
+      toast({ title: 'Error al guardar', description: apiErrorText(error), variant: 'destructive' })
+    },
+    onSettled: () => {
+      submitLock.current = false
     },
   })
 
   // Field builder helpers
-  const lastFieldRef = useRef<HTMLDivElement>(null)
-  const scrollToLast = useRef(false)
-
-  useEffect(() => {
-    if (scrollToLast.current && lastFieldRef.current) {
-      lastFieldRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      scrollToLast.current = false
-    }
-  }, [form.fields.length])
-
-  const addField = () => {
-    scrollToLast.current = true
+  const addField = (type: AnswerType = 'STR') => {
+    const id = crypto.randomUUID()
+    setSelectedFieldId(id)
     set('fields', [
       ...form.fields,
       {
-        id: crypto.randomUUID(),
+        id,
         question_text: {},
         question_help: {},
-        type: 'STR',
+        type,
         mandatory: false,
         allowOther: false,
         choices: [],
@@ -509,10 +621,20 @@ export function ProjectFormPage() {
   }
 
   const updateField = (fid: string, patch: Partial<FieldDef>) =>
-    set('fields', form.fields.map((f) => (f.id === fid ? { ...f, ...patch } : f)))
+    set(
+      'fields',
+      form.fields.map((f) => (f.id === fid ? { ...f, ...patch } : f)),
+    )
 
   const removeField = (fid: string) =>
-    set('fields', form.fields.filter((f) => f.id !== fid))
+    setConfirmAction({
+      title: '¿Eliminar esta pregunta y sus traducciones?',
+      run: () =>
+        set(
+          'fields',
+          form.fields.filter((f) => f.id !== fid),
+        ),
+    })
 
   const addChoiceWithLabel = (fid: string, lang: string, label: string) => {
     if (!label.trim()) return
@@ -563,379 +685,1100 @@ export function ProjectFormPage() {
     set('fields', arrayMove(form.fields, oldIndex, newIndex))
   }
 
-  const previewName = form.name || 'Project name'
+  const previewName = form.name || 'Nombre del proyecto'
   const previewCover = coverObjectUrl ?? form.coverPreview
 
-  useEffect(() => {
-    if (!form.cover) {
-      if (coverObjectUrl) { URL.revokeObjectURL(coverObjectUrl); setCoverObjectUrl(null) }
-      return
-    }
-    const url = URL.createObjectURL(form.cover)
-    setCoverObjectUrl(url)
-    return () => { URL.revokeObjectURL(url) }
-  }, [form.cover])
-
+  useEffect(
+    () => () => {
+      if (coverObjectUrl) URL.revokeObjectURL(coverObjectUrl)
+    },
+    [coverObjectUrl],
+  )
   const handleCropConfirm = (file: File) => {
+    setCoverObjectUrl(URL.createObjectURL(file))
     set('cover', file)
-    if (cropSrc) { URL.revokeObjectURL(cropSrc); setCropSrc(null) }
+    setCropSrc(null)
     if (coverInputRef.current) coverInputRef.current.value = ''
   }
 
-  if (isEdit && projectLoading) {
-    return <div className="flex items-center justify-center h-full text-muted-foreground">{t('loading')}</div>
-  }
+  const projectOrgs = (project?.organizations ?? []) as {
+    id: number
+    principalName?: string
+    name?: string
+    logo?: string | null
+  }[]
+  const mergedOrgs = [...myOrgs, ...projectOrgs.filter((po) => !myOrgs.some((o) => o.id === po.id))]
 
-  const projectOrgs = (project?.organizations ?? []) as { id: number; principalName?: string; name?: string; logo?: string | null }[]
-  const mergedOrgs = [
-    ...myOrgs,
-    ...projectOrgs.filter((po) => !myOrgs.some((o) => o.id === po.id)),
-  ]
+  const checks = publicationChecks(form, project?.is_private)
+  const selectedField = form.fields.find((field) => field.id === selectedFieldId) ?? form.fields[0]
+  const previewQuestions = form.fields.map((field, index) => ({
+    id: index + 1,
+    question_text: field.question_text,
+    question_help: field.question_help,
+    answer_type: field.type,
+    mandatory: field.mandatory,
+    allow_other: field.allowOther,
+    choices: field.choices.map(({ value, label }) => ({ value, label })),
+    order: index + 1,
+  }))
+  const goToCheck = (check: Check) => {
+    setActiveTab(check.tab)
+    if (check.fieldId) setSelectedFieldId(check.fieldId)
+    requestAnimationFrame(() => {
+      const element = document.getElementById(check.id)
+      element?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      element?.querySelector<HTMLElement>('input,textarea,[contenteditable],button')?.focus()
+    })
+  }
+  const save = (action: 'save' | 'exit' | 'publish') => {
+    if (submitLock.current || saveMutation.isPending || needsReload) return
+    if (mapDirty && action !== 'save') {
+      setActiveTab('map')
+      setSaveError(
+        'Guarda o restablece y guarda el borrador local del mapa antes de salir o publicar. Guardar el proyecto no guarda esa configuración en el servidor.',
+      )
+      return
+    }
+    if (action === 'publish' && checks.some((check) => !check.complete)) {
+      goToCheck(checks.find((check) => !check.complete)!)
+      setSaveError('Completa los requisitos pendientes antes de publicar.')
+      return
+    }
+    const error = validateChoices()
+    if (error) {
+      setSaveError(error)
+      setActiveTab('fields')
+      return
+    }
+    setSaveAction(action)
+    submitLock.current = true
+    saveMutation.mutate(action)
+  }
+  const moveField = (index: number, delta: number) => {
+    if (index + delta < 0 || index + delta >= form.fields.length) return
+    set('fields', arrayMove(form.fields, index, index + delta))
+  }
+  const setting = (
+    title: string,
+    description: string,
+    key:
+      | 'isPrivate'
+      | 'privateData'
+      | 'isGlobal'
+      | 'fuzzy'
+      | 'ended'
+      | 'emailOnObservation'
+      | 'emailMonthlyStats'
+      | 'publicMap'
+      | 'anonymousContribution',
+    Icon: React.ElementType,
+  ) => (
+    <div className="editor-row">
+      <Icon className="editor-row-icon" />
+      <div className="editor-row-text">
+        <label htmlFor={`setting-${key}`} className="editor-row-title">
+          {title}
+        </label>
+        <p>{description}</p>
+      </div>
+      <Switch
+        id={`setting-${key}`}
+        checked={form[key]}
+        disabled={key === 'anonymousContribution' && form.isPrivate}
+        onCheckedChange={(value) => {
+          set(key, value)
+          if (key === 'isPrivate' && value) set('anonymousContribution', false)
+        }}
+      />
+    </div>
+  )
+  const confirmDialog = (
+    <Dialog
+      open={!!confirmAction}
+      onOpenChange={(open) => {
+        if (!open) setConfirmAction(null)
+      }}
+    >
+      <DialogContent>
+        <DialogTitle>{confirmAction?.title}</DialogTitle>
+        <DialogDescription>
+          Esta acción cambia el contenido del editor. Se aplicará al guardar el proyecto.
+        </DialogDescription>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setConfirmAction(null)}>
+            Cancelar
+          </Button>
+          <Button
+            variant="destructive"
+            onClick={() => {
+              confirmAction?.run()
+              setConfirmAction(null)
+            }}
+          >
+            Confirmar
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+  const exitDialog = (
+    <Dialog
+      open={blocker.state === 'blocked'}
+      onOpenChange={(open) => {
+        if (!open && blocker.state === 'blocked') blocker.reset()
+      }}
+    >
+      <DialogContent>
+        <DialogTitle>Hay cambios sin guardar</DialogTitle>
+        <DialogDescription>
+          Guarda el proyecto antes de salir o descarta los cambios de esta edición.
+        </DialogDescription>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => blocker.state === 'blocked' && blocker.reset()}>
+            Seguir editando
+          </Button>
+          <Button
+            variant="destructive"
+            onClick={() => blocker.state === 'blocked' && blocker.proceed()}
+          >
+            Salir sin guardar
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+
+  if (fieldFormError)
+    return (
+      <div className="p-8" role="alert">
+        No se ha podido cargar el formulario. No se abrirá un editor vacío que pueda sustituir tus
+        preguntas.{' '}
+        <Button
+          onClick={() =>
+            qc.invalidateQueries({ queryKey: ['field-form-raw', project?.field_form] })
+          }
+        >
+          Reintentar
+        </Button>
+      </div>
+    )
+
+  if (isEdit && (projectLoading || (!!project?.field_form && !existingFieldForm)))
+    return (
+      <div className="p-8" role="status">
+        {t('loading')}
+      </div>
+    )
+  if (isEdit && (!project || !canEdit))
+    return (
+      <div className="p-8" role="alert">
+        No se puede editar este proyecto. Comprueba tus permisos o vuelve a intentarlo.
+        <Button variant="outline" onClick={() => navigate('/gestionar')}>
+          Volver a Gestionar
+        </Button>
+      </div>
+    )
 
   return (
-    <div className="flex flex-col h-full overflow-hidden">
-      {/* Header */}
-      <div className="flex items-center gap-2 md:gap-3 px-3 md:px-6 py-3 border-b shrink-0 overflow-x-auto">
-        <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="shrink-0">
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
-        <h1 className="font-semibold truncate flex-1 min-w-0">
-          {isEdit ? `${t('edit')}: ${form.name || '…'}` : t('newProject')}
-        </h1>
-        <div className="flex gap-2 shrink-0">
-          {!isEdit && (
-            <>
-              <input
-                ref={importRef}
-                type="file"
-                accept=".json,application/json"
-                className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0]
-                  if (file) loadFromJson(file)
-                  e.target.value = ''
-                }}
-              />
-              <Button
-                variant="outline"
-                onClick={() => importRef.current?.click()}
-              >
-                <Upload className="h-4 w-4 mr-1" />
-                Import JSON
-              </Button>
-            </>
-          )}
-          {isEdit && projectId && (
-            <Button
-              variant="outline"
-              onClick={async () => {
-                const blob = await projectsApi.exportJson(projectId)
-                const url = URL.createObjectURL(blob)
-                const a = document.createElement('a')
-                a.href = url
-                a.download = `project-${projectId}.json`
-                a.click()
-                URL.revokeObjectURL(url)
-              }}
-            >
-              <Download className="h-4 w-4 mr-1" /> Export JSON
-            </Button>
-          )}
-          <Button
-            variant="outline"
-            onClick={() => {
-              const err = validateChoices()
-              if (err) { toast({ title: err, variant: 'destructive' }); return }
-              exitAfterSave.current = false
-              saveMutation.mutate()
-            }}
-            disabled={saveMutation.isPending || !form.name.trim()}
-          >
-            <Save className="h-4 w-4 mr-2" />
-            {saveMutation.isPending && !exitAfterSave.current ? t('loading') : t('saveAndContinue')}
-          </Button>
-          <Button
-            onClick={() => {
-              const err = validateChoices()
-              if (err) { toast({ title: err, variant: 'destructive' }); return }
-              exitAfterSave.current = true
-              saveMutation.mutate()
-            }}
-            disabled={saveMutation.isPending || !form.name.trim()}
-          >
-            <Save className="h-4 w-4 mr-2" />
-            {saveMutation.isPending && exitAfterSave.current ? t('loading') : t('saveAndExit')}
-          </Button>
-        </div>
-      </div>
-
-      {/* Body */}
-      <div className="flex-1 overflow-hidden flex">
-
-        {/* Left: tabs */}
-        <div className="flex-1 overflow-y-auto">
-          <Tabs defaultValue="info" className="h-full flex flex-col">
-            <div className="px-3 md:px-6 pt-3 border-b sticky top-0 bg-background z-10 overflow-x-auto">
-              <TabsList className="w-full justify-start rounded-none border-0 bg-transparent p-0 gap-1 h-auto">
-                {[
-                  { value: 'info',    label: t('projectInfo') },
-                  { value: 'fields',  label: t('observationFields') },
-                  { value: 'message', label: t('successMessage') },
-                  { value: 'orgs',    label: t('linkedOrgs') },
-                ].map((tab) => (
-                  <TabsTrigger
-                    key={tab.value}
-                    value={tab.value}
-                    className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none px-4 py-2 text-sm"
-                  >
-                    {tab.label}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </div>
-
-            <div className="flex-1 overflow-y-auto px-4 md:px-6 pb-6 max-w-2xl">
-
-              {/* ── Info ───────────────────────────────────────── */}
-              <TabsContent value="info" className="mt-0 pt-6 space-y-6">
-
-                {/* Name — single string */}
-                <div className="space-y-1.5">
-                  <Label>{t('name')}</Label>
-                  <Input
-                    value={form.name}
-                    onChange={(e) => set('name', e.target.value)}
-                    placeholder="Project name"
-                  />
+    <div className="project-editor" data-testid="project-editor">
+      {!newStarted ? (
+        <NewProjectStart name={form.name} onNameChange={value => set('name', value)} onContinue={() => setNewStarted(true)} />
+      ) : (
+        <>
+          <header className="editor-header">
+            <div className="editor-toolbar">
+              <div className="editor-title">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Volver a Gestionar"
+                  onClick={() => navigate('/gestionar')}
+                >
+                  <ArrowLeft size={21} />
+                </Button>
+                <div>
+                  <div className="editor-title-line">
+                    <h1>
+                      {isEdit
+                        ? `Editar proyecto: ${form.name || '…'}`
+                        : `Crear proyecto: ${form.name || '…'}`}
+                    </h1>
+                    <span className={`editor-badge ${!form.draft ? 'published' : ''}`}>
+                      ● {form.draft ? 'Borrador' : 'Publicado'}
+                    </span>
+                  </div>
+                  <p className="editor-status" role="status">
+                    {saveMutation.isPending
+                      ? 'Guardando…'
+                      : saveMutation.isError
+                        ? 'Error al guardar'
+                        : needsReload
+                          ? 'Cambios guardados; recarga pendiente'
+                          : mapDirty && !formDirty
+                            ? 'Mapa: cambios locales sin guardar'
+                            : dirty
+                              ? 'Cambios sin guardar'
+                              : activeTab === 'map'
+                                ? t('mapLocalNotPublished')
+                                : savedOnce || isEdit
+                                ? 'Cambios guardados en el servidor'
+                                : 'Todavía sin guardar en el servidor'}
+                  </p>
                 </div>
-
-                <LocalizedField
-                  label={t('description')}
-                  value={form.description}
-                  onChange={(l, v) => setLoc('description', l, v)}
-                  multiline
-                  rows={4}
+              </div>
+              <div className="editor-actions">
+                <input
+                  ref={importRef}
+                  type="file"
+                  accept=".json,application/json"
+                  hidden
+                  onChange={(event) => {
+                    const file = event.target.files?.[0]
+                    if (file)
+                      setConfirmAction({
+                        title: '¿Importar el contenido del archivo JSON?',
+                        run: () => loadFromJson(file),
+                      })
+                    event.target.value = ''
+                  }}
                 />
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" disabled={saveMutation.isPending}><Upload /> JSON <ChevronDown /></Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onSelect={() => importRef.current?.click()}><Upload />{t('editorJsonImport')}</DropdownMenuItem>
+                      <DropdownMenuItem disabled={!isEdit}
+                        onSelect={async () => {
+                          try {
+                            const blob = await projectsApi.exportJson(projectId!)
+                            const url = URL.createObjectURL(blob)
+                            const anchor = document.createElement('a')
+                            anchor.href = url
+                            anchor.download = `project-${projectId}.json`
+                            anchor.click()
+                            setTimeout(() => URL.revokeObjectURL(url), 1000)
+                          } catch (error) {
+                            setSaveError(apiErrorText(error))
+                          }
+                        }}
+                      >
+                        <Download />
+                        {t('editorJsonExport')}
+                      </DropdownMenuItem>
 
-                {/* Cover */}
-                <div className="space-y-1.5">
-                  <Label>{t('cover')}</Label>
-                  <div
-                    className="relative w-1/2 aspect-[3/2] rounded-xl bg-muted overflow-hidden group cursor-pointer border border-input"
-                    onClick={() => coverInputRef.current?.click()}
-                  >
-                    {(previewCover) ? (
-                      <img src={previewCover} alt="Cover" className="w-full h-full object-cover" />
-                    ) : (
-                      <div className="flex flex-col items-center justify-center h-full gap-1 text-muted-foreground">
-                        <Camera className="h-6 w-6" />
-                        <span className="text-xs">{t('clickToAddCover')}</span>
-                      </div>
-                    )}
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity text-white text-sm">
-                      <Camera className="h-5 w-5 mr-2" /> {t('changeCover')}
-                    </div>
-                  </div>
-                  {form.cover && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="w-full"
-                      onClick={() => {
-                        set('cover', null)
-                        set('coverPreview', null)
-                        if (coverInputRef.current) coverInputRef.current.value = ''
-                      }}
-                    >
-                      Remove cover
-                    </Button>
-                  )}
-                  <input
-                    ref={coverInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="sr-only"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0]
-                      if (!file) return
-                      const reader = new FileReader()
-                      reader.onload = () => setCropSrc(reader.result as string)
-                      reader.readAsDataURL(file)
-                    }}
-                  />
-                </div>
-
-                {/* Topics — select + chips */}
-                {topics.length > 0 && (
-                  <div className="space-y-2">
-                    <Label>{t('topics')}</Label>
-                    <Select
-                      onValueChange={(val) => {
-                        const id = Number(val)
-                        if (!form.topicIds.includes(id))
-                          set('topicIds', [...form.topicIds, id])
-                      }}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder={t('selectTopic')} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {topics
-                          .filter((tp) => !form.topicIds.includes(tp.id))
-                          .map((tp) => (
-                            <SelectItem key={tp.id} value={String(tp.id)}>
-                              {tp.topic}
-                            </SelectItem>
-                          ))}
-                      </SelectContent>
-                    </Select>
-                    {form.topicIds.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5">
-                        {form.topicIds.map((id) => {
-                          const tp = topics.find((t) => t.id === id)
-                          if (!tp) return null
-                          return (
-                            <Badge key={id} variant="secondary" className="gap-1 pr-1">
-                              {tp.topic}
-                              <button
-                                type="button"
-                                className="ml-0.5 rounded-full hover:bg-muted-foreground/20 p-0.5"
-                                onClick={() => set('topicIds', form.topicIds.filter((x) => x !== id))}
-                              >
-                                <X className="h-3 w-3" />
-                              </button>
-                            </Badge>
-                          )
-                        })}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                <Separator />
-
-                {/* Toggles — ordered: Allowed platforms, Private+PrivateData, Fuzzy+Ended, Global */}
-
-                {/* Allowed platforms */}
-                <Card>
-                  <CardContent className="p-4 space-y-2">
-                    <div className="flex items-center gap-2 mb-1">
-                      <Eye className="h-4 w-4 text-muted-foreground" />
-                      <p className="text-sm font-medium">{t('allowedPlatforms')}</p>
-                    </div>
-                    <div className="flex rounded-md border overflow-hidden">
-                      {(['all', 'mobile', 'web'] as const).map((val, i) => (
-                        <button
-                          key={val}
-                          type="button"
-                          onClick={() => set('allowedPlatforms', val)}
-                          className={`flex-1 py-1.5 text-sm transition-colors ${i > 0 ? 'border-l' : ''} ${
-                            form.allowedPlatforms === val
-                              ? 'bg-primary text-primary-foreground font-medium'
-                              : 'hover:bg-muted text-muted-foreground'
-                          }`}
-                        >
-                          {val === 'all' ? t('all') : val === 'mobile' ? t('mobile') : t('web')}
-                        </button>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Switches — clean list, no frames */}
-                <div className="divide-y">
-
-                  {/* 1. Draft / Published */}
-                  <div className="flex items-center gap-3 py-3">
-                    <Switch checked={!form.draft} onCheckedChange={(v) => set('draft', !v)} />
-                    {form.draft
-                      ? <EyeOff className="h-4 w-4 text-amber-500 shrink-0" />
-                      : <Eye className="h-4 w-4 text-green-600 shrink-0" />
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                <Button
+                  variant="outline"
+                  disabled={saveMutation.isPending || needsReload || !form.name.trim()}
+                  onClick={() => save('save')}
+                >
+                  <Save />
+                  {saveMutation.isPending && saveAction === 'save' ? 'Guardando…' : 'Guardar'}
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={saveMutation.isPending || !form.name.trim()}
+                  onClick={() => save('exit')}
+                >
+                  Guardar y salir
+                </Button>
+                {form.draft && (
+                  <Button
+                    disabled={saveMutation.isPending || needsReload || !isEdit}
+                    onClick={() =>
+                      setConfirmAction({
+                        title: '¿Revisar y publicar este proyecto?',
+                        run: () => save('publish'),
+                      })
                     }
-                    <div className="flex-1 min-w-0">
-                      <p className={`text-sm font-medium ${form.draft ? 'text-amber-500' : 'text-green-600'}`}>
-                        {form.draft ? t('draft') : t('published')}
-                      </p>
-                      <p className="text-xs text-muted-foreground">{t('draftDesc')}</p>
-                    </div>
-                  </div>
-
-                  {/* 2. Private */}
-                  <div className="flex items-center gap-3 py-3">
-                    <Switch checked={form.isPrivate} onCheckedChange={(v) => { set('isPrivate', v); if (v) set('anonymousContribution', false) }} />
-                    <Lock className="h-4 w-4 text-muted-foreground shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium">{t('private')}</p>
-                      <p className="text-xs text-muted-foreground">{t('privateDesc')}</p>
-                    </div>
-                  </div>
-
-                  {/* 3. Public map */}
-                  <div className="py-3 space-y-2">
-                    <div className="flex items-center gap-3">
-                      <Switch checked={form.publicMap} onCheckedChange={(v) => set('publicMap', v)} />
-                      <Globe className="h-4 w-4 text-muted-foreground shrink-0" />
-                      <div className="flex-1 min-w-0">
-                        {form.publicMap && isEdit ? (
-                          <a
-                            href={`/map/${projectId}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-                          >
-                            {t('publicMap')}
-                            <ExternalLink className="h-3 w-3" />
-                          </a>
-                        ) : (
-                          <p className="text-sm font-medium">{t('publicMap')}</p>
-                        )}
-                        <p className="text-xs text-muted-foreground">{t('publicMapDesc')}</p>
-                      </div>
-                    </div>
-                    {form.publicMap && isEdit && (() => {
-                      const mapUrl = `${window.location.origin}/map/${projectId}`
-                      const apiUrl = `${config.apiUrl}/project/${projectId}/public-map/?zoom=11`
-                      const embedCode = `<iframe src="${mapUrl}" width="100%" height="500" frameborder="0" allowfullscreen></iframe>`
-                      const copyAndToast = (text: string) => {
-                        navigator.clipboard.writeText(text)
-                        toast({ title: t('copied') })
-                      }
-                      return (
-                        <div className="flex gap-2 pl-[calc(2.5rem+1rem)]">
-                          <button type="button" title={mapUrl} onClick={() => copyAndToast(mapUrl)}
-                            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground border rounded px-1.5 py-0.5 transition-colors">
-                            <Copy className="h-3 w-3" />{t('copyMapUrl')}
-                          </button>
-                          <button type="button" title={apiUrl} onClick={() => copyAndToast(apiUrl)}
-                            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground border rounded px-1.5 py-0.5 transition-colors">
-                            <Copy className="h-3 w-3" />{t('copyApiEndpoint')}
-                          </button>
-                          <button type="button" title={embedCode} onClick={() => copyAndToast(embedCode)}
-                            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground border rounded px-1.5 py-0.5 transition-colors">
-                            <Code className="h-3 w-3" />{t('copyEmbed')}
-                          </button>
-                        </div>
-                      )
-                    })()}
-                  </div>
-
-                  {/* 3b. Anonymous contribution (QR) */}
-                  <div className="py-3 space-y-3">
-                    <div className="flex items-center gap-3">
-                      <Switch
-                        checked={form.anonymousContribution && !form.isPrivate}
-                        disabled={form.isPrivate}
-                        onCheckedChange={(v) => set('anonymousContribution', v)}
+                  >
+                    <Upload />
+                    {saveMutation.isPending && saveAction === 'publish'
+                      ? 'Publicando…'
+                      : 'Publicar'}
+                  </Button>
+                )}
+              </div>
+            </div>
+            <div role="tablist" aria-label="Secciones del editor" className="editor-tabs">
+              {[
+                { id: 'info', label: 'Info del proyecto' },
+                { id: 'fields', label: 'Campos de observación' },
+                { id: 'map', label: 'Mapa' },
+                { id: 'message', label: 'Mensaje de éxito' },
+                { id: 'orgs', label: 'Organizaciones' },
+                { id: 'settings', label: 'Configuración' },
+              ].map((tab, index, tabs) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  id={`tab-${tab.id}`}
+                  aria-controls="editor-tab-panel"
+                  aria-selected={activeTab === tab.id}
+                  tabIndex={activeTab === tab.id ? 0 : -1}
+                  onClick={() => {
+                    setActiveTab(tab.id)
+                    if (tab.id === 'map') setMapVisited(true)
+                  }}
+                  onKeyDown={(event) => {
+                    if (['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) {
+                      event.preventDefault()
+                      const next =
+                        event.key === 'Home'
+                          ? 0
+                          : event.key === 'End'
+                            ? tabs.length - 1
+                            : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) %
+                              tabs.length
+                      setActiveTab(tabs[next].id)
+                      if (tabs[next].id === 'map') setMapVisited(true)
+                      document.getElementById(`tab-${tabs[next].id}`)?.focus()
+                    }
+                  }}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </header>
+          <div
+            id="editor-tab-panel"
+            role="tabpanel"
+            aria-labelledby={`tab-${activeTab}`}
+            className={`editor-workspace ${activeTab === 'map' ? 'map-tab' : ''}`}
+          >
+            <fieldset className="editor-main" disabled={saveMutation.isPending || needsReload}>
+              {saveError && (
+                <div className="editor-error" role="alert">
+                  {saveError}
+                </div>
+              )}
+              {activeTab === 'info' && (
+                <>
+                  <EditorSection
+                    intro
+                    title="Información del proyecto"
+                    description="Define los datos principales de tu proyecto. Serán visibles en el mapa y en la ficha pública."
+                    icon={Info}
+                  />
+                  <div className="editor-panel editor-name-description">
+                    <div className="editor-field" id="project-name">
+                      <Label htmlFor="project-name-input">Nombre del proyecto *</Label>
+                      <Input
+                        id="project-name-input"
+                        maxLength={200}
+                        value={form.name}
+                        onChange={(event) => set('name', event.target.value)}
                       />
-                      <QrCode className="h-4 w-4 text-muted-foreground shrink-0" />
-                      <div className="flex-1 min-w-0">
-                        <p className={`text-sm font-medium ${form.isPrivate ? 'text-muted-foreground' : ''}`}>{t('anonymousContribution')}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {form.isPrivate ? t('anonymousContributionPrivateHint') : t('anonymousContributionDesc')}
+                      <span className="editor-counter">{form.name.length} / 200</span>
+                    </div>
+                    <div id="project-description">
+                      <LocalizedField
+                        label="Descripción *"
+                        value={form.description}
+                        activeLang={infoLang}
+                        onLangChange={setInfoLang}
+                        onChange={(l, v) => setLoc('description', l, v)}
+                        multiline
+                        rows={3}
+                      />
+                    </div>
+                  </div>
+                  <EditorSection
+                    id="project-cover"
+                    title="Imagen de portada"
+                    description="Se mostrará en la ficha del proyecto y en los listados."
+                    icon={Image}
+                  >
+                    <div className="editor-cover">
+                      <div className="editor-cover-image">
+                        {previewCover ? (
+                          <>
+                            <img src={previewCover} alt="Portada del proyecto" />
+                            <button
+                              type="button"
+                              aria-label={
+                                isEdit && form.cover
+                                  ? 'Descartar nueva portada'
+                                  : 'Eliminar portada'
+                              }
+                              onClick={() => {
+                                if (isEdit && form.coverPreview && !form.cover) {
+                                  setSaveError(
+                                    'La API actual permite sustituir la portada, pero no eliminar la imagen guardada. Cambia la imagen para reemplazarla.',
+                                  )
+                                  return
+                                }
+                                setConfirmAction({
+                                  title: '¿Quitar la portada seleccionada?',
+                                  run: () => {
+                                    set('cover', null)
+                                    if (!isEdit) set('coverPreview', null)
+                                    setCoverObjectUrl(null)
+                                  },
+                                })
+                              }}
+                            >
+                              <Trash2 size={18} />
+                            </button>
+                          </>
+                        ) : (
+                          <div className="editor-cover-empty">
+                            <Image size={32} />
+                          </div>
+                        )}
+                      </div>
+                      <div>
+                        <Button variant="outline" onClick={() => coverInputRef.current?.click()}>
+                          <Upload className="mr-2" size={18} />
+                          {previewCover ? 'Cambiar imagen' : 'Añadir imagen'}
+                        </Button>
+                        <p className="editor-note">
+                          Selecciona una imagen y ajusta su encuadre.
+                          <br />
+                          La validación de formato y tamaño corresponde al servidor.
                         </p>
                       </div>
                     </div>
+                    <input
+                      ref={coverInputRef}
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      onChange={(event) => {
+                        const file = event.target.files?.[0]
+                        if (!file) return
+                        const reader = new FileReader()
+                        reader.onload = () => setCropSrc(reader.result as string)
+                        reader.readAsDataURL(file)
+                      }}
+                    />
+                  </EditorSection>
+                  <EditorSection
+                    id="project-topics"
+                    title="Temáticas"
+                    description="Selecciona las áreas principales con las que se relaciona tu proyecto."
+                    icon={ListBullets}
+                  >
+                    <div className="editor-chips">
+                      {form.topicIds.map((id) => (
+                        <span key={id} className="editor-chip">
+                          {topics.find((topic) => topic.id === id)?.topic ?? `Temática ${id}`}
+                          <button
+                            aria-label={`Quitar temática ${id}`}
+                            onClick={() =>
+                              set(
+                                'topicIds',
+                                form.topicIds.filter((value) => value !== id),
+                              )
+                            }
+                          >
+                            <X size={13} />
+                          </button>
+                        </span>
+                      ))}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setTopicsOpen(!topicsOpen)}
+                        aria-expanded={topicsOpen}
+                      >
+                        <Plus size={15} className="mr-1" />
+                        Seleccionar temáticas
+                      </Button>
+                    </div>
+                    {topicsOpen && (
+                      <div className="mt-4 space-y-3">
+                        <Input
+                          aria-label="Buscar temáticas"
+                          placeholder="Buscar temáticas…"
+                          value={topicSearch}
+                          onChange={(event) => setTopicSearch(event.target.value)}
+                        />
+                        <div className="flex flex-wrap gap-2">
+                          {topics
+                            .filter(
+                              (topic) =>
+                                !form.topicIds.includes(topic.id) &&
+                                topic.topic
+                                  .toLocaleLowerCase()
+                                  .includes(topicSearch.toLocaleLowerCase()),
+                            )
+                            .map((topic) => (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                key={topic.id}
+                                onClick={() => set('topicIds', [...form.topicIds, topic.id])}
+                              >
+                                {topic.topic}
+                              </Button>
+                            ))}
+                        </div>
+                      </div>
+                    )}
+                  </EditorSection>
+                </>
+              )}
+              {activeTab === 'fields' && (
+                <>
+                  <EditorSection
+                    intro
+                    title="Formulario de observaciones"
+                    description="Define las preguntas que responderán los participantes al registrar una observación."
+                    icon={ListBullets}
+                  />
+                  {structureLocked && (
+                    <div className="editor-limitation" role="status">
+                      {t('projectFormLocked')} El esquema también se protege si ya existen
+                      observaciones.
+                    </div>
+                  )}
+                  <div className="editor-fields-grid">
+                    <EditorSection
+                      id="project-questions"
+                      title="Preguntas del formulario"
+                      description="Añade, edita y ordena las preguntas."
+                    >
+                      <div className="editor-section-action">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button size="sm" disabled={structureLocked}>
+                              <Plus className="mr-1" size={16} />
+                              Añadir pregunta
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent>
+                            {FIELD_TYPES.map((type) => (
+                              <DropdownMenuItem
+                                key={type.value}
+                                onSelect={() => {
+                                  addField(type.value)
+                                }}
+                              >
+                                <type.icon size={17} />
+                                {type.label}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                      <DndContext
+                        sensors={sensors}
+                        collisionDetection={closestCenter}
+                        onDragEnd={handleDragEnd}
+                      >
+                        <SortableContext
+                          items={form.fields.map((field) => field.id)}
+                          strategy={verticalListSortingStrategy}
+                        >
+                          <div className="editor-question-list">
+                            {form.fields.map((field, index) => {
+                              const Icon = FIELD_TYPE_ICON[field.type] ?? File
+                              return (
+                                <SortableFieldCard
+                                  key={field.id}
+                                  id={field.id}
+                                  selected={selectedField?.id === field.id}
+                                >
+                                  {(listeners) => (
+                                    <div className="editor-question-row">
+                                      <button
+                                        {...listeners}
+                                        disabled={structureLocked}
+                                        aria-label={`Arrastrar pregunta ${index + 1}`}
+                                        className="cursor-grab touch-none text-muted-foreground"
+                                      >
+                                        <GripVertical size={17} />
+                                      </button>
+                                      <span className="editor-icon">
+                                        <Icon />
+                                      </span>
+                                      <button
+                                        className="editor-question-select"
+                                        onClick={() => setSelectedFieldId(field.id)}
+                                      >
+                                        <strong>
+                                          {resolveLocalized(field.question_text, fieldLang) ||
+                                            `Pregunta ${index + 1}`}
+                                        </strong>
+                                        <small>
+                                          {FIELD_TYPES.find((type) => type.value === field.type)
+                                            ?.label ?? field.type}{' '}
+                                          · {field.mandatory ? 'Obligatoria' : 'Opcional'}
+                                        </small>
+                                      </button>
+                                      <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                          <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            aria-label={`Opciones pregunta ${index + 1}`}
+                                            disabled={structureLocked}
+                                          >
+                                            <More size={18} />
+                                          </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent>
+                                          <DropdownMenuItem
+                                            disabled={index === 0}
+                                            onSelect={() => moveField(index, -1)}
+                                          >
+                                            <ArrowUp />
+                                            Mover arriba
+                                          </DropdownMenuItem>
+                                          <DropdownMenuItem
+                                            disabled={index === form.fields.length - 1}
+                                            onSelect={() => moveField(index, 1)}
+                                          >
+                                            <ArrowDown />
+                                            Mover abajo
+                                          </DropdownMenuItem>
+                                          <DropdownMenuItem
+                                            onSelect={() => {
+                                              const duplicate = {
+                                                ...field,
+                                                id: crypto.randomUUID(),
+                                                serverId: undefined,
+                                                choices: field.choices.map((choice) => ({
+                                                  ...choice,
+                                                  id: crypto.randomUUID(),
+                                                })),
+                                              }
+                                              set('fields', [
+                                                ...form.fields.slice(0, index + 1),
+                                                duplicate,
+                                                ...form.fields.slice(index + 1),
+                                              ])
+                                              setSelectedFieldId(duplicate.id)
+                                            }}
+                                          >
+                                            <Copy />
+                                            Duplicar
+                                          </DropdownMenuItem>
+                                          <DropdownMenuItem onSelect={() => removeField(field.id)}>
+                                            <Trash2 />
+                                            Eliminar
+                                          </DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                      </DropdownMenu>
+                                    </div>
+                                  )}
+                                </SortableFieldCard>
+                              )
+                            })}
+                          </div>
+                        </SortableContext>
+                      </DndContext>
+                      {!form.fields.length && (
+                        <p className="editor-note">Todavía no hay preguntas.</p>
+                      )}
+                      <p className="editor-note mt-6">
+                        Arrastra el control de una pregunta para moverla. También puedes utilizar su
+                        menú de opciones.
+                      </p>
+                    </EditorSection>
+                    <EditorSection
+                      title="Editar pregunta"
+                      description="Configura los detalles de la pregunta."
+                      icon={Type}
+                    >
+                      {selectedField ? (
+                        <fieldset disabled={structureLocked} className="editor-question-editor">
+                          <div className="editor-field">
+                            <Label>Tipo de respuesta</Label>
+                            <Select
+                              value={selectedField.type}
+                              onValueChange={(value) =>
+                                updateField(selectedField.id, { type: value as AnswerType })
+                              }
+                            >
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {!FIELD_TYPES.some((type) => type.value === selectedField.type) && (
+                                  <SelectItem value={selectedField.type}>
+                                    {selectedField.type} · tipo existente
+                                  </SelectItem>
+                                )}
+                                {FIELD_TYPES.map((type) => (
+                                  <SelectItem key={type.value} value={type.value}>
+                                    {type.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div id="field-question">
+                            <LocalizedField
+                              label="Pregunta *"
+                              value={selectedField.question_text}
+                              activeLang={fieldLang}
+                              hideLangTabs
+                              onChange={(l, v) =>
+                                updateField(selectedField.id, {
+                                  question_text: { ...selectedField.question_text, [l]: v },
+                                })
+                              }
+                            />
+                          </div>
+                          <LocalizedField
+                            label="Ayuda (opcional)"
+                            value={selectedField.question_help}
+                            activeLang={fieldLang}
+                            hideLangTabs
+                            multiline
+                            rows={2}
+                            onChange={(l, v) =>
+                              updateField(selectedField.id, {
+                                question_help: { ...selectedField.question_help, [l]: v },
+                              })
+                            }
+                          />
+                          {['CHOICE', 'MCHOICE'].includes(selectedField.type) && (
+                            <div className="editor-field" id="field-choices">
+                              <Label>Opciones de respuesta</Label>
+                              <ChoiceChips
+                                choices={selectedField.choices}
+                                lang={fieldLang}
+                                onUpdate={(cid, val) =>
+                                  updateChoice(selectedField.id, cid, fieldLang, val)
+                                }
+                                onRemove={(cid) =>
+                                  setConfirmAction({
+                                    title: '¿Eliminar esta opción y sus traducciones?',
+                                    run: () => removeChoice(selectedField.id, cid),
+                                  })
+                                }
+                                onAdd={(label) =>
+                                  addChoiceWithLabel(selectedField.id, fieldLang, label)
+                                }
+                              />
+                              <div className="editor-row">
+                                <Label htmlFor="allow-other">Permitir otra respuesta</Label>
+                                <Switch
+                                  id="allow-other"
+                                  checked={selectedField.allowOther}
+                                  onCheckedChange={(value) =>
+                                    updateField(selectedField.id, { allowOther: value })
+                                  }
+                                />
+                              </div>
+                            </div>
+                          )}
+                          <div className="editor-row">
+                            <Label htmlFor="question-required">Pregunta obligatoria</Label>
+                            <Switch
+                              id="question-required"
+                              checked={selectedField.mandatory}
+                              onCheckedChange={(value) =>
+                                updateField(selectedField.id, { mandatory: value })
+                              }
+                            />
+                          </div>
+                          <Button
+                            variant="outline"
+                            className="text-destructive-text"
+                            onClick={() => removeField(selectedField.id)}
+                          >
+                            <Trash2 className="mr-2" size={16} />
+                            Eliminar pregunta
+                          </Button>
+                        </fieldset>
+                      ) : (
+                        <p className="editor-note">Añade o selecciona una pregunta.</p>
+                      )}
+                      <div className="editor-languages">
+                        <Globe size={18} />
+                        {LOCALIZED_LANGS.map((l) => (
+                          <button
+                            key={l}
+                            type="button"
+                            aria-pressed={fieldLang === l}
+                            onClick={() => setFieldLang(l)}
+                          >
+                            {l === 'default' ? 'Principal' : l.toUpperCase()}
+                          </button>
+                        ))}
+                      </div>
+                    </EditorSection>
+                  </div>
+                </>
+              )}
+              {(mapVisited || activeTab === 'map') && (
+                <div hidden={activeTab !== 'map'}>
+                  <MapConfigurationEditor
+                    key={projectId ?? 'new'}
+                    projectId={projectId}
+                    fieldFormId={project?.field_form}
+                    fuzzy={form.fuzzy}
+                    canEdit={canEdit && isEdit}
+                    onDirtyChange={setMapDirty}
+                    hasObservations={
+                      !!project?.has_observations || (project?.contributions ?? 0) > 0
+                    }
+                    publishedConfiguration={project?.map_config}
+                    fields={form.fields
+                      .filter((field) =>
+                        canUseScientificField(
+                          existingFieldForm?.questions.find((q) => q.id === field.serverId) ?? {
+                            answer_type: field.type,
+                          },
+                        ),
+                      )
+                      .map((field): MapVariable => ({
+                        id: String(field.serverId ?? field.id),
+                        label:
+                          resolveLocalized(field.question_text, lang) || `Campo ${field.order}`,
+                        kind: ['NUM', 'INT', 'FLOAT'].includes(field.type) ? 'numeric' : 'category',
+                        choices:
+                          field.type === 'BOOL'
+                            ? [
+                                { value: 'true', label: 'Sí' },
+                                { value: 'false', label: 'No' },
+                              ]
+                            : field.choices.map((choice) => ({
+                                value: choice.value,
+                                label: resolveLocalized(choice.label, lang) || choice.value,
+                              })),
+                      }))}
+                  />
+                </div>
+              )}
+              {activeTab === 'message' && (
+                <>
+                  <EditorSection
+                    intro
+                    title="Después de participar"
+                    description="Confirma el envío y orienta al participante sobre lo que puede hacer después."
+                    icon={CheckCircle}
+                  />
+                  <EditorSection
+                    title="Mensaje de confirmación"
+                    description="Agradece la participación y confirma que la observación se ha recibido."
+                    icon={CheckCircle}
+                  >
+                    <div className="editor-row">
+                      <Label htmlFor="custom-message">Mostrar mensaje personalizado</Label>
+                      <Switch
+                        id="custom-message"
+                        checked={form.showPostMessage}
+                        onCheckedChange={(value) => set('showPostMessage', value)}
+                      />
+                    </div>
+                    {form.showPostMessage && (
+                      <LocalizedField
+                        label="Mensaje"
+                        value={form.postObservationMessage}
+                        activeLang={messageLang}
+                        onLangChange={setMessageLang}
+                        multiline
+                        rows={5}
+                        onChange={(l, v) => setLoc('postObservationMessage', l, v)}
+                      />
+                    )}
+                    <p className="editor-note">{t('editorConfirmationFlow')}</p>
+                  </EditorSection>
+
+                </>
+              )}
+              {activeTab === 'orgs' && (
+                <>
+                  <EditorSection
+                    intro
+                    title="Organizaciones participantes"
+                    description="Asocia las entidades que impulsan, colaboran o financian el proyecto. Este apartado es opcional."
+                    icon={Building2}
+                  />
+                  <EditorSection
+                    title="Lista de organizaciones"
+                    description="Las asociaciones conservan los permisos actuales; no conceden acceso por un papel descriptivo."
+                  >
+                    <div className="editor-section-action">
+                      <Button onClick={() => setOrgPicker(true)}>
+                        <Plus className="mr-2" size={17} />
+                        Añadir organización
+                      </Button>
+                    </div>
+                    <div className="editor-orgs">
+                      {form.organizationIds.map((id) => {
+                        const org = mergedOrgs.find((item) => item.id === id)
+                        const mine = myOrgs.some((item) => item.id === id)
+                        return (
+                          <div className="editor-org" key={id}>
+                            {org?.logo ? (
+                              <img src={mediaUrl(org.logo)} alt="" />
+                            ) : (
+                              <span className="editor-icon">
+                                <Building2 size={23} />
+                              </span>
+                            )}
+                            <strong>
+                              {org?.principalName || org?.name || `Organización ${id}`}
+                            </strong>
+                            <span className="editor-note">Asociada</span>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              disabled={!mine}
+                              aria-label={`Quitar organización ${id}`}
+                              onClick={() => {
+                                if (form.organizationIds.length === 1 && isEdit) {
+                                  setSaveError(
+                                    'El servidor actual no elimina todas las asociaciones al recibir una lista vacía. Esta operación necesita corregirse en la API.',
+                                  )
+                                  return
+                                }
+                                setConfirmAction({
+                                  title: '¿Quitar esta asociación?',
+                                  run: () =>
+                                    set(
+                                      'organizationIds',
+                                      form.organizationIds.filter((value) => value !== id),
+                                    ),
+                                })
+                              }}
+                            >
+                              <Trash2 size={18} className="text-destructive-text" />
+                            </Button>
+                          </div>
+                        )
+                      })}
+                      {!form.organizationIds.length && (
+                        <p className="editor-note">
+                          No hay organizaciones asociadas. Puedes publicar sin asociar una entidad.
+                        </p>
+                      )}
+                    </div>
+                  </EditorSection>
+                  <EditorSection
+                    title="Cómo se mostrarán"
+                    description="La vista lateral presenta las asociaciones del formulario."
+                    icon={Info}
+                  >
+                    <p className="editor-limitation">
+                      La relación actual no guarda papeles descriptivos, visibilidad ni orden de
+                      presentación. Coordinación y Socio necesitan atributos en la API, separados de
+                      los permisos administrativos. No se habilitan controles que aparenten guardar
+                      esos valores.
+                    </p>
+                  </EditorSection>
+                </>
+              )}
+              {activeTab === 'settings' && (
+                <>
+                  <EditorSection
+                    intro
+                    title="Configuración del proyecto"
+                    description="Define la privacidad, la participación y las opciones avanzadas de tu proyecto."
+                    icon={Settings}
+                  />
+                  <EditorSection
+                    id="project-access"
+                    title="Privacidad y acceso"
+                    description="Controla quién puede ver y participar en el proyecto."
+                    icon={Lock}
+                  >
+                    {setting(
+                      'Proyecto privado',
+                      'Se requiere contraseña para ver y participar.',
+                      'isPrivate',
+                      Lock,
+                    )}
+                    {form.isPrivate && (
+                      <div className="editor-field">
+                        <Label htmlFor="project-password">Contraseña</Label>
+                        <Input
+                          id="project-password"
+                          type="password"
+                          autoComplete="new-password"
+                          value={form.rawPassword}
+                          placeholder={
+                            isEdit && project?.is_private
+                              ? 'Déjala vacía para conservar la contraseña actual'
+                              : 'Escribe una contraseña'
+                          }
+                          onChange={(event) => set('rawPassword', event.target.value)}
+                        />
+                      </div>
+                    )}
+                  </EditorSection>
+                  <EditorSection
+                    title="Participación"
+                    description="Define desde dónde y cómo se pueden enviar observaciones."
+                    icon={Building2}
+                  >
+                    {setting(
+                      'Global',
+                      'Permite participar desde cualquier país.',
+                      'isGlobal',
+                      Globe,
+                    )}
+                    {!form.isGlobal && (
+                      <div className="space-y-3">
+                        <CountrySelect
+                          value=""
+                          exclude={form.countries}
+                          lang={lang}
+                          onChange={(code) => {
+                            if (code && !form.countries.includes(code))
+                              set('countries', [...form.countries, code])
+                          }}
+                        />
+                        <div className="editor-chips">
+                          {form.countries.map((code) => (
+                            <span className="editor-chip" key={code}>
+                              {code}
+                              <button
+                                aria-label={`Quitar país ${code}`}
+                                onClick={() =>
+                                  set(
+                                    'countries',
+                                    form.countries.filter((value) => value !== code),
+                                  )
+                                }
+                              >
+                                <X size={12} />
+                              </button>
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    <div className="editor-row">
+                      <DeviceMobile className="editor-row-icon" />
+                      <div className="editor-row-text">
+                        <p className="editor-row-title">Plataformas permitidas</p>
+                        <p>Elige en qué plataformas se puede participar.</p>
+                      </div>
+                      <Select
+                        value={form.allowedPlatforms}
+                        onValueChange={(value) =>
+                          set('allowedPlatforms', value as FormState['allowedPlatforms'])
+                        }
+                      >
+                        <SelectTrigger className="w-32">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">Todas</SelectItem>
+                          <SelectItem value="mobile">Móvil</SelectItem>
+                          <SelectItem value="web">Web</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    {setting(
+                      'Contribución anónima (QR)',
+                      form.isPrivate
+                        ? 'No está disponible en proyectos privados.'
+                        : 'Permite contribuir mediante el enlace o QR del proyecto sin crear una cuenta.',
+                      'anonymousContribution',
+                      QrCode,
+                    )}
                     {form.anonymousContribution && !form.isPrivate && isEdit && (
                       <AnonymousQrBlock
                         projectId={projectId!}
@@ -943,414 +1786,283 @@ export function ProjectFormPage() {
                         token={project?.anonymous_contribution ? project?.anonymous_token : null}
                       />
                     )}
-                  </div>
-
-                  {/* 4. Private data */}
-                  <div className="flex items-center gap-3 py-3">
-                    <Switch checked={form.privateData} onCheckedChange={(v) => set('privateData', v)} />
-                    <ShieldX className="h-4 w-4 text-muted-foreground shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium">{t('privateData')}</p>
-                      <p className="text-xs text-muted-foreground">{t('privateDataDesc')}</p>
-                    </div>
-                  </div>
-
-                  {/* 5. Fuzzy */}
-                  <div className="flex items-center gap-3 py-3">
-                    <Switch checked={form.fuzzy} onCheckedChange={(v) => set('fuzzy', v)} />
-                    <MapPin className="h-4 w-4 text-muted-foreground shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium">{t('fuzzyMode')}</p>
-                      <p className="text-xs text-muted-foreground">{t('fuzzyModeDesc')}</p>
-                    </div>
-                  </div>
-
-                  {/* 6. Global */}
-                  <div className="flex items-center gap-3 py-3">
-                    <Switch checked={form.isGlobal} onCheckedChange={(v) => set('isGlobal', v)} />
-                    <Globe className="h-4 w-4 text-muted-foreground shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium">{t('global')}</p>
-                      <p className="text-xs text-muted-foreground">{t('globalDesc')}</p>
-                    </div>
-                  </div>
-
-                  {/* 7. Ended */}
-                  <div className="flex items-center gap-3 py-3">
-                    <Switch checked={form.ended} onCheckedChange={(v) => set('ended', v)} />
-                    <Archive className={`h-4 w-4 shrink-0 ${form.ended ? 'text-destructive' : 'text-muted-foreground'}`} />
-                    <div className="flex-1 min-w-0">
-                      <p className={`text-sm font-medium ${form.ended ? 'text-destructive' : ''}`}>{t('ended')}</p>
-                      <p className="text-xs text-muted-foreground">{t('projectEndedDesc')}</p>
-                    </div>
-                  </div>
-
-                  {/* 8. Email on observation */}
-                  <div className="flex items-center gap-3 py-3">
-                    <Switch checked={form.emailOnObservation} onCheckedChange={(v) => set('emailOnObservation', v)} />
-                    <Mail className="h-4 w-4 text-muted-foreground shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium">{t('emailOnObservation')}</p>
-                      <p className="text-xs text-muted-foreground">{t('emailOnObservationDesc')}</p>
-                    </div>
-                  </div>
-
-                  {/* 9. Monthly stats report */}
-                  <div className="flex items-center gap-3 py-3">
-                    <Switch checked={form.emailMonthlyStats} onCheckedChange={(v) => set('emailMonthlyStats', v)} />
-                    <Mail className="h-4 w-4 text-muted-foreground shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium">{t('emailMonthlyStats')}</p>
-                      <p className="text-xs text-muted-foreground">{t('emailMonthlyStatsDesc')}</p>
-                    </div>
-                  </div>
-
-                </div>
-
-                {/* Password — below switches */}
-                {form.isPrivate && (
-                  <div className="space-y-1.5">
-                    <Label>{t('projectPassword')}</Label>
-                    <Input
-                      type="password"
-                      value={form.rawPassword}
-                      placeholder={isEdit ? t('leaveBlankToKeep') : t('setPassword')}
-                      onChange={(e) => set('rawPassword', e.target.value)}
-                    />
-                  </div>
-                )}
-
-                {/* Countries — select + chips, only when not global */}
-                {!form.isGlobal && (
-                  <div className="space-y-2">
-                    <Label>{t('countries')}</Label>
-                    <CountrySelect
-                      value=""
-                      placeholder={t('selectCountry')}
-                      exclude={form.countries}
-                      lang={lang}
-                      onChange={(code) => {
-                        if (code && !form.countries.includes(code))
-                          set('countries', [...form.countries, code])
-                      }}
-                    />
-                    {form.countries.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5">
-                        {form.countries.map((code) => (
-                          <Badge key={code} variant="secondary" className="gap-1 pr-1">
-                            {code}
-                            <button
-                              type="button"
-                              className="ml-0.5 rounded-full hover:bg-muted-foreground/20 p-0.5"
-                              onClick={() => set('countries', form.countries.filter((x) => x !== code))}
-                            >
-                              <X className="h-3 w-3" />
-                            </button>
-                          </Badge>
+                  </EditorSection>
+                  <EditorSection
+                    title="Visibilidad y datos"
+                    description="El acceso al mapa y la descarga de datos son opciones distintas."
+                    icon={Database}
+                  >
+                    {setting(
+                      'Mapa público',
+                      'Permite consultar el mapa conforme a la configuración de acceso del proyecto.',
+                      'publicMap',
+                      MapIcon,
+                    )}
+                    {form.publicMap && isEdit && (
+                      <div className="editor-chips">
+                        {[
+                          {
+                            label: 'Abrir mapa',
+                            text: `${window.location.origin}/map/${projectId}`,
+                          },
+                          {
+                            label: 'Copiar URL',
+                            text: `${window.location.origin}/map/${projectId}`,
+                          },
+                          {
+                            label: 'Copiar API',
+                            text: `${config.apiUrl}/project/${projectId}/public-map/?zoom=11`,
+                          },
+                          {
+                            label: 'Copiar código de inserción',
+                            text: `<iframe src="${window.location.origin}/map/${projectId}" width="100%" height="500" allowfullscreen></iframe>`,
+                          },
+                        ].map((item, index) => (
+                          <Button
+                            key={item.label}
+                            variant="outline"
+                            size="sm"
+                            onClick={async () => {
+                              if (index === 0) {
+                                window.open(item.text, '_blank', 'noopener,noreferrer')
+                                return
+                              }
+                              try {
+                                await navigator.clipboard.writeText(item.text)
+                                toast({ title: t('copied') })
+                              } catch {
+                                toast({ title: 'No se ha podido copiar', variant: 'destructive' })
+                              }
+                            }}
+                          >
+                            {item.label}
+                          </Button>
                         ))}
                       </div>
                     )}
-                  </div>
-                )}
-              </TabsContent>
-
-              {/* ── Observation Fields ─────────────────────────── */}
-              <TabsContent value="fields" className="mt-0">
-                <div className="sticky top-0 z-10 bg-background -mx-6 px-6 py-3 border-b mb-4 flex items-center gap-3">
-                  {/* Language pills */}
-                  <div className="flex items-center gap-1 bg-muted rounded-lg p-1">
-                    {LOCALIZED_LANGS.map((l) => (
-                      <button
-                        key={l}
-                        type="button"
-                        onClick={() => setFieldLang(l)}
-                        className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all ${
-                          fieldLang === l
-                            ? 'bg-background text-foreground shadow-sm'
-                            : 'text-muted-foreground hover:text-foreground'
-                        }`}
-                      >
-                        {l === 'default' ? '⭐' : l.toUpperCase()}
-                      </button>
-                    ))}
-                  </div>
-                  <Button size="sm" onClick={addField} className="ml-auto">
-                    <Plus className="h-4 w-4 mr-1" /> {t('addField')}
-                  </Button>
-                </div>
-
-                {form.fields.length === 0 && (
-                  <div className="text-center py-16 text-muted-foreground border-2 border-dashed rounded-lg">
-                    <p className="text-sm">No fields yet.</p>
-                    <Button size="sm" variant="outline" className="mt-3" onClick={addField}>
-                      <Plus className="h-4 w-4 mr-1" /> Add first field
-                    </Button>
-                  </div>
-                )}
-
-                <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-                  <SortableContext items={form.fields.map((f) => f.id)} strategy={verticalListSortingStrategy}>
-                <div className="space-y-3">
-                {form.fields.map((field, idx) => (
-                  <SortableFieldCard key={field.id} id={field.id} colorClass={FIELD_TYPE_COLOR[field.type] ?? 'border-l-gray-300'} selected={selectedFieldId === field.id} ref={idx === form.fields.length - 1 ? lastFieldRef : undefined}>
-                    {(dragListeners) => (
-                    <CardContent className="p-4 space-y-4" onClick={() => setSelectedFieldId(field.id)}>
-                      <div className="flex items-center gap-2">
-                        <span
-                          {...dragListeners}
-                          className="cursor-grab active:cursor-grabbing touch-none text-muted-foreground hover:text-foreground transition-colors shrink-0"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <GripVertical className="h-4 w-4" />
+                    {setting(
+                      'Datos privados',
+                      'Impide la descarga pública de los datos, respetando los permisos existentes.',
+                      'privateData',
+                      Database,
+                    )}
+                  </EditorSection>
+                  <details className="editor-panel editor-advanced">
+                    <summary>
+                      <div className="editor-panel-heading mb-0">
+                        <span className="editor-icon">
+                          <Settings size={22} />
                         </span>
-                        {(() => { const Icon = FIELD_TYPE_ICON[field.type]; return Icon ? <Icon className="h-4 w-4 text-muted-foreground shrink-0" /> : null })()}
-                        <span className="text-sm font-medium text-muted-foreground">Field {idx + 1}</span>
-                        <Button
-                          size="icon" variant="ghost"
-                          className="ml-auto h-7 w-7 text-destructive hover:text-destructive"
-                          onClick={() => removeField(field.id)}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
-
-                      <LocalizedField
-                        label="Question"
-                        value={field.question_text}
-                        onChange={(l, v) =>
-                          updateField(field.id, { question_text: { ...field.question_text, [l]: v } })
-                        }
-                        activeLang={fieldLang}
-                        onLangChange={setFieldLang}
-                        hideLangTabs
-                      />
-
-                      <LocalizedField
-                        label="Help text (optional)"
-                        value={field.question_help}
-                        onChange={(l, v) =>
-                          updateField(field.id, { question_help: { ...field.question_help, [l]: v } })
-                        }
-                        placeholder="Optional hint shown below the question"
-                        activeLang={fieldLang}
-                        onLangChange={setFieldLang}
-                        hideLangTabs
-                      />
-
-                      <div className="flex gap-4 items-end">
-                        <div className="space-y-1.5 flex-1">
-                          <Label className="text-xs">{t('fieldType')}</Label>
-                          <Select
-                            value={field.type}
-                            onValueChange={(v) => updateField(field.id, { type: v as AnswerType })}
-                          >
-                            <SelectTrigger><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                              {FIELD_TYPES.map((ft) => (
-                                <SelectItem key={ft.value} value={ft.value}>
-                                  <span className="flex items-center gap-2">
-                                    <ft.icon className="h-3.5 w-3.5 text-muted-foreground" />
-                                    {ft.label}
-                                  </span>
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                        <div>
+                          <h2>Opciones avanzadas</h2>
+                          <p>Ubicación aproximada, finalización y notificaciones.</p>
                         </div>
-                        <div className="flex items-center gap-2 pb-0.5">
-                          <Switch
-                            id={`req-${field.id}`}
-                            checked={field.mandatory}
-                            onCheckedChange={(v) => updateField(field.id, { mandatory: v })}
-                          />
-                          <Label htmlFor={`req-${field.id}`} className="text-sm cursor-pointer">{t('required')}</Label>
-                        </div>
-                        {(field.type === 'CHOICE' || field.type === 'MCHOICE') && (
-                          <div className="flex items-center gap-2 pb-0.5">
-                            <Switch
-                              id={`other-${field.id}`}
-                              checked={field.allowOther}
-                              onCheckedChange={(v) => updateField(field.id, { allowOther: v })}
-                            />
-                            <Label htmlFor={`other-${field.id}`} className="text-sm cursor-pointer">{t('allowOther')}</Label>
-                          </div>
-                        )}
                       </div>
-
-                      {/* Choices — chips */}
-                      {(field.type === 'CHOICE' || field.type === 'MCHOICE') && (
-                        <div className="space-y-2 pl-2 border-l-2 border-muted">
-                          <Label className="text-xs text-muted-foreground uppercase tracking-wide">{t('choices')}</Label>
-                          <ChoiceChips
-                            fieldId={field.id}
-                            choices={field.choices}
-                            lang={fieldLang}
-                            onUpdate={(cid, val) => updateChoice(field.id, cid, fieldLang, val)}
-                            onRemove={(cid) => removeChoice(field.id, cid)}
-                            onAdd={(label) => addChoiceWithLabel(field.id, fieldLang, label)}
-                          />
+                      <ChevronDown size={20} />
+                    </summary>
+                    {setting(
+                      'Geoposición aproximada',
+                      'Muestra zonas aproximadas en lugar de ubicaciones exactas.',
+                      'fuzzy',
+                      MapPin,
+                    )}
+                    {setting(
+                      'Finalizado',
+                      'El proyecto ya no acepta nuevas observaciones.',
+                      'ended',
+                      Archive,
+                    )}
+                    {setting(
+                      t('emailOnObservation'),
+                      t('emailOnObservationDesc'),
+                      'emailOnObservation',
+                      Mail,
+                    )}
+                    {setting(
+                      t('emailMonthlyStats'),
+                      t('emailMonthlyStatsDesc'),
+                      'emailMonthlyStats',
+                      Mail,
+                    )}
+                  </details>
+                </>
+              )}
+            </fieldset>
+            {activeTab !== 'map' && (
+              <aside className="editor-sidebar">
+                {activeTab === 'info' && (
+                  <PreviewPanel>
+                    <div className="editor-preview-card">
+                      {previewCover ? (
+                        <img className="editor-preview-cover" src={previewCover} alt="" />
+                      ) : (
+                        <div className="editor-preview-cover editor-cover-empty">
+                          <Image size={32} />
                         </div>
                       )}
-                    </CardContent>
-                    )}
-                  </SortableFieldCard>
-                ))}
-                </div>
-                  </SortableContext>
-                </DndContext>
-              </TabsContent>
-
-              {/* ── Success Message ────────────────────────────── */}
-              <TabsContent value="message" className="mt-0 pt-6 space-y-4">
-                <p className="text-sm text-muted-foreground">
-                  Optional message shown after submitting an observation.
-                </p>
-                <div className="flex items-center gap-3">
-                  <Switch
-                    id="show-post-message"
-                    checked={form.showPostMessage}
-                    onCheckedChange={(v) => setForm((prev) => ({ ...prev, showPostMessage: v }))}
-                  />
-                  <Label htmlFor="show-post-message">{t('showPostMessage')}</Label>
-                </div>
-                <LocalizedField
-                  label={t('successMessage')}
-                  value={form.postObservationMessage}
-                  onChange={(l, v) => setLoc('postObservationMessage', l, v)}
-                  multiline
-                  rows={6}
-                />
-              </TabsContent>
-
-              {/* ── Organizations ──────────────────────────────── */}
-              <TabsContent value="orgs" className="mt-0 pt-6 space-y-3">
-                <p className="text-sm text-muted-foreground">Link this project to one or more of your organizations (optional).</p>
-                {mergedOrgs.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">You have no organizations.</p>
-                ) : mergedOrgs.map((org) => {
-                  const selected = form.organizationIds.includes(org.id)
-                  const isMine = myOrgs.some((o) => o.id === org.id)
-                  return (
-                    <Card
-                      key={org.id}
-                      className={`transition-colors ${isMine ? 'cursor-pointer hover:bg-muted/50' : 'opacity-60 cursor-not-allowed'} ${selected ? 'border-primary ring-1 ring-primary' : ''}`}
-                      onClick={() => {
-                        if (!isMine) return
-                        set('organizationIds', selected
-                          ? form.organizationIds.filter((i) => i !== org.id)
-                          : [...form.organizationIds, org.id])
-                      }}
-                    >
-                      <CardContent className="flex items-center gap-3 p-3">
-                        {org.logo && <img src={mediaUrl(org.logo)} alt="" className="h-8 w-8 rounded-full object-cover" />}
-                        <span className="font-medium text-sm flex-1">{org.principalName || org.name}</span>
-                        {selected && <Badge>{t('selected')}</Badge>}
-                        {!isMine && <span className="text-xs text-muted-foreground">Not managed by you</span>}
-                      </CardContent>
-                    </Card>
-                  )
-                })}
-              </TabsContent>
-
-            </div>
-          </Tabs>
-        </div>
-
-        {/* Right: live preview */}
-        <div className="w-64 shrink-0 border-l overflow-y-auto p-5 space-y-4 bg-muted/20">
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Preview</p>
-
-          <Card className="overflow-hidden">
-            <div className="relative h-32 bg-muted">
-              {previewCover ? (
-                <img src={previewCover} alt="" className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-muted-foreground/30 text-4xl font-bold select-none">
-                  {previewName[0]?.toUpperCase()}
-                </div>
-              )}
-              <div className="absolute top-2 right-2 flex gap-1">
-                {form.isPrivate && (
-                  <span className="flex items-center justify-center h-6 w-6 rounded-full bg-black/60 text-white shadow">
-                    <Lock className="h-3.5 w-3.5" />
-                  </span>
+                      <div className="editor-preview-body">
+                        <h3>{previewName}</h3>
+                        <SafeContent html={resolveLocalized(form.description, infoLang)} />
+                        <div className="editor-chips">
+                          {form.topicIds.map((id) => (
+                            <span className="editor-chip" key={id}>
+                              {topics.find((topic) => topic.id === id)?.topic ?? `Temática ${id}`}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </PreviewPanel>
                 )}
-                {form.isGlobal && (
-                  <span className="flex items-center justify-center h-6 w-6 rounded-full bg-black/60 text-white shadow">
-                    <Globe className="h-3.5 w-3.5" />
-                  </span>
+                {activeTab === 'fields' && (
+                  <PreviewPanel title="Vista previa del formulario">
+                    <FormPreview questions={previewQuestions} lang={fieldLang} />
+                  </PreviewPanel>
                 )}
-                {form.fuzzy && (
-                  <span className="flex items-center justify-center h-6 w-6 rounded-full bg-black/60 text-white shadow">
-                    <MapPin className="h-3.5 w-3.5" />
-                  </span>
+                {activeTab === 'message' && (
+                  <PreviewPanel>
+                    <div className="editor-success-preview">
+                      <CheckCircle />
+                      <h3>{t('observationSubmitted')}</h3>
+                      {form.showPostMessage ? (
+                        <SafeContent
+                          html={resolveLocalized(form.postObservationMessage, messageLang)}
+                        />
+                      ) : (
+                        <p className="editor-note">
+                          El flujo actual confirma el envío y vuelve al proyecto.
+                        </p>
+                      )}
+                      <Button
+                        variant="outline"
+                        onClick={() =>
+                          toast({
+                            title: 'Vista previa: al cerrar, el participante vuelve al proyecto.',
+                          })
+                        }
+                      >
+                        Cerrar
+                      </Button>
+                    </div>
+                  </PreviewPanel>
                 )}
-              </div>
-            </div>
-            <CardContent className="p-3">
-              <h3 className="font-medium text-sm line-clamp-2 mb-1">{previewName}</h3>
-              {form.topicIds.length > 0 && (
-                <div className="flex flex-wrap gap-1 mb-2">
-                  {form.topicIds.map((tid) => {
-                    const topic = topics.find((t) => t.id === tid)
-                    return topic ? (
-                      <Badge key={tid} variant="secondary" className="text-xs">{topic.topic}</Badge>
-                    ) : null
-                  })}
-                </div>
-              )}
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{isEdit ? (project?.observation_count ?? project?.contributions ?? 0) : 0}</span>
-                <span className="flex items-center gap-1"><Heart className="h-3 w-3" />{isEdit ? (project?.total_likes ?? 0) : 0}</span>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Separator />
-
-          <div className="space-y-1.5 text-xs">
-            <p className="font-medium uppercase tracking-wide text-muted-foreground">Settings</p>
-            {[
-              { active: form.isPrivate, color: 'bg-amber-500', label: form.isPrivate ? 'Private' : 'Public' },
-              { active: form.isGlobal, color: 'bg-blue-500', label: form.isGlobal ? 'Global' : `${form.countries.length} countries` },
-              { active: form.fuzzy, color: 'bg-purple-500', label: form.fuzzy ? 'Fuzzy' : 'Exact locations' },
-              { active: form.privateData, color: 'bg-red-500', label: form.privateData ? 'Private data' : 'Public data' },
-            ].map(({ active, color, label }) => (
-              <div key={label} className="flex items-center gap-1.5 text-muted-foreground">
-                <div className={`h-2 w-2 rounded-full shrink-0 ${active ? color : 'bg-muted-foreground/30'}`} />
-                <span>{label}</span>
-              </div>
-            ))}
-            {form.fields.length > 0 && (
-              <div className="flex items-center gap-1.5 text-muted-foreground">
-                <div className="h-2 w-2 rounded-full shrink-0 bg-green-500" />
-                <span>{form.fields.length} observation field{form.fields.length !== 1 ? 's' : ''}</span>
-              </div>
-            )}
-            {isEdit && project && (
-              <>
-                <Separator className="my-2" />
-                <div className="flex justify-between">
-                  <span className="flex items-center gap-1"><Eye className="h-3 w-3" /> Observations</span>
-                  <span className="font-medium text-foreground">{project.observation_count ?? project.contributions ?? 0}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="flex items-center gap-1"><Heart className="h-3 w-3" /> Likes</span>
-                  <span className="font-medium text-foreground">{project.total_likes ?? 0}</span>
-                </div>
-              </>
+                {activeTab === 'orgs' && (
+                  <PreviewPanel>
+                    <h3 className="mb-4 font-semibold">Organizaciones</h3>
+                    <div className="editor-orgs">
+                      {mergedOrgs
+                        .filter((org) => form.organizationIds.includes(org.id))
+                        .map((org) => (
+                          <div className="editor-org" key={org.id}>
+                            {org.logo ? (
+                              <img src={mediaUrl(org.logo)} alt="" />
+                            ) : (
+                              <Building2 size={25} />
+                            )}
+                            <strong>{org.principalName || org.name}</strong>
+                          </div>
+                        ))}
+                      {!form.organizationIds.length && (
+                        <p className="editor-note">Sin organizaciones asociadas.</p>
+                      )}
+                    </div>
+                  </PreviewPanel>
+                )}
+                {activeTab === 'settings' && (
+                  <PreviewPanel title="Vista previa de configuración">
+                    <div className="editor-settings-summary">
+                      {[
+                        {
+                          title: 'Acceso',
+                          value: form.isPrivate ? 'Privado' : 'Público',
+                          Icon: Lock,
+                        },
+                        {
+                          title: 'Alcance',
+                          value: form.isGlobal
+                            ? 'Global'
+                            : form.countries.join(', ') || 'Sin países',
+                          Icon: Globe,
+                        },
+                        {
+                          title: 'Plataformas',
+                          value:
+                            form.allowedPlatforms === 'all'
+                              ? 'Todas'
+                              : form.allowedPlatforms === 'mobile'
+                                ? 'Móvil'
+                                : 'Web',
+                          Icon: DeviceMobile,
+                        },
+                        {
+                          title: 'Mapa',
+                          value: form.publicMap ? 'Público' : 'Restringido',
+                          Icon: MapIcon,
+                        },
+                        {
+                          title: 'Datos',
+                          value: form.privateData ? 'Privados' : 'Públicos',
+                          Icon: Database,
+                        },
+                      ].map(({ title, value, Icon }) => (
+                        <div className="editor-row" key={title}>
+                          <Icon size={20} />
+                          <strong className="flex-1">{title}</strong>
+                          <span className="editor-settings-value">{value}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </PreviewPanel>
+                )}
+                <PublishChecklist checks={checks} onSelect={goToCheck} />
+              </aside>
             )}
           </div>
-        </div>
-      </div>
-
+        </>
+      )}
+      <Dialog open={orgPicker} onOpenChange={setOrgPicker}>
+        <DialogContent>
+          <DialogTitle>Añadir organización</DialogTitle>
+          <DialogDescription>Selecciona una de tus organizaciones autorizadas.</DialogDescription>
+          <p className="text-sm text-muted-foreground">{t('projectOrgApprovalPending')}</p>
+          <Input
+            placeholder="Buscar mis organizaciones…"
+            value={orgSearch}
+            onChange={(event) => setOrgSearch(event.target.value)}
+          />
+          <div className="editor-org-select">
+            {myOrgs
+              .filter(
+                (org) =>
+                  !form.organizationIds.includes(org.id) &&
+                  (org.principalName || org.name || '')
+                    .toLocaleLowerCase()
+                    .includes(orgSearch.toLocaleLowerCase()),
+              )
+              .map((org) => (
+                <button
+                  key={org.id}
+                  onClick={() => {
+                    set('organizationIds', [...form.organizationIds, org.id])
+                    setOrgPicker(false)
+                  }}
+                >
+                  {org.principalName || org.name}
+                </button>
+              ))}
+            {!myOrgs.length && (
+              <p className="editor-note">
+                No hay organizaciones disponibles con tus permisos actuales.
+              </p>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+      {confirmDialog}
+      {exitDialog}
       {cropSrc && (
         <CoverCropDialog
           src={cropSrc}
-          aspect={3 / 2}
-          outputWidth={600}
-          outputHeight={400}
-          maxWidth="sm:max-w-2xl"
           onConfirm={handleCropConfirm}
           onCancel={() => {
             setCropSrc(null)
@@ -1366,8 +2078,13 @@ export function ProjectFormPage() {
 
 // ─── ChoiceChips ─────────────────────────────────────────────────────────────
 
-function ChoiceChips({ fieldId: _fieldId, choices, lang, onUpdate, onRemove, onAdd }: {
-  fieldId: string
+function ChoiceChips({
+  choices,
+  lang,
+  onUpdate,
+  onRemove,
+  onAdd,
+}: {
   choices: ChoiceDef[]
   lang: string
   onUpdate: (cid: string, val: string) => void
@@ -1403,7 +2120,7 @@ function ChoiceChips({ fieldId: _fieldId, choices, lang, onUpdate, onRemove, onA
         return (
           <div
             key={choice.id}
-            className="group inline-flex items-center gap-1 rounded-full border bg-secondary text-secondary-foreground text-xs px-2.5 py-1 max-w-[160px]"
+            className="geonity-composite-field group inline-flex items-center gap-1 rounded-full border bg-secondary text-secondary-foreground text-xs px-2.5 py-1 max-w-[160px]"
           >
             {isEditing ? (
               <input
@@ -1413,7 +2130,10 @@ function ChoiceChips({ fieldId: _fieldId, choices, lang, onUpdate, onRemove, onA
                 onChange={(e) => setEditValue(e.target.value)}
                 onBlur={() => commitEdit(choice.id)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') { e.preventDefault(); commitEdit(choice.id) }
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    commitEdit(choice.id)
+                  }
                   if (e.key === 'Escape') setEditingId(null)
                 }}
               />
@@ -1423,13 +2143,15 @@ function ChoiceChips({ fieldId: _fieldId, choices, lang, onUpdate, onRemove, onA
                 title={label || choice.value}
                 onClick={() => startEdit(choice)}
               >
-                {label || <span className="italic text-muted-foreground">{choice.value || '…'}</span>}
+                {label || (
+                  <span className="italic text-muted-foreground">{choice.value || '…'}</span>
+                )}
               </span>
             )}
             <button
               type="button"
               onClick={() => onRemove(choice.id)}
-              className="text-muted-foreground hover:text-destructive transition-colors leading-none shrink-0"
+              className="text-muted-foreground hover:text-destructive-text transition-colors leading-none shrink-0"
             >
               <X className="h-3 w-3" />
             </button>
@@ -1438,15 +2160,18 @@ function ChoiceChips({ fieldId: _fieldId, choices, lang, onUpdate, onRemove, onA
       })}
 
       {/* Add chip */}
-      <div className="inline-flex items-center gap-1 rounded-full border border-dashed text-xs px-2.5 py-1 text-muted-foreground focus-within:border-primary focus-within:text-foreground transition-colors">
+      <div className="geonity-composite-field inline-flex items-center gap-1 rounded-full border border-dashed text-xs px-2.5 py-1 text-muted-foreground focus-within:text-foreground transition-colors">
         <Plus className="h-3 w-3 shrink-0" />
         <input
           className="bg-transparent outline-none w-20 text-xs placeholder:text-muted-foreground"
-          placeholder="Add…"
+          placeholder="Añadir…"
           value={addValue}
           onChange={(e) => setAddValue(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') { e.preventDefault(); commitAdd() }
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              commitAdd()
+            }
           }}
           onBlur={commitAdd}
         />
@@ -1455,9 +2180,14 @@ function ChoiceChips({ fieldId: _fieldId, choices, lang, onUpdate, onRemove, onA
       {/* Value hints */}
       {choices.length > 0 && (
         <div className="w-full flex flex-wrap gap-x-3 gap-y-0 mt-0.5">
-          {choices.map((c) => c.value && (
-            <span key={c.id} className="text-[10px] font-mono text-muted-foreground/50">{c.value}</span>
-          ))}
+          {choices.map(
+            (c) =>
+              c.value && (
+                <span key={c.id} className="text-[10px] font-mono text-muted-foreground/50">
+                  {c.value}
+                </span>
+              ),
+          )}
         </div>
       )}
     </div>
@@ -1466,9 +2196,15 @@ function ChoiceChips({ fieldId: _fieldId, choices, lang, onUpdate, onRemove, onA
 
 const SortableFieldCard = React.forwardRef<
   HTMLDivElement,
-  { id: string; colorClass: string; selected: boolean; children: (dragHandleListeners: ReturnType<typeof useSortable>['listeners']) => React.ReactNode }
->(({ id, colorClass, selected, children }, scrollRef) => {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id })
+  {
+    id: string
+    selected: boolean
+    children: (dragHandleListeners: Record<string, unknown>) => React.ReactNode
+  }
+>(({ id, selected, children }, scrollRef) => {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id,
+  })
   return (
     <Card
       ref={(el) => {
@@ -1477,10 +2213,9 @@ const SortableFieldCard = React.forwardRef<
         else if (scrollRef) scrollRef.current = el
       }}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`border-l-4 ${colorClass} ${selected ? 'ring-1 ring-inset ring-border shadow-sm' : ''} ${isDragging ? 'opacity-50 shadow-lg z-10' : ''}`}
-      {...attributes}
+      className={`editor-question ${selected ? 'selected' : ''} ${isDragging ? 'opacity-50' : ''}`}
     >
-      {children(listeners)}
+      {children({ ...listeners, ...attributes })}
     </Card>
   )
 })

@@ -19,6 +19,7 @@ import countries from 'i18n-iso-countries'
 import { orgsApi } from '@/api/organizations'
 import { EditOrgDialog } from '@/components/organizations/EditOrgDialog'
 import { mediaUrl, resolveLocalized } from '@/lib/utils'
+import { projectCoverUrl } from '@/components/home/project-utils'
 import { toast } from '@/hooks/use-toast'
 import { useTranslationLang } from '@/hooks/use-translation-lang'
 import { toSupportedLang } from '@/lib/languages'
@@ -97,7 +98,7 @@ export function OrgDetailPage() {
 
   const safeDescription = useMemo(
     () => org?.description ? DOMPurify.sanitize(org.description) : '',
-    [org?.description]
+    [org]
   )
 
   if (isLoading || !org) {
@@ -129,9 +130,9 @@ export function OrgDetailPage() {
         </Button>
       </div>
 
-      <div className="max-w-2xl mx-auto w-full px-4 md:px-6 py-6 space-y-6">
+      <div className="page-content max-w-2xl mx-auto w-full px-4 md:px-6 py-6 space-y-6">
         {/* Header */}
-        <div className="flex items-start gap-4">
+        <div className="org-detail-header flex items-start gap-4">
           {logoUrl ? (
             <img src={logoUrl} alt="" className="h-16 w-16 rounded-full border-2 border-background object-cover shadow" />
           ) : (
@@ -154,7 +155,7 @@ export function OrgDetailPage() {
               )}
             </div>
           </div>
-          <div className="flex gap-2 shrink-0">
+          <div className="org-detail-actions flex gap-2 shrink-0">
             {canManage && (
               <Button size="sm" variant="outline" onClick={() => setEditDialog(true)}>
                 <Edit className="h-4 w-4 mr-1" /> {t('edit')}
@@ -247,11 +248,7 @@ export function OrgDetailPage() {
               <p className="text-sm text-muted-foreground">{t('noResults')}</p>
             ) : (
               orgProjects.map((p) => {
-                const rawCover = p.cover
-                const coverUrl2 = !rawCover ? null
-                  : typeof rawCover === 'string' ? mediaUrl(rawCover)
-                  : Array.isArray(rawCover) ? (rawCover.length > 0 ? mediaUrl(rawCover[0].image) : null)
-                  : mediaUrl((rawCover as { image: string }).image)
+                const coverUrl2 = projectCoverUrl(p)
                 return (
                   <button
                     key={p.id}
@@ -341,7 +338,7 @@ export function OrgDetailPage() {
                     {(['pending', 'rejected'].includes(typeof inv.status === 'string' ? inv.status : (inv.status as { code: string }).code ?? '')) && (
                       <Button
                         variant="ghost" size="icon"
-                        className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                        className="h-7 w-7 text-muted-foreground hover:text-destructive-text"
                         disabled={cancelInvitationMutation.isPending}
                         onClick={() => cancelInvitationMutation.mutate(inv.id)}
                         title={t('cancelInvitation')}

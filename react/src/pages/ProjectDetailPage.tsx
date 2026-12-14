@@ -1,13 +1,17 @@
-import { useState, useCallback, useMemo } from 'react'
+import { useState, useCallback, useMemo, useRef } from 'react'
+import * as Accordion from '@radix-ui/react-accordion'
+import { SidebarSimple, ChevronDown, MoreHorizontal, Pencil as Edit, BarChart3, Users, Trash2 } from '@/components/main/icons'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import DOMPurify from 'dompurify'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
-  Heart, Download, Plus, Trash2, Edit, Lock, Users, ArrowLeft, Filter, EyeOff, Archive, MapPin, Globe, Loader2, QrCode, BarChart3,
+  Heart, Download, Plus, Lock, ArrowLeft, Filter, EyeOff, Archive, MapPin, Globe, Loader2, QrCode,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { ProjectTopics } from '@/components/main/ProjectTopics'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
@@ -26,18 +30,37 @@ import { projectsApi } from '@/api/projects'
 import { resolveLocalized, mediaUrl, parseGeoposition } from '@/lib/utils'
 import { toast } from '@/hooks/use-toast'
 import { useTranslationLang } from '@/hooks/use-translation-lang'
+import { useAuthStore } from '@/store/auth'
+import { canUseScientificField, defaultMapConfiguration, readMapConfiguration } from '@/components/map/mapConfiguration'
+import { useWorkspaceFullscreen } from '@/components/map/workspaceControls'
 
 import type { Observation } from '@/types'
+const NO_OBSERVATIONS: Observation[] = []
 
 export function ProjectDetailPage() {
+  const { id } = useParams<{ id: string }>()
+  return <ProjectWorkspace key={id} />
+}
+
+function ProjectWorkspace() {
   const { id } = useParams<{ id: string }>()
   const projectId = Number(id)
   const { t } = useTranslation()
   const navigate = useNavigate()
   const qc = useQueryClient()
   const lang = useTranslationLang()
+  const viewerId = useAuthStore((state) => state.user?.pk)
+  const fullscreen = useWorkspaceFullscreen()
 
 
+  const [sidebarHidden, setSidebarHidden] = useState(false)
+  const [adminOpen, setAdminOpen] = useState(false)
+  const hideButton = useRef<HTMLButtonElement>(null)
+  const showButton = useRef<HTMLButtonElement>(null)
+  const toggleSidebar = (hidden: boolean) => {
+    setSidebarHidden(hidden)
+    requestAnimationFrame(() => (hidden ? showButton : hideButton).current?.focus())
+  }
   const [myObsOnly, setMyObsOnly] = useState(false)
   const [hexZoom, setHexZoom] = useState(2)
   const [passwordDialog, setPasswordDialog] = useState(false)
@@ -66,26 +89,27 @@ export function ProjectDetailPage() {
   })
 
   const isFuzzy = !!(project?.fuzzy || project?.is_fuzzy)
+  const projectDataAccess = !!project && (!project.is_private || !!project.is_member || !!project.is_creator || !!project.is_admin || unlocked)
 
   // Lightweight points for map rendering
   const { data: mapPoints = [], isLoading: isLoadingPoints } = useQuery({
-    queryKey: ['map-points', project?.field_form],
+    queryKey: ['map-points', project?.field_form, viewerId],
     queryFn: () => projectsApi.getMapPoints(project!.field_form!),
-    enabled: !!project?.field_form && !isFuzzy,
+    enabled: projectDataAccess && !!viewerId && !!project?.field_form && !isFuzzy,
   })
 
   // Full observations only when "mine only" filter is active
-  const { data: myObservations = [] } = useQuery({
-    queryKey: ['my-observations', project?.field_form],
+  const { data: myObservations = NO_OBSERVATIONS } = useQuery({
+    queryKey: ['my-observations', project?.field_form, viewerId],
     queryFn: () => projectsApi.getMyObservations(project!.field_form!),
-    enabled: !!project?.field_form && !isFuzzy && myObsOnly,
+    enabled: projectDataAccess && !!viewerId && !!project?.field_form && !isFuzzy && myObsOnly,
   })
 
   // Full detail for selected observation, fetched on demand
-  const { data: fetchedSelectedObs } = useQuery({
+  const { data: fetchedSelectedObs, isFetching: detailLoading, isError: detailError } = useQuery({
     queryKey: ['observation-detail', selectedObsId],
     queryFn: () => projectsApi.getObservationDetail(selectedObsId!),
-    enabled: selectedObsId !== null,
+    enabled: projectDataAccess && selectedObsId !== null,
     staleTime: 0,
   })
   const selectedObs = fetchedSelectedObs ?? tempSelectedObs
@@ -93,19 +117,19 @@ export function ProjectDetailPage() {
   const { data: fieldForm } = useQuery({
     queryKey: ['field-form', project?.field_form],
     queryFn: () => projectsApi.getFieldForm(project!.field_form!, lang),
-    enabled: !!project?.field_form,
+    enabled: projectDataAccess && !!project?.field_form,
   })
 
   const { data: hexObs = [] } = useQuery({
     queryKey: ['hex-observations', project?.field_form, hexZoom],
     queryFn: () => projectsApi.getHexObservations(project!.field_form!, hexZoom),
-    enabled: !!project?.field_form && isFuzzy,
+    enabled: projectDataAccess && !!project?.field_form && isFuzzy,
   })
 
-  const { data: myFuzzyObs = [] } = useQuery({
-    queryKey: ['my-fuzzy-observations', project?.field_form],
+  const { data: myFuzzyObs = NO_OBSERVATIONS } = useQuery({
+    queryKey: ['my-fuzzy-observations', project?.field_form, viewerId],
     queryFn: () => projectsApi.getMyObservations(project!.field_form!),
-    enabled: !!project?.field_form && isFuzzy,
+    enabled: projectDataAccess && !!viewerId && !!project?.field_form && isFuzzy && myObsOnly,
   })
 
   const { data: sentInvitations = [] } = useQuery({
@@ -183,7 +207,19 @@ export function ProjectDetailPage() {
     [rawDescription]
   )
 
-  // Synthetic Observation objects from lightweight map points (position only, no data)
+  // Only server-published configuration is used here, never an editor's local draft.
+  const publishedMap = useMemo(() => {
+    const visual = readMapConfiguration(project?.map_config) ?? defaultMapConfiguration()
+    const question = fieldForm?.questions.find((item) => String(item.id) === visual.science?.fieldId)
+    if (visual.science && (isFuzzy || !question || !canUseScientificField(question) ||
+      (project?.private_data && !(project.is_creator || project.is_admin)))) {
+      return { ...visual, science: null, initialView: 'general' as const }
+    }
+    return visual
+  }, [project, fieldForm, isFuzzy])
+
+  const myObservationIds = useMemo(() => new Set([...myObservations, ...myFuzzyObs].filter(observation => observation.is_mine !== false && !observation.is_anonymous).map(observation => observation.id)), [myObservations, myFuzzyObs])
+  // Observation adapters from lightweight map points; these positions are real.
   // Must be declared BEFORE any early returns to satisfy Rules of Hooks
   const syntheticObs = useMemo<Observation[]>(() => {
     const fid = project?.field_form
@@ -194,19 +230,20 @@ export function ProjectDetailPage() {
       created_at: '',
       timestamp: '',
       field_form: fid,
-      data: [],
+      data: publishedMap.science && Object.hasOwn(p.values ?? {}, publishedMap.science.fieldId)
+        ? [{ key: publishedMap.science.fieldId, value: p.values![publishedMap.science.fieldId] }] : [],
       images: [],
       admin_values: [],
-      is_mine: false,
+      is_mine: p.is_mine ?? myObservationIds.has(p.id),
     }))
-  }, [mapPoints, project?.field_form])
+  }, [mapPoints, project?.field_form, publishedMap.science, myObservationIds])
 
   if (isLoading || !project) {
     return <div className="flex items-center justify-center h-full text-muted-foreground">{t('loading')}</div>
   }
 
   // Gate private projects
-  if (project.is_private && !unlocked && !project.is_member) {
+  if (project.is_private && !projectDataAccess) {
     return (
       <div className="flex flex-col items-center justify-center h-full gap-4">
         <Lock className="h-12 w-12 text-muted-foreground" />
@@ -255,9 +292,10 @@ export function ProjectDetailPage() {
 
   const isAdmin = project.is_creator || project.is_admin
 
-  const infoContent = (
+  const infoContent = (instance: string) => (
     <>
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="project-info-scroll flex flex-1 min-h-0 flex-col">
+        <div className="project-info-body flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
         {coverUrl && (
           <div className="h-32 rounded-lg overflow-hidden bg-muted">
             <img src={coverUrl} alt={name} className="w-full h-full object-cover" />
@@ -267,6 +305,7 @@ export function ProjectDetailPage() {
         <div>
           <h1 className="font-bold text-base leading-tight">{name}</h1>
           <div className="flex flex-wrap gap-1 mt-2">
+            <ProjectTopics project={project} />
             {project.draft && <Badge variant="outline" className="border-amber-400 text-amber-600"><EyeOff className="h-3 w-3 mr-1" /> {t('draft')}</Badge>}
             {project.ended && <Badge variant="outline" className="border-slate-400 text-slate-500"><Archive className="h-3 w-3 mr-1" /> {t('ended')}</Badge>}
             {project.is_private && <Badge variant="secondary"><Lock className="h-3 w-3 mr-1" /> {t('private')}</Badge>}
@@ -302,7 +341,9 @@ export function ProjectDetailPage() {
             {project.observation_count ?? project.contributions ?? 0}
           </span>
           <button
-            className={`flex items-center gap-1 ${project.is_liked_by_user ? 'text-red-500' : 'text-muted-foreground'} hover:text-red-500`}
+            className={`flex items-center gap-1 ${project.is_liked_by_user ? 'text-primary' : 'text-muted-foreground'} hover:text-primary`}
+            aria-pressed={!!project.is_liked_by_user}
+            aria-label={t('like')}
             onClick={() => likeMutation.mutate()}
           >
             <Heart className={`h-4 w-4 ${project.is_liked_by_user ? 'fill-current' : ''}`} />
@@ -331,17 +372,8 @@ export function ProjectDetailPage() {
 
         <Separator />
 
-        <div className="flex items-center gap-2">
-          <Switch id="my-obs" checked={myObsOnly} onCheckedChange={setMyObsOnly} />
-          <Label htmlFor="my-obs" className="text-sm cursor-pointer">
-            <Filter className="h-3 w-3 inline mr-1" />
-            {t('myObservations')}
-          </Label>
         </div>
-
-        <Separator />
-
-        <div className="space-y-2">
+        <div className="project-participation space-y-2">
           {project.field_form && (
             <Button
               className="w-full"
@@ -375,20 +407,28 @@ export function ProjectDetailPage() {
               </DropdownMenuContent>
             </DropdownMenu>
           )}
+        </div>        <div className="flex shrink-0 items-center justify-between gap-2 border-t mx-4 py-3">
+          <Label htmlFor={`${instance}-my-obs`} className="text-sm cursor-pointer">
+            <Filter className="h-3 w-3 inline mr-1" />
+            {t('myObservations')}
+          </Label>
+          <Switch id={`${instance}-my-obs`} checked={myObsOnly} onCheckedChange={setMyObsOnly} />
         </div>
+
       </div>
 
       {/* Admin zone — pinned to bottom */}
       {isAdmin && (
-        <div className="shrink-0 border-t p-4 space-y-2">
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{t('admin')}</p>
-          <Button variant="outline" className="w-full" onClick={() => navigate(`/projects/${projectId}/edit`)}>
+        <Accordion.Root type="single" collapsible value={adminOpen ? 'admin' : ''} onValueChange={value => setAdminOpen(value === 'admin')} className="project-admin shrink-0 border-t">
+          <Accordion.Item value="admin" className="flex min-h-0 flex-col">
+          <Accordion.Content className="project-admin-content p-3 space-y-1">
+          <Button variant="ghost" className="w-full justify-start min-h-11" onClick={() => navigate(`/projects/${projectId}/edit`)}>
             <Edit className="h-4 w-4 mr-2" /> {t('edit')}
           </Button>
-          <Button variant="outline" className="w-full" onClick={() => navigate(`/projects/${projectId}/stats`)}>
+          <Button variant="ghost" className="w-full justify-start min-h-11" onClick={() => navigate(`/projects/${projectId}/stats`)}>
             <BarChart3 className="h-4 w-4 mr-2" /> {t('stats')}
           </Button>
-          <Button variant="outline" className="w-full" onClick={() => setInviteDialog(true)}>
+          <Button variant="ghost" className="w-full justify-start min-h-11" onClick={() => setInviteDialog(true)}>
             <Users className="h-4 w-4 mr-2" /> {t('invite')}
             {sentInvitations.filter((i) => {
               const s = typeof i.status === 'string' ? i.status : i.status.code
@@ -403,29 +443,42 @@ export function ProjectDetailPage() {
             )}
           </Button>
           {project.is_creator && (
-            <Button variant="destructive" className="w-full" onClick={() => setDeleteDialog(true)}>
-              <Trash2 className="h-4 w-4 mr-2" /> {t('delete')}
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild><Button variant="ghost" className="w-full justify-start min-h-11"><MoreHorizontal className="h-4 w-4 mr-2" />{t('workspaceMoreActions')}</Button></DropdownMenuTrigger>
+              <DropdownMenuContent><DropdownMenuItem className="text-destructive-text focus:text-destructive-text" onSelect={() => setDeleteDialog(true)}><Trash2 className="h-4 w-4 mr-2" />{t('workspaceDeleteProject')}</DropdownMenuItem></DropdownMenuContent>
+            </DropdownMenu>
           )}
-        </div>
+          </Accordion.Content>
+          <Accordion.Header><Accordion.Trigger aria-label={t(adminOpen ? 'workspaceCollapseAdmin' : 'workspaceExpandAdmin')} className="flex min-h-11 w-full items-center justify-between gap-2 px-4 py-3 text-sm font-medium hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+            {t('workspaceAdministration')}<ChevronDown aria-hidden className={adminOpen ? 'h-4 w-4' : 'h-4 w-4 rotate-180'} />
+          </Accordion.Trigger></Accordion.Header>
+          </Accordion.Item>
+        </Accordion.Root>
       )}
     </>
   )
 
   return (
-    <div className="flex h-full overflow-hidden">
+    <div className="project-workspace flex h-full min-h-0 overflow-hidden" data-sidebar-hidden={sidebarHidden} data-fullscreen={fullscreen || undefined}>
       {/* Desktop sidebar */}
-      <div className="hidden md:flex w-72 shrink-0 flex-col border-r">
-        <div className="shrink-0 px-4 pt-4">
+      <div id="project-sidebar" className="project-sidebar hidden md:flex shrink-0 flex-col border-r" data-hidden={sidebarHidden} aria-hidden={sidebarHidden || undefined} inert={sidebarHidden}>
+      <div className="project-sidebar-inner flex min-h-0 h-full flex-col">
+        <div className="flex items-center justify-between shrink-0 px-4 pt-3 pb-1">
           <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="-ml-2">
             <ArrowLeft className="h-4 w-4 mr-1" /> {t('back')}
           </Button>
+          <Tooltip><TooltipTrigger asChild><Button ref={hideButton} variant="ghost" size="icon" className="h-11 w-11" aria-label={t('workspaceHideSidebar')} aria-expanded={!sidebarHidden} aria-controls="project-sidebar" onClick={() => toggleSidebar(true)}><SidebarSimple aria-hidden size={20} /></Button></TooltipTrigger><TooltipContent>{t('workspaceHideSidebar')}</TooltipContent></Tooltip>
         </div>
-        {infoContent}
+        {infoContent('desktop')}
+      </div>
       </div>
 
       {/* Map */}
-      <div className="flex-1 relative min-w-0">
+      <div className="project-map-workspace flex flex-1 min-w-0 min-h-0 flex-col">
+        <div className="project-restore-toolbar hidden md:flex shrink-0 border-b px-2" hidden={!sidebarHidden}>
+          <Tooltip><TooltipTrigger asChild><Button ref={showButton} variant="ghost" className="min-h-11 gap-2" aria-label={t('workspaceShowSidebar')} aria-expanded={!sidebarHidden} aria-controls="project-sidebar" onClick={() => toggleSidebar(false)}><SidebarSimple aria-hidden size={20} />{t('workspaceShowSidebar')}</Button></TooltipTrigger><TooltipContent>{t('workspaceShowSidebar')}</TooltipContent></Tooltip>
+        </div>
+      <div className="project-map-surface flex-1 relative min-w-0 min-h-0">
         {isLoadingPoints && (
           <div className="absolute inset-x-0 top-0 z-10 pointer-events-none">
             <div className="h-1 w-full bg-primary/20 overflow-hidden">
@@ -444,6 +497,13 @@ export function ProjectDetailPage() {
           </div>
         )}
         <ProjectMap
+          workspaceTools
+          key={`${projectId}:${publishedMap.science?.fieldId ?? 'general'}`}
+          presentation
+          knownOwnIds={myObservationIds}
+          ownershipEnabled={!!viewerId}
+          configuration={publishedMap}
+          scienceDisabledReason={publishedMap.science && !myObsOnly && !mapPoints.some((point) => Object.hasOwn(point.values ?? {}, publishedMap.science!.fieldId)) ? 'El servidor todavía no proporciona los valores públicos necesarios para esta vista.' : undefined}
           observations={filteredObs}
           hexObservations={activeHexObs}
           fuzzy={isFuzzy && !myObsOnly}
@@ -481,15 +541,19 @@ export function ProjectDetailPage() {
         )}
       </div>
 
+      </div>
       {/* Mobile info bottom sheet */}
       <Sheet open={infoSheetOpen} onOpenChange={setInfoSheetOpen}>
         <SheetContent side="bottom" className="flex flex-col h-[80dvh] p-0">
           <div className="mx-auto mt-2 mb-1 h-1 w-10 rounded-full bg-muted-foreground/30 shrink-0" />
-          {infoContent}
+          {infoContent('mobile')}
         </SheetContent>
       </Sheet>
 
       <ObservationPanel
+        workspace
+        loading={detailLoading && !fetchedSelectedObs}
+        error={detailError}
         open={selectedObsId !== null}
         observation={selectedObs ?? null}
         fieldForm={fieldForm}
@@ -540,14 +604,14 @@ export function ProjectDetailPage() {
                       <span className="flex-1 text-sm truncate">{inv.email}</span>
                       <span className={`text-xs capitalize ${
                         statusCode === 'accepted' ? 'text-green-600' :
-                        statusCode === 'rejected' ? 'text-destructive' :
+                        statusCode === 'rejected' ? 'text-destructive-text' :
                         'text-muted-foreground'
                       }`}>{statusCode}</span>
                       {statusCode === 'pending' && (
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="h-6 px-2 text-xs text-destructive hover:text-destructive"
+                          className="h-6 px-2 text-xs text-destructive-text hover:text-destructive-text"
                           onClick={() => cancelInviteMutation.mutate(inv.id)}
                           disabled={cancelInviteMutation.isPending}
                         >

@@ -1,8 +1,9 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useMemo } from 'react'
+import { isAxiosError } from 'axios'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useMutation } from '@tanstack/react-query'
 import { useGoogleLogin } from '@react-oauth/google'
@@ -16,14 +17,10 @@ import { ConsentGate } from '@/components/ConsentGate'
 import { authApi } from '@/api/auth'
 import { TERMS_VERSION, PRIVACY_VERSION } from '@/config/consent'
 import logoSrc from '@/assets/logo.webp'
+import { safePromotionReturn, stores } from '@/lib/mobile-promotion'
 import { useAuthStore } from '@/store/auth'
 import { toast } from '@/hooks/use-toast'
-
-const schema = z.object({
-  email: z.string().email(),
-  password: z.string().min(1),
-})
-type FormData = z.infer<typeof schema>
+import type { LoginCredentials } from '@/types'
 
 // Google "G" icon SVG
 function GoogleIcon() {
@@ -41,17 +38,28 @@ function GoogleIcon() {
 export function LoginPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const location = useLocation()
+  const promotionReturn = safePromotionReturn(location.state?.promotionReturn)
   const { setToken, setUser, logout } = useAuthStore()
   const [showConsentGate, setShowConsentGate] = useState(false)
   const pendingNavigate = useRef<() => Promise<void>>(async () => {})
+  const schema = useMemo(() => z.object({
+    email: z.string().email(t('authInvalidEmail')),
+    password: z.string().min(1, t('authPasswordRequired')),
+  }), [t])
 
-  const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
+  const { register, handleSubmit, formState: { errors } } = useForm<LoginCredentials>({
     resolver: zodResolver(schema),
   })
 
+  const reportAuthError = (error: unknown, description: string) => {
+    // API failures are already reported by the interceptor, once per request.
+    if (!isAxiosError(error)) toast({ title: t('error'), description, variant: 'destructive' })
+  }
+
   const finalizeAuth = () => {
-    pendingNavigate.current().catch(() =>
-      toast({ title: t('error'), description: 'Could not record consent', variant: 'destructive' })
+    pendingNavigate.current().catch((error) =>
+      reportAuthError(error, t('authConsentFailed'))
     )
   }
 
@@ -70,41 +78,36 @@ export function LoginPage() {
       pendingNavigate.current = async () => {
         await authApi.recordConsent(TERMS_VERSION, PRIVACY_VERSION)
         setShowConsentGate(false)
-        navigate('/')
+        navigate(promotionReturn, { replace: !!location.state?.promotionReturn })
       }
       setShowConsentGate(true)
     } else {
-      navigate('/')
+      navigate(promotionReturn, { replace: !!location.state?.promotionReturn })
     }
   }
 
   const loginMutation = useMutation({
     mutationFn: authApi.login,
     onSuccess: async (data) => {
-      try { await afterAuth(data.key) } catch {
-        toast({ title: t('error'), description: 'Login failed, please try again', variant: 'destructive' })
+      try { await afterAuth(data.key) } catch (error) {
+        reportAuthError(error, t('authLoginFailed'))
       }
     },
-    onError: () => {
-      toast({ title: t('error'), description: 'Invalid email or password', variant: 'destructive' })
-    },
+    // The API interceptor reports the actual failure, including network errors.
   })
 
   const googleMutation = useMutation({
     mutationFn: (accessToken: string) => authApi.loginWithGoogle(accessToken),
     onSuccess: async (data) => {
-      try { await afterAuth(data.key) } catch {
-        toast({ title: t('error'), description: 'Google login failed, please try again', variant: 'destructive' })
+      try { await afterAuth(data.key) } catch (error) {
+        reportAuthError(error, t('authGoogleFailed'))
       }
-    },
-    onError: () => {
-      toast({ title: t('error'), description: 'Google login failed', variant: 'destructive' })
     },
   })
 
   const googleLogin = useGoogleLogin({
     onSuccess: (tokenResponse) => googleMutation.mutate(tokenResponse.access_token),
-    onError: () => toast({ title: t('error'), description: 'Google login cancelled', variant: 'destructive' }),
+    onError: () => toast({ title: t('error'), description: t('authGoogleCancelled'), variant: 'destructive' }),
   })
 
   const isLoading = loginMutation.isPending || googleMutation.isPending
@@ -117,13 +120,13 @@ export function LoginPage() {
   ]
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row">
+    <div className="auth-page min-h-dvh flex flex-col md:flex-row">
       {showConsentGate && (
         <ConsentGate onAccept={finalizeAuth} onCancel={cancelConsent} />
       )}
 
       {/* Left: platform pitch */}
-      <div className="flex-1 bg-brand-dark text-white flex flex-col justify-between p-6 md:p-16">
+      <div className="auth-pitch flex-1 bg-brand-dark text-white flex flex-col justify-between p-6 md:p-16">
         <div>
           <div className="mb-6 md:mb-12">
             <img src={logoSrc} alt="Geonity" className="h-24 w-24 md:h-48 md:w-48 rounded-2xl md:rounded-3xl" />
@@ -158,7 +161,7 @@ export function LoginPage() {
         {/* Links */}
         <div className="mt-10 flex flex-col sm:flex-row gap-3">
           <a
-            href="https://play.google.com/store/apps/details?id=es.ibercivis.geonity"
+            href={stores.android}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-3 px-4 py-3 rounded-lg bg-white/8 hover:bg-white/14 transition-colors flex-1"
@@ -185,7 +188,7 @@ export function LoginPage() {
       </div>
 
       {/* Right: login form */}
-      <div className="flex items-center justify-center p-8 md:w-[420px] shrink-0 bg-background">
+      <div className="auth-form flex items-center justify-center p-8 md:w-[420px] shrink-0 bg-background">
         <Card className="w-full max-w-sm border-0 shadow-none md:shadow md:border">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl">{t('login')}</CardTitle>
@@ -204,25 +207,23 @@ export function LoginPage() {
 
             <div className="flex items-center gap-3">
               <Separator className="flex-1" />
-              <span className="text-xs text-muted-foreground">or</span>
+              <span className="text-xs text-muted-foreground">{t('authAlternativeOr')}</span>
               <Separator className="flex-1" />
             </div>
 
-            <form onSubmit={handleSubmit((data) => loginMutation.mutate(data))} className="space-y-4">
+            <form noValidate onSubmit={handleSubmit((data) => loginMutation.mutate(data))} className="space-y-4">
               <div className="space-y-1">
                 <Label htmlFor="email">{t('email')}</Label>
-                <Input id="email" type="email" {...register('email')} />
-                {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
+                <Input id="email" type="email" autoComplete="username" aria-invalid={!!errors.email} aria-describedby={errors.email ? 'email-error' : undefined} {...register('email')} />
+                {errors.email && <p id="email-error" className="text-xs text-destructive-text">{errors.email.message}</p>}
               </div>
               <div className="space-y-1">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="password">{t('password')}</Label>
-                  <Link to="/forgot-password" className="text-xs text-primary hover:underline">
-                    {t('forgotPassword')}
-                  </Link>
-                </div>
-                <Input id="password" type="password" {...register('password')} />
-                {errors.password && <p className="text-xs text-destructive">{errors.password.message}</p>}
+                <Label htmlFor="password">{t('password')}</Label>
+                <Input id="password" type="password" autoComplete="current-password" aria-invalid={!!errors.password} aria-describedby={errors.password ? 'password-error' : undefined} {...register('password')} />
+                {errors.password && <p id="password-error" className="text-xs text-destructive-text">{errors.password.message}</p>}
+                <Link to="/forgot-password" className="block w-fit pt-2 text-xs text-primary hover:underline">
+                  {t('forgotPassword')}
+                </Link>
               </div>
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {loginMutation.isPending ? t('loading') : t('login')}

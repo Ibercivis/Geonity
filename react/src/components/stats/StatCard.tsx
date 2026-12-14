@@ -30,7 +30,7 @@ export function StatCard({ label, value, hint, comparison }: StatCardProps) {
             ) : (
               <>
                 {comparison.direction === 'up' && <ArrowUpRight className="h-3.5 w-3.5" style={{ color: SERIES.three }} aria-hidden />}
-                {comparison.direction === 'down' && <ArrowDownRight className="h-3.5 w-3.5 text-destructive" aria-hidden />}
+                {comparison.direction === 'down' && <ArrowDownRight className="h-3.5 w-3.5 text-[hsl(var(--stats-negative))]" aria-hidden />}
                 {comparison.direction === 'flat' && <Minus className="h-3.5 w-3.5" aria-hidden />}
                 <span className="tabular-nums">
                   {comparison.delta_pct > 0 ? '+' : ''}{comparison.delta_pct}%

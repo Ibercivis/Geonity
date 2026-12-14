@@ -10,13 +10,13 @@ export function DeleteAccountPage() {
   const { t } = useTranslation()
 
   return (
-    <div className="h-full overflow-y-auto bg-background">
+    <div className="legal-page h-full overflow-y-auto bg-background">
       {/* Content */}
       <main className="max-w-3xl mx-auto px-6 py-12">
 
         {/* Title */}
         <div className="mb-10">
-          <div className="inline-flex items-center gap-2 bg-destructive/10 text-destructive text-sm font-medium px-3 py-1.5 rounded-full mb-4">
+          <div className="inline-flex items-center gap-2 bg-destructive/10 text-destructive-text text-sm font-medium px-3 py-1.5 rounded-full mb-4">
             <Trash2 className="h-3.5 w-3.5" />
             {t('dap.badge')}
           </div>
@@ -71,7 +71,7 @@ export function DeleteAccountPage() {
 
           {/* Deleted data */}
           <div className="mb-6">
-            <h3 className="font-semibold text-destructive flex items-center gap-2 mb-3">
+            <h3 className="font-semibold text-destructive-text flex items-center gap-2 mb-3">
               <AlertTriangle className="h-4 w-4" />
               {t('dap.deletedTitle')}
             </h3>

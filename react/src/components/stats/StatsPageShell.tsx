@@ -16,7 +16,7 @@ export function StatsPageShell({ title, subtitle, backTo, controls, children }: 
   const navigate = useNavigate()
   return (
     <div className="flex flex-col h-full overflow-y-auto">
-      <div className="max-w-6xl mx-auto w-full px-4 md:px-6 py-6 space-y-6">
+      <div className="stats-content max-w-6xl mx-auto w-full px-4 md:px-6 py-6 space-y-6">
         <div className="space-y-3">
           <div className="flex items-start gap-2">
             <Button variant="ghost" size="icon" className="-ml-2 shrink-0" onClick={() => (backTo ? navigate(backTo) : navigate(-1))} aria-label="Back">

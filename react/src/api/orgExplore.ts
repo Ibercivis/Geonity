@@ -33,7 +33,7 @@ export const DEFAULT_ORG_FILTERS: OrgFilters = {
 
 export const ORG_ACTIVITY_VALUES: OrgActivity[] = ['active', 'all']
 export const ORG_SORT_VALUES: OrgSort[] = ['relevant', 'projects', 'name']
-export const FEATURED_LIMIT = 6
+export const FEATURED_LIMIT = 3
 
 export interface OrgStats {
   /** Published, non-private projects. */
@@ -47,7 +47,9 @@ export interface OrgStats {
 
 /** Type ids of an organization. The list returns ids; tolerate nested `{ id }` objects too. */
 export function orgTypeIds(o: Organization): number[] {
-  return ((o.type ?? []) as unknown[]).map((t) => Number(typeof t === 'object' && t ? (t as { id: number }).id : t))
+  return ((o.type ?? []) as unknown[]).map((t) =>
+    Number(typeof t === 'object' && t ? (t as { id: number }).id : t),
+  )
 }
 
 export const orgName = (o: Organization) => o.principalName || o.principal_name || o.name || ''
@@ -78,29 +80,43 @@ const EMPTY: OrgStats = { projects: 0, activeProjects: 0, observations: 0 }
 const statsOf = (stats: Map<number, OrgStats>, o: Organization) => stats.get(o.id) ?? EMPTY
 
 function relevance(a: OrgStats, b: OrgStats) {
-  return b.activeProjects - a.activeProjects || (b.participants ?? 0) - (a.participants ?? 0)
-    || b.observations - a.observations || b.projects - a.projects
+  return (
+    b.activeProjects - a.activeProjects ||
+    (b.participants ?? 0) - (a.participants ?? 0) ||
+    b.observations - a.observations ||
+    b.projects - a.projects
+  )
 }
 
-export function filterOrgs(orgs: Organization[], f: OrgFilters, stats: Map<number, OrgStats>): Organization[] {
+export function filterOrgs(
+  orgs: Organization[],
+  f: OrgFilters,
+  stats: Map<number, OrgStats>,
+): Organization[] {
   const q = normalize(f.search)
   return orgs.filter((o) => {
-    if (f.mine && !(o.is_creator || o.is_admin || o.is_member)) return false
+    if (f.mine && o.is_member !== true) return false
     if (f.activity === 'active' && statsOf(stats, o).activeProjects === 0) return false
     if (f.type && !orgTypeIds(o).includes(Number(f.type))) return false
     if (f.country && !o.is_global && !(o.countries ?? []).includes(f.country)) return false
-    return !q || normalize(orgName(o)).includes(q)
+    return !q || normalize(orgName(o) + ' ' + orgDescriptionText(o)).includes(q)
   })
 }
 
-export function sortOrgs(orgs: Organization[], sort: OrgSort, stats: Map<number, OrgStats>): Organization[] {
+export function sortOrgs(
+  orgs: Organization[],
+  sort: OrgSort,
+  stats: Map<number, OrgStats>,
+): Organization[] {
   const list = [...orgs]
   const byName = (a: Organization, b: Organization) => orgName(a).localeCompare(orgName(b))
   switch (sort) {
     case 'name':
       return list.sort(byName)
     case 'projects':
-      return list.sort((a, b) => statsOf(stats, b).projects - statsOf(stats, a).projects || byName(a, b))
+      return list.sort(
+        (a, b) => statsOf(stats, b).projects - statsOf(stats, a).projects || byName(a, b),
+      )
     default:
       return list.sort((a, b) => relevance(statsOf(stats, a), statsOf(stats, b)) || byName(a, b))
   }
@@ -109,14 +125,20 @@ export function sortOrgs(orgs: Organization[], sort: OrgSort, stats: Map<number,
 /** The most relevant organizations with projects; if none has any, the most relevant overall. */
 export function featuredOrgs(orgs: Organization[], stats: Map<number, OrgStats>): Organization[] {
   const withProjects = orgs.filter((o) => statsOf(stats, o).projects > 0)
-  return sortOrgs(withProjects.length > 0 ? withProjects : orgs, 'relevant', stats).slice(0, FEATURED_LIMIT)
+  return sortOrgs(withProjects.length > 0 ? withProjects : orgs, 'relevant', stats).slice(
+    0,
+    FEATURED_LIMIT,
+  )
 }
 
 export function orgStatsOf(stats: Map<number, OrgStats>, o: Organization): OrgStats {
   return statsOf(stats, o)
 }
 
-export function typeCounts(orgs: Organization[], types: OrgType[]): { type: OrgType; count: number }[] {
+export function typeCounts(
+  orgs: Organization[],
+  types: OrgType[],
+): { type: OrgType; count: number }[] {
   return types
     .map((type) => ({ type, count: orgs.filter((o) => orgTypeIds(o).includes(type.id)).length }))
     .filter((t) => t.count > 0)

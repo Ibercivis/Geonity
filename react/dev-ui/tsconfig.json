@@ -1,0 +1,1 @@
+﻿{"extends":"../tsconfig.app.json","include":["main.tsx"],"compilerOptions":{"tsBuildInfoFile":"../node_modules/.tmp/ui.tsbuildinfo"}}

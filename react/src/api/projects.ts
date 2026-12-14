@@ -10,6 +10,15 @@ export interface ProjectFilters {
   ordering?: string
 }
 
+export interface MapPoint {
+  id: number
+  lat: number
+  lon: number
+  is_mine?: boolean
+  /** Server-whitelisted public variable values only; absent on the current API. */
+  values?: Record<string, number | string | boolean | null>
+}
+
 export const projectsApi = {
   list: (filters?: ProjectFilters) =>
     api.get<Project[]>('/project/', { params: filters }).then((r) => r.data),
@@ -89,7 +98,7 @@ export const projectsApi = {
     api.get<Observation[]>(`/field_form/${fieldFormId}/observations/`).then((r) => r.data),
 
   getMapPoints: (fieldFormId: number) =>
-    api.get<{ id: number; lat: number; lon: number }[]>(`/field_form/${fieldFormId}/observations/map/`).then((r) => r.data),
+    api.get<MapPoint[]>(`/field_form/${fieldFormId}/observations/map/`).then((r) => r.data),
 
   getObservationDetail: (id: number) =>
     api.get<Observation>(`/observations/${id}/`).then((r) => r.data),

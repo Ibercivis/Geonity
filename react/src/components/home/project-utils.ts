@@ -17,6 +17,7 @@ export function projectObservations(project: Project): number {
 export function relativeTime(iso: string | null | undefined, lang: string): string | null {
   if (!iso) return null
   const seconds = (new Date(iso).getTime() - Date.now()) / 1000
+  if (!Number.isFinite(seconds)) return null
   const rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' })
   const steps: [Intl.RelativeTimeFormatUnit, number][] = [
     ['year', 31_536_000], ['month', 2_592_000], ['week', 604_800], ['day', 86_400], ['hour', 3_600], ['minute', 60],

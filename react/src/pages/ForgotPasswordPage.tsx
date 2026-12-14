@@ -34,7 +34,7 @@ export function ForgotPasswordPage() {
   })
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-8 bg-background">
+    <div className="auth-page min-h-dvh flex items-center justify-center p-8 bg-background">
       <Card className="w-full max-w-sm border-0 shadow-none md:shadow md:border">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-2">
@@ -53,7 +53,7 @@ export function ForgotPasswordPage() {
               <div className="space-y-1">
                 <Label htmlFor="email">{t('email')}</Label>
                 <Input id="email" type="email" autoFocus {...register('email')} />
-                {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
+                {errors.email && <p className="text-xs text-destructive-text">{errors.email.message}</p>}
               </div>
               <Button type="submit" className="w-full" disabled={resetMutation.isPending}>
                 {resetMutation.isPending ? t('loading') : t('forgotPasswordSubmit')}

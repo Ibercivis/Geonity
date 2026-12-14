@@ -31,6 +31,8 @@ export interface User {
 }
 
 export interface UserProfile {
+  /** Authoritative created-project relation returned by ProfileSerializer. */
+  created_projects?: { id: number }[]
   pk?: number
   email?: string
   first_name: string
@@ -124,6 +126,8 @@ export interface OrgMember {
 
 export interface Project {
   id: number
+  /** Optional future backend contract; always validate before use. Never inferred from local drafts. */
+  map_config?: unknown
   name: LocalizedString
   description: LocalizedString
   cover: string | { image: string } | { image: string }[] | null
@@ -178,6 +182,7 @@ export type AnswerType =
   | 'NUM'
   | 'DATE'
   | 'IMG'
+  | 'AUDIO' // Supported by the API; web recording/upload is not yet available.
   | 'CHOICE'
   | 'MCHOICE'
   | 'QR'
@@ -197,6 +202,9 @@ export interface FieldChoice {
 
 export interface ObservationQuestion {
   id: number
+  public?: boolean
+  is_private?: boolean
+  private?: boolean
   question_text: LocalizedString
   answer_type: AnswerType
   mandatory: boolean
@@ -238,7 +246,7 @@ export interface Observation {
   field_form: number
   field_form_id?: number
   data: ObservationDataEntry[] | Record<string, unknown>
-  images: (string | { id: number; image: string; question: number })[]
+  images: (string | { id?: number; image: string; question: number })[]
   admin_values: AdminValue[]
   is_mine: boolean
   /** True when submitted without an account (creator is null). */

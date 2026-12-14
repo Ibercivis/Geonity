@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Clock } from 'lucide-react'
+import { Clock } from '@/components/main/icons'
 import { suggestProjects } from '@/api/explore'
 import { useAllProjects } from '@/hooks/use-all-projects'
 import { useTranslationLang } from '@/hooks/use-translation-lang'

@@ -1,6 +1,7 @@
 import type { Feature, FeatureCollection, Point, Polygon } from 'geojson'
 import type { Observation } from '@/types'
 import { parseGeoposition } from '@/lib/utils'
+import { scientificColor, observationValue, GENERAL_COLOR, OWN_COLOR, type ScientificView } from './mapConfiguration'
 
 // ─── Shared types ─────────────────────────────────────────────────────────────
 
@@ -13,6 +14,7 @@ export interface HexObs {
 export interface ObsFeatureProps {
   obsId: number
   isMine: boolean
+  scienceColor?: string
 }
 
 export interface HexFeatureProps {
@@ -23,9 +25,9 @@ export interface HexFeatureProps {
 // ─── Colors (rgba strings for Mapbox paint properties) ────────────────────────
 
 export const COLORS = {
-  cluster: 'rgba(59, 130, 246, 0.86)',
-  single: 'rgba(59, 130, 246, 0.78)',
-  mine: 'rgba(34, 197, 94, 0.78)',
+  cluster: 'rgba(36, 99, 235, 0.9)',
+  single: GENERAL_COLOR,
+  mine: OWN_COLOR,
   selected: 'rgb(249, 115, 22)',
   selectedRing: 'rgba(249, 115, 22, 0.3)',
   picked: 'rgba(239, 68, 68, 0.86)',
@@ -47,7 +49,10 @@ export const CLUSTER_MAX_ZOOM = 16
 // ─── GeoJSON adapters ─────────────────────────────────────────────────────────
 
 export function observationsToGeoJSON(
-  observations: Observation[]
+  observations: Observation[],
+  science?: ScientificView | null,
+  knownOwnIds?: ReadonlySet<number>,
+  ownershipEnabled = true,
 ): FeatureCollection<Point, ObsFeatureProps> {
   const features: Feature<Point, ObsFeatureProps>[] = []
   for (const obs of observations) {
@@ -57,7 +62,9 @@ export function observationsToGeoJSON(
       type: 'Feature',
       id: obs.id,
       geometry: { type: 'Point', coordinates: coords },
-      properties: { obsId: obs.id, isMine: obs.is_mine ?? false },
+      properties: { obsId: obs.id, isMine: ownershipEnabled && !obs.is_anonymous && (obs.is_mine === true || (obs.is_mine == null && !!knownOwnIds?.has(obs.id))),
+        ...(science ? { scienceColor: scientificColor(science, observationValue(obs.data, science.fieldId)) } : {}),
+      },
     })
   }
   return { type: 'FeatureCollection', features }
@@ -109,6 +116,11 @@ export function hexCentroidsToGeoJSON(
 // Returned as Mapbox expressions; passed straight into <Layer paint={...}>.
 // Kept here so both ProjectMap and PublicMapPage share identical visuals.
 
+/** Sum verified boolean ownership in the existing worker-side clustering index. */
+export const ownershipClusterProperties = {
+  own_count: ['+', ['case', ['==', ['get', 'isMine'], true], 1, 0]],
+}
+export const clusterContainsOwn = ['>', ['coalesce', ['get', 'own_count'], 0], 0]
 export const clusterCirclePaint = {
   'circle-color': COLORS.cluster,
   'circle-radius': [
@@ -137,19 +149,27 @@ export const clusterCountPaint = {
   'text-color': COLORS.white,
 }
 
+/** Two-pixel clear gap beyond the existing point/cluster stroke, on the same source. */
+export const ownPointRingPaint = {
+  'circle-color': 'rgba(0,0,0,0)', 'circle-radius': 11,
+  'circle-stroke-color': OWN_COLOR, 'circle-stroke-width': 2,
+}
+export const ownClusterRingPaint = {
+  ...ownPointRingPaint,
+  'circle-radius': ['+', clusterCirclePaint['circle-radius'], 4] as unknown as number,
+}
+
 /**
  * Paint for unclustered (single) points. `selectedObsId` is interpolated into
  * the case expression so the selected point renders in orange; pass null to
  * disable selection highlight.
  */
-export function singleCirclePaint(selectedObsId: number | null) {
+export function singleCirclePaint(selectedObsId: number | null, scientific = false) {
   return {
-    'circle-color': [
+    'circle-color': scientific ? ['get', 'scienceColor'] as unknown as string : [
       'case',
       ['==', ['get', 'obsId'], selectedObsId ?? -1],
       COLORS.selected,
-      ['get', 'isMine'],
-      COLORS.mine,
       COLORS.single,
     ] as unknown as string,
     'circle-radius': 7,

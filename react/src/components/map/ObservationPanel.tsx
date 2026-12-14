@@ -1,29 +1,28 @@
-import { useState, useEffect } from 'react'
-import { Trash2, Calendar, MapPin, X, ChevronsLeft, ChevronLeft, ChevronRight, ChevronsRight } from 'lucide-react'
+import { useState, useEffect, useEffectEvent, useRef, useSyncExternalStore, type ComponentProps } from 'react'
+import * as DialogPrimitive from '@radix-ui/react-dialog'
+import { Trash2, CalendarDays, MapPin, X, ChevronLeft, ChevronRight, Copy } from '@/components/main/icons'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Separator } from '@/components/ui/separator'
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetClose } from '@/components/ui/sheet'
-import { Lightbox } from '@/components/ui/lightbox'
+import { Sheet, SheetContent, SheetTitle, SheetClose } from '@/components/ui/sheet'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { projectsApi } from '@/api/projects'
-import { resolveLocalized, mediaUrl, parseGeoposition, cn } from '@/lib/utils'
+import { resolveLocalized, mediaUrl, parseGeoposition } from '@/lib/utils'
 import { toast } from '@/hooks/use-toast'
 import { useTranslationLang } from '@/hooks/use-translation-lang'
 import { useIsMobile } from '@/hooks/use-is-mobile'
 import { config } from '@/config/env'
 import type { FieldForm, Observation } from '@/types'
+import { coordinateText, displayedCoordinateText, observationEntries } from './observationPresentation'
+import { ObservationValueRow } from './ObservationValues'
+import { ObservationGallery, type ObservationPhoto } from './ObservationGallery'
+import { ObservationTeamData } from './ObservationTeamData'
+import '@/styles/observation-panel.css'
 
 interface GeoPlace { country?: string; region?: string; place?: string }
 const GEOCODE_CACHE_MAX = 100
 const geocodeCache = new Map<string, GeoPlace>()
-function geocodeCacheSet(key: string, value: GeoPlace) {
-  if (geocodeCache.size >= GEOCODE_CACHE_MAX) {
-    geocodeCache.delete(geocodeCache.keys().next().value!)
-  }
-  geocodeCache.set(key, value)
-}
 
 interface ObservationPanelProps {
   observation: Observation | null
@@ -33,25 +32,77 @@ interface ObservationPanelProps {
   onClose: () => void
   observations?: Observation[]
   onNavigate?: (obs: Observation) => void
+  /** Only project workspaces dock on desktop; public embeds retain their overlay. */
+  workspace?: boolean
+  loading?: boolean
+  error?: boolean
+}
+const desktopQuery = '(min-width: 1024px)'
+function subscribeDesktop(notify: () => void) {
+  const media = window.matchMedia(desktopQuery)
+  media.addEventListener('change', notify)
+  return () => media.removeEventListener('change', notify)
+}
+const desktopSnapshot = () => window.matchMedia(desktopQuery).matches
+
+export function ObservationPanel(props: ObservationPanelProps) {
+  // A consultation keeps its content/navigation lifecycle local to the panel.
+  return props.open ? <ObservationPanelSession {...props} /> : null
 }
 
-export function ObservationPanel({
-  observation,
-  open,
-  fieldForm,
-  projectId: _projectId,
-  onClose,
-  observations = [],
-  onNavigate,
-}: ObservationPanelProps) {
+function IconAction({ label, children, ...props }: ComponentProps<typeof Button> & { label: string }) {
+  return <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon" aria-label={label} {...props}>{children}</Button></TooltipTrigger><TooltipContent>{label}</TooltipContent></Tooltip>
+}
+
+function ObservationPanelSession({ observation, open, fieldForm, onClose, observations = [], onNavigate, workspace, loading, error }: ObservationPanelProps) {
   const { t, i18n } = useTranslation()
   const lang = useTranslationLang()
   const qc = useQueryClient()
   const isMobile = useIsMobile()
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
-  const [geoPlace, setGeoPlace] = useState<GeoPlace | null>(null)
-
+  const docked = useSyncExternalStore(subscribeDesktop, desktopSnapshot, () => false) && workspace
+  const heading = useRef<HTMLHeadingElement>(null)
+  const header = useRef<HTMLDivElement>(null)
+  const [headerFits, setHeaderFits] = useState(false)
+  useEffect(() => {
+    const element = header.current
+    if (!docked || !element) return
+    const update = () => {
+      const identity = element.querySelector<HTMLElement>('.observation-identity')
+      setHeaderFits(!!identity && identity.scrollHeight <= 40 && identity.scrollWidth <= identity.clientWidth && element.scrollWidth <= element.clientWidth)
+    }
+    const observer = new ResizeObserver(update)
+    observer.observe(element)
+    for (const child of element.children) observer.observe(child)
+    update()
+    return () => observer.disconnect()
+  }, [docked, observation?.id, i18n.language])
+  const previousFocus = useRef<HTMLElement | null>(null)
+  const [placeState, setPlaceState] = useState<{ key: string; value: GeoPlace } | null>(null)
   const i18nLang = i18n.language?.split('-')[0] ?? 'en'
+  const coords = observation ? parseGeoposition(observation.geoposition) : null
+  const longitude = coords?.[0], latitude = coords?.[1]
+  const geoKey = coords ? `${coords[0].toFixed(5)},${coords[1].toFixed(5)}` : ''
+  const geoPlace = geocodeCache.get(geoKey) ?? (placeState?.key === geoKey ? placeState.value : null)
+
+  // Preserve the original geocoding endpoint, rounded cache key and cache size.
+  // Docking, expansion, galleries and copying add no geocoding request.
+  const loadPlace = useEffectEvent((controller: AbortController) => {
+    if (!geoKey || geocodeCache.has(geoKey) || !config.mapboxToken) return
+    const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${longitude},${latitude}.json?types=country,region,place&language=${i18nLang}&access_token=${config.mapboxToken}`
+    fetch(url, { signal: controller.signal }).then(r => r.json()).then(data => {
+      const features: { place_type: string[]; text: string }[] = data.features ?? []
+      const get = (type: string) => features.find(feature => feature.place_type.includes(type))?.text
+      const value = { country: get('country'), region: get('region'), place: get('place') }
+      if (geocodeCache.size >= GEOCODE_CACHE_MAX) geocodeCache.delete(geocodeCache.keys().next().value!)
+      geocodeCache.set(geoKey, value)
+      setPlaceState({ key: geoKey, value })
+    }).catch(err => { if (err.name !== 'AbortError') console.error('[Geocoding]', err) })
+  })
+  useEffect(() => {
+    const controller = new AbortController()
+    loadPlace(controller)
+    return () => controller.abort()
+  }, [observation?.id, i18nLang])
 
   const deleteMutation = useMutation({
     mutationFn: (obsId: number) => projectsApi.deleteObservation(obsId),
@@ -63,309 +114,91 @@ export function ObservationPanel({
     },
     onError: () => toast({ title: t('error'), variant: 'destructive' }),
   })
+  const currentIndex = observation ? observations.findIndex(item => item.id === observation.id) : -1
+  const canNav = observations.length > 1 && onNavigate && currentIndex >= 0
+  const isFirst = currentIndex <= 0, isLast = currentIndex >= observations.length - 1
+  const contentProps = {
+    'aria-describedby': undefined,
+    onOpenAutoFocus: (event: Event) => {
+      event.preventDefault()
+      previousFocus.current = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : document.querySelector<HTMLCanvasElement>('.mapboxgl-canvas')
+      heading.current?.focus()
+    },
+    onCloseAutoFocus: (event: Event) => { event.preventDefault(); if (previousFocus.current?.isConnected) previousFocus.current.focus() },
+    onPointerDownOutside: (event: Event) => event.preventDefault(),
+    onInteractOutside: (event: Event) => event.preventDefault(),
+  }
+  const content = <>
+    {isMobile && <div aria-hidden className="mx-auto mt-2 h-1 w-10 rounded-full bg-muted-foreground/30 shrink-0" />}
+    <div ref={header} className="observation-header border-b">
+      <div className="observation-title-row">
+        <div className="observation-identity">
+        <SheetTitle ref={heading} tabIndex={-1}>{t('observationTitle')} <span className="observation-id">#{observation?.id}</span></SheetTitle>
+      {(observation?.is_mine || observation?.is_anonymous) && <div className="flex flex-wrap gap-2">
+        {observation.is_mine && <Badge variant="secondary">{t('mine')}</Badge>}
+        {observation.is_anonymous && <Badge variant="outline" title={observation.anonymous_id ?? undefined}>{t('anonymous')}{observation.anonymous_id ? ` · ${observation.anonymous_id.slice(0, 4)}` : ''}</Badge>}
+      </div>}
+        </div>
+      </div>
+      {canNav && <nav className="observation-navigation" aria-label={t('observationNavigation')}>
+        <IconAction label={t('observationPrevious')} disabled={isFirst} onClick={() => onNavigate(observations[currentIndex - 1])}><ChevronLeft aria-hidden size={18} /></IconAction>
+        <span className="observation-position" aria-live="polite">{t('observationPosition', { current: currentIndex + 1, total: observations.length })}</span>
+        <IconAction label={t('observationNext')} disabled={isLast} onClick={() => onNavigate(observations[currentIndex + 1])}><ChevronRight aria-hidden size={18} /></IconAction>
+      </nav>}
+      <SheetClose asChild><Button className="observation-close" variant="ghost" size="icon" aria-label={t('observationClose')}><X aria-hidden size={20} /></Button></SheetClose>
+    </div>
+    <ObservationContent key={observation?.id} observation={observation} fieldForm={fieldForm} place={geoPlace} loading={loading} error={error} lang={lang} />
+    {observation?.is_mine && <div className="observation-footer"><Button variant="destructive" size="sm" className="w-full" onClick={() => deleteMutation.mutate(observation.id)} disabled={deleteMutation.isPending}><Trash2 aria-hidden size={18} className="mr-2" />{t('delete')}</Button></div>}
+  </>
+  return <Sheet open={open} onOpenChange={value => { if (!value) onClose() }} modal={false}>
+    {docked ? <DialogPrimitive.Content {...contentProps} asChild><aside className="observation-panel observation-docked" data-header-fit={headerFits}>{content}</aside></DialogPrimitive.Content> : <SheetContent {...contentProps} side={isMobile ? 'bottom' : 'right'} hideOverlay hideClose className="observation-panel observation-overlay" data-workspace={workspace || undefined}>{content}</SheetContent>}
+  </Sheet>
+}
 
-  useEffect(() => {
-    const coords = observation ? parseGeoposition(observation.geoposition) : null
-    if (!coords) { setGeoPlace(null); return }
-    const key = `${coords[0].toFixed(5)},${coords[1].toFixed(5)}`
-    if (geocodeCache.has(key)) { setGeoPlace(geocodeCache.get(key)!); return }
-    setGeoPlace(null)
-    const controller = new AbortController()
-    const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${coords[0]},${coords[1]}.json?types=country,region,place&language=${i18nLang}&access_token=${config.mapboxToken}`
-    fetch(url, { signal: controller.signal })
-      .then((r) => r.json())
-      .then((data) => {
-        const features: { place_type: string[]; text: string }[] = data.features ?? []
-        const get = (type: string) => features.find((f) => f.place_type.includes(type))?.text
-        const result: GeoPlace = { country: get('country'), region: get('region'), place: get('place') }
-        geocodeCacheSet(key, result)
-        setGeoPlace(result)
-      })
-      .catch((err) => {
-        if (err.name !== 'AbortError') console.error('[Geocoding]', err)
-      })
-    return () => controller.abort()
-  }, [observation?.id, i18nLang, config.mapboxToken])
-
-  const currentIndex = observation ? observations.findIndex((o) => o.id === observation.id) : -1
-  const canNav = observations.length > 1 && onNavigate
-  const isFirst = currentIndex <= 0
-  const isLast = currentIndex >= observations.length - 1
-
-  const coords = observation ? parseGeoposition(observation.geoposition) : null
-  const date = observation ? new Date(observation.timestamp || observation.created_at) : null
-
-  const rawDataEntries: { key: string; value: unknown }[] = observation
-    ? Array.isArray(observation.data)
-      ? observation.data
-      : Object.entries(observation.data as Record<string, unknown>).map(([key, value]) => ({ key, value }))
-    : []
-
-  // Split data entries into:
-  //  - isOtherMap:    { questionId → boolean }  (true when user picked "Other")
-  //  - otherTextMap:  { questionId → string }   (the free text typed for "Other")
-  //  - dataEntries:                              the actual answers to render
-  // Backend may serialize booleans as either real booleans or strings ("true"/"false"),
-  // so we coerce explicitly to avoid treating "false" as truthy.
-  const isOtherMap = new Map<string, boolean>()
-  const otherTextMap = new Map<string, string>()
-  const dataEntries: { key: string; value: unknown }[] = []
-  for (const entry of rawDataEntries) {
-    const isOtherMatch = entry.key.match(/^(\d+)_is_other$/)
-    if (isOtherMatch) {
-      const v = entry.value
-      const truthy = v === true || v === 1 || v === '1' || (typeof v === 'string' && v.toLowerCase() === 'true')
-      isOtherMap.set(isOtherMatch[1], truthy)
+function ObservationContent({ observation, fieldForm, place, loading, error, lang }: { observation: Observation | null; fieldForm?: FieldForm; place: GeoPlace | null; loading?: boolean; error?: boolean; lang: string }) {
+  const { t, i18n } = useTranslation()
+  const dateString = observation?.timestamp || observation?.created_at
+  const date = dateString ? new Date(dateString) : null
+  const validDate = date && !Number.isNaN(date.getTime()) ? date : null
+  const time = validDate ? new Intl.DateTimeFormat(i18n.language, { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(validDate) : ''
+  const coordinates = coordinateText(observation?.geoposition)
+  const location = [place?.place, place?.region, place?.country].filter(Boolean).join(', ')
+  const entries = observationEntries(observation?.data, fieldForm)
+  const photos: ObservationPhoto[] = []
+  const questionPhotoCounts = new Map<string, number>()
+  const attachments: { url: string; label: string }[] = []
+  for (const image of observation?.images ?? []) {
+    const url = typeof image === 'string' ? mediaUrl(image) : mediaUrl(image.image)
+    if (!url) continue
+    const key = typeof image === 'string' || image.question == null ? '' : String(image.question)
+    const question = fieldForm?.questions.find(question => String(question.id) === key)
+    const label = question ? resolveLocalized(question.question_text, lang) : key || undefined
+    if (question?.answer_type === 'FILE' || question?.answer_type === 'AUDIO') {
+      attachments.push({ url, label: label ?? key })
       continue
     }
-    const otherTextMatch = entry.key.match(/^(\d+)_other_text$/)
-    if (otherTextMatch) {
-      otherTextMap.set(otherTextMatch[1], String(entry.value ?? ''))
-      continue
-    }
-    dataEntries.push(entry)
+    const count = (questionPhotoCounts.get(key) ?? 0) + 1
+    questionPhotoCounts.set(key, count)
+    photos.push({ url, label: `${label ?? t('observationPhotos')} · ${count}` })
   }
-
-  const labelFor = (key: string) => {
-    if (!fieldForm) return key
-    const q = fieldForm.questions.find((q) => String(q.id) === key)
-    return q ? resolveLocalized(q.question_text, lang) : key
+  const copyCoordinates = async () => {
+    if (!coordinates) return
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable')
+      await navigator.clipboard.writeText(coordinates)
+      toast({ title: t('observationCoordinatesCopied') })
+    } catch { toast({ title: t('observationCopyUnavailable'), variant: 'destructive' }) }
   }
-
-  /** Resolve a stored choice value into its localized label, falling back to the raw value. */
-  const resolveChoiceValue = (questionId: string, value: string): string => {
-    if (!fieldForm) return value
-    const q = fieldForm.questions.find((q) => String(q.id) === questionId)
-    if (!q || !Array.isArray(q.choices) || q.choices.length === 0) return value
-    // Choices may have shape { value, label } | string | { default: '...' }
-    for (const c of q.choices as unknown[]) {
-      if (typeof c === 'string') {
-        if (c === value) return c
-        continue
-      }
-      if (c && typeof c === 'object') {
-        const obj = c as Record<string, unknown>
-        const cValue = 'value' in obj ? String(obj.value) : String(obj['default'] ?? '')
-        if (cValue === value) {
-          const label = 'label' in obj ? obj.label : obj
-          return resolveLocalized(label as never, lang)
-        }
-      }
-    }
-    return value
-  }
-
-  /** Render a stored value (handles single/multi choice, booleans, etc.) */
-  const formatValue = (key: string, value: unknown): string => {
-    if (typeof value === 'boolean') return value ? '✓ Yes' : '✗ No'
-    const str = String(value)
-    // Comma-separated multi-choice
-    if (str.includes(',')) {
-      return str.split(',').map((v) => resolveChoiceValue(key, v.trim())).join(', ')
-    }
-    return resolveChoiceValue(key, str)
-  }
-
-  const images = observation
-    ? (observation.images ?? []).flatMap((img) => {
-        const url = typeof img === 'string' ? mediaUrl(img) : mediaUrl((img as { image: string }).image)
-        return url ? [url] : []
-      })
-    : []
-
-  return (
-    <>
-      <Sheet open={open} onOpenChange={(v) => { if (!v) onClose() }} modal={false}>
-        <SheetContent
-          side={isMobile ? 'bottom' : 'right'}
-          hideOverlay
-          hideClose
-          className={cn(
-            'flex flex-col p-0 shadow-xl',
-            isMobile ? 'border-t h-[75dvh]' : 'border-l'
-          )}
-          onPointerDownOutside={(e) => e.preventDefault()}
-          onInteractOutside={(e) => e.preventDefault()}
-        >
-          {isMobile && (
-            <div className="mx-auto mt-2 mb-1 h-1 w-10 rounded-full bg-muted-foreground/30 shrink-0" />
-          )}
-          <SheetHeader className="shrink-0">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <SheetTitle className="truncate">Observation #{observation?.id}</SheetTitle>
-                {observation?.is_mine && (
-                  <Badge variant="secondary" className="text-xs shrink-0">{t('mine')}</Badge>
-                )}
-                {observation?.is_anonymous && (
-                  <Badge variant="outline" className="text-xs shrink-0" title={observation.anonymous_id ?? undefined}>
-                    {t('anonymous')}{observation.anonymous_id ? ` · ${observation.anonymous_id.slice(0, 4)}` : ''}
-                  </Badge>
-                )}
-              </div>
-              <SheetClose asChild>
-                <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0">
-                  <X className="h-4 w-4" />
-                </Button>
-              </SheetClose>
-            </div>
-            {canNav && (
-              <div className="flex items-center gap-1 pt-1">
-                <Button
-                  variant="outline" size="icon" className="h-7 w-7"
-                  disabled={isFirst}
-                  onClick={() => onNavigate!(observations[0])}
-                  title={t('firstObservation')}
-                >
-                  <ChevronsLeft className="h-3.5 w-3.5" />
-                </Button>
-                <Button
-                  variant="outline" size="icon" className="h-7 w-7"
-                  disabled={isFirst}
-                  onClick={() => onNavigate!(observations[currentIndex - 1])}
-                  title={`Observation #${observations[currentIndex - 1]?.id}`}
-                >
-                  <ChevronLeft className="h-3.5 w-3.5" />
-                </Button>
-                <span className="flex-1 text-center text-xs text-muted-foreground tabular-nums">
-                  {currentIndex + 1} / {observations.length}
-                </span>
-                <Button
-                  variant="outline" size="icon" className="h-7 w-7"
-                  disabled={isLast}
-                  onClick={() => onNavigate!(observations[currentIndex + 1])}
-                  title={`Observation #${observations[currentIndex + 1]?.id}`}
-                >
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </Button>
-                <Button
-                  variant="outline" size="icon" className="h-7 w-7"
-                  disabled={isLast}
-                  onClick={() => onNavigate!(observations[observations.length - 1])}
-                  title={t('lastObservation')}
-                >
-                  <ChevronsRight className="h-3.5 w-3.5" />
-                </Button>
-              </div>
-            )}
-          </SheetHeader>
-
-          <div className="flex-1 overflow-y-auto p-4 space-y-4">
-            {/* Meta */}
-            <div className="space-y-1.5 text-sm text-muted-foreground">
-              {date && (
-                <div className="flex items-center gap-2">
-                  <Calendar className="h-3.5 w-3.5 shrink-0" />
-                  <span>{date.toLocaleString()}</span>
-                </div>
-              )}
-              {coords && (
-                <div className="flex items-start gap-2">
-                  <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-                  <div className="space-y-0.5">
-                    <span className="font-mono text-xs">
-                      {coords[1].toFixed(5)}, {coords[0].toFixed(5)}
-                    </span>
-                    {geoPlace && (
-                      <p className="text-xs leading-snug">
-                        {[geoPlace.place, geoPlace.region, geoPlace.country].filter(Boolean).join(', ')}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Images */}
-            {images.length > 0 && (
-              <div className="space-y-2">
-                {images.map((url, i) => (
-                  <button key={i} className="w-full block" onClick={() => setLightboxIndex(i)} type="button">
-                    <img
-                      src={url}
-                      alt={`Image ${i + 1}`}
-                      className="w-full rounded-md object-cover max-h-48 hover:opacity-90 transition-opacity cursor-zoom-in"
-                    />
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* Data fields */}
-            {dataEntries.length > 0 && (
-              <div className="space-y-3">
-                <Separator />
-                {dataEntries.map(({ key, value }) => {
-                  const isOther = isOtherMap.get(key) === true
-                  const otherText = otherTextMap.get(key)
-                  // When user picked "Other", the meaningful answer is in *_other_text.
-                  const effectiveValue = isOther && otherText ? otherText : value
-                  if (effectiveValue === null || effectiveValue === undefined || effectiveValue === '') return null
-                  const label = labelFor(key)
-                  const displayValue = isOther && otherText ? otherText : formatValue(key, value)
-                  return (
-                    <div key={key} className="space-y-0.5">
-                      <div className="flex items-center gap-1.5">
-                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                          {label}
-                        </p>
-                        {isOther && (
-                          <Badge variant="outline" className="text-[10px] h-4 px-1.5 font-normal bg-amber-50 text-amber-700 border-amber-200">
-                            {t('otherAnswer')}
-                          </Badge>
-                        )}
-                      </div>
-                      <p className={`text-sm ${isOther ? 'italic' : ''}`}>
-                        {displayValue}
-                      </p>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-
-            {/* Admin values */}
-            {(observation?.admin_values?.length ?? 0) > 0 && (
-              <div className="space-y-3">
-                <Separator />
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                  {t('adminValues')}
-                </p>
-                {observation!.admin_values.map((av) => (
-                  <div key={av.key} className="space-y-0.5">
-                    <p className="text-xs text-muted-foreground">{av.label}</p>
-                    <p className="text-sm">{String(av.value)}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Footer */}
-          {observation?.is_mine && (
-            <div className="p-4 border-t shrink-0">
-              <Button
-                variant="destructive"
-                size="sm"
-                className="w-full"
-                onClick={() => observation && deleteMutation.mutate(observation.id)}
-                disabled={deleteMutation.isPending}
-              >
-                <Trash2 className="h-4 w-4 mr-2" />
-                {t('delete')}
-              </Button>
-            </div>
-          )}
-        </SheetContent>
-      </Sheet>
-
-      {lightboxIndex !== null && (
-        <Lightbox
-          images={images}
-          initialIndex={lightboxIndex}
-          onClose={() => setLightboxIndex(null)}
-        />
-      )}
-    </>
-  )
+  return <div id="observation-content" className="observation-content" aria-busy={loading || undefined}>
+    <div className="observation-metadata">
+      {validDate && <div className="observation-meta-row"><CalendarDays aria-hidden size={19} /><time dateTime={dateString}><strong>{validDate.toLocaleDateString(i18n.language, { year: 'numeric', month: 'long', day: 'numeric' })}</strong><span>{time}</span></time></div>}
+      {coordinates && <div className="observation-meta-row"><MapPin aria-hidden size={19} /><div className="min-w-0 flex-1">{location && <strong>{location}</strong>}<span className="observation-coordinates">{displayedCoordinateText(observation?.geoposition)}</span></div><IconAction label={t('observationCopyCoordinates')} onClick={copyCoordinates}><Copy aria-hidden size={18} /></IconAction></div>}
+    </div>
+    {loading && <p role="status" className="text-sm text-muted-foreground">{t('loadingObservations')}</p>}
+    {error && <p role="alert" className="text-sm text-destructive-text">{t('observationDetailError')}</p>}
+    <ObservationTeamData values={observation?.admin_values ?? []} />
+    {photos.length > 0 && <section aria-labelledby="observation-photos-title" className="observation-section"><h3 id="observation-photos-title">{t('observationPhotos')} <span className="text-muted-foreground font-normal">({photos.length})</span></h3><ObservationGallery photos={photos} /></section>}
+    {entries.length > 0 && <section aria-labelledby="observation-data-title" className="observation-section"><h3 id="observation-data-title">{t('observationData')}</h3><dl>{entries.map((entry, index) => <ObservationValueRow key={`${entry.key}:${index}`} label={entry.question ? resolveLocalized(entry.question.question_text, lang) : entry.key} value={entry.value} question={entry.question} isOther={entry.isOther} />)}</dl></section>}
+    {attachments.length > 0 && <section aria-labelledby="observation-files-title" className="observation-section"><h3 id="observation-files-title">{t('observationFiles')}</h3><dl>{attachments.map((attachment, index) => <div className="observation-value-row" key={index}><dt>{attachment.label}</dt><dd>{/^(https?:\/\/|\/)/i.test(attachment.url) ? <a className="underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" href={attachment.url} target="_blank" rel="noopener noreferrer">{attachment.url.split('/').at(-1)}</a> : attachment.url}</dd></div>)}</dl></section>}
+  </div>
 }

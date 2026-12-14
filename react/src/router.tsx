@@ -1,4 +1,5 @@
-import { createBrowserRouter, Navigate, useParams } from 'react-router-dom'
+import { HomePromotionGate } from '@/components/shared/HomePromotionGate'
+import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { AppLayout } from '@/components/shared/AppLayout'
 import { LoginPage } from '@/pages/LoginPage'
 import { RegisterPage } from '@/pages/RegisterPage'
@@ -7,12 +8,8 @@ import { ManagePage } from '@/pages/ManagePage'
 import { ActivityPage } from '@/pages/ActivityPage'
 import { HomePage } from '@/pages/HomePage'
 import { ExplorePage } from '@/pages/ExplorePage'
-import { ProjectDetailPage } from '@/pages/ProjectDetailPage'
+import { RequireAuth, ProjectEntryRoute, RedirectWithId } from '@/components/shared/RouteAccess'
 import { AddObservationPage } from '@/pages/AddObservationPage'
-import { ProjectFormPage } from '@/pages/ProjectFormPage'
-import { OrganizationsPage } from '@/pages/OrganizationsPage'
-import { OrgDetailPage } from '@/pages/OrgDetailPage'
-import { ProfilePage } from '@/pages/ProfilePage'
 import { InvitationsPage } from '@/pages/InvitationsPage'
 import { DeleteAccountPage } from '@/pages/DeleteAccountPage'
 import { PrivacyPolicyPage } from '@/pages/PrivacyPolicyPage'
@@ -22,18 +19,12 @@ import { PublicMapPage } from '@/pages/PublicMapPage'
 import { ContributePageLazy } from '@/pages/ContributePageLazy'
 import { RouteErrorPage } from '@/pages/RouteErrorPage'
 import { ProjectStatsPageLazy, MyStatsPageLazy, PlatformStatsPageLazy } from '@/pages/StatsPagesLazy'
-import { useAuthStore } from '@/store/auth'
 
-function RequireAuth({ children }: { children: React.ReactNode }) {
-  const token = useAuthStore((s) => s.token)
-  if (!token) return <Navigate to="/login" replace />
-  return <>{children}</>
-}
-
-/** Old/alternate URLs (emails, mobile app) that point to a detail page: /project/:id → /projects/:id. */
-function RedirectWithId({ to }: { to: string }) {
-  const { id } = useParams()
-  return <Navigate to={`${to}/${id}`} replace />
+// These routes own the rich-text/project editors. React Router keeps the
+// current screen mounted while their modules load during SPA navigation.
+async function projectFormRoute() {
+  const { ProjectFormPage } = await import('@/pages/ProjectFormPage')
+  return { element: <RequireAuth><ProjectFormPage /></RequireAuth> }
 }
 
 export const router = createBrowserRouter([
@@ -74,20 +65,29 @@ export const router = createBrowserRouter([
       { path: 'delete-account', element: <DeleteAccountPage /> },
       { path: 'about', element: <AboutPage /> },
       // Protected
-      { index: true, element: <RequireAuth><HomePage /></RequireAuth> },
+      { index: true, element: <HomePromotionGate><RequireAuth><HomePage /></RequireAuth></HomePromotionGate> },
       { path: 'explorar', element: <RequireAuth><ExplorePage /></RequireAuth> },
       { path: 'gestionar', element: <RequireAuth><ManagePage /></RequireAuth> },
       { path: 'gestionar/actividad', element: <RequireAuth><ActivityPage /></RequireAuth> },
-      { path: 'projects/new', element: <RequireAuth><ProjectFormPage /></RequireAuth> },
-      { path: 'projects/:id', element: <RequireAuth><ProjectDetailPage /></RequireAuth> },
-      { path: 'projects/:id/edit', element: <RequireAuth><ProjectFormPage /></RequireAuth> },
+      { path: 'projects/new', lazy: projectFormRoute },
+      { path: 'projects/:id', element: <ProjectEntryRoute /> },
+      { path: 'projects/:id/edit', lazy: projectFormRoute },
       { path: 'projects/:id/observations/new', element: <RequireAuth><AddObservationPage /></RequireAuth> },
       { path: 'projects/:id/stats', element: <RequireAuth><ProjectStatsPageLazy /></RequireAuth> },
       { path: 'stats', element: <RequireAuth><MyStatsPageLazy /></RequireAuth> },
       { path: 'admin/stats', element: <RequireAuth><PlatformStatsPageLazy /></RequireAuth> },
-      { path: 'organizations', element: <RequireAuth><OrganizationsPage /></RequireAuth> },
-      { path: 'organizations/:id', element: <RequireAuth><OrgDetailPage /></RequireAuth> },
-      { path: 'profile', element: <RequireAuth><ProfilePage /></RequireAuth> },
+      { path: 'organizations', lazy: async () => {
+        const { OrganizationsPage } = await import('@/pages/OrganizationsPage')
+        return { element: <RequireAuth><OrganizationsPage /></RequireAuth> }
+      } },
+      { path: 'organizations/:id', lazy: async () => {
+        const { OrgDetailPage } = await import('@/pages/OrgDetailPage')
+        return { element: <RequireAuth><OrgDetailPage /></RequireAuth> }
+      } },
+      { path: 'profile', lazy: async () => {
+        const { ProfilePage } = await import('@/pages/ProfilePage')
+        return { element: <RequireAuth><ProfilePage /></RequireAuth> }
+      } },
       { path: 'invitations', element: <RequireAuth><InvitationsPage /></RequireAuth> },
     ],
   },

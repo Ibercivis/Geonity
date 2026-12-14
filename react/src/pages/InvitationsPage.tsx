@@ -169,16 +169,16 @@ export function InvitationsPage() {
 
   return (
     <div className="flex flex-col h-full overflow-y-auto">
-      <div className="max-w-xl mx-auto w-full px-4 md:px-6 py-8 space-y-6">
+      <div className="page-content max-w-xl mx-auto w-full px-4 md:px-6 py-8 space-y-6">
         <h1 className="text-xl font-bold">{t('pendingInvitations')}</h1>
 
         {isLoading && <p className="text-muted-foreground">{t('loading')}</p>}
 
         {projectError && (
-          <p className="text-xs text-destructive">Error loading project invitations</p>
+          <p className="text-xs text-destructive-text">Error loading project invitations</p>
         )}
         {orgError && (
-          <p className="text-xs text-destructive">Error loading organization invitations</p>
+          <p className="text-xs text-destructive-text">Error loading organization invitations</p>
         )}
 
         {!isLoading && total === 0 && !projectError && !orgError && (

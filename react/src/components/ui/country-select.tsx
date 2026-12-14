@@ -84,7 +84,7 @@ export function CountrySelect({ value, onChange, placeholder, exclude = [], lang
         type="button"
         onClick={handleOpen}
         className={cn(
-          'flex h-9 w-full items-center justify-between rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm ring-offset-background focus:outline-none focus:ring-1 focus:ring-ring',
+          'geonity-field flex h-9 w-full items-center justify-between rounded-md border bg-transparent px-3 py-2 text-sm',
           !selectedName && 'text-muted-foreground'
         )}
       >
@@ -94,7 +94,7 @@ export function CountrySelect({ value, onChange, placeholder, exclude = [], lang
 
       {open && (
         <div className="absolute z-50 mt-1 w-full rounded-md border bg-popover text-popover-foreground shadow-md">
-          <div className="p-1 border-b">
+          <div className="geonity-composite-field geonity-composite-bottom p-1 border-b">
             <input
               ref={inputRef}
               value={search}

@@ -1,3 +1,4 @@
+import { stores } from '@/lib/mobile-promotion'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
@@ -175,7 +176,7 @@ export function AboutPage() {
   ]
 
   return (
-    <div className="h-full overflow-y-auto bg-background">
+    <div className="about-page h-full overflow-y-auto bg-background">
 
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
       <section className="relative bg-brand-dark text-white overflow-hidden">
@@ -278,13 +279,12 @@ export function AboutPage() {
             {t('aboutMobileBody')}
           </p>
           <div className="flex flex-wrap gap-3">
-            <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl border bg-muted/50 text-sm font-medium text-muted-foreground">
+            <a href={stores.ios} className="flex min-h-11 items-center gap-2 px-4 py-2.5 rounded-xl border bg-background text-sm font-medium hover:bg-accent focus-visible:outline focus-visible:outline-2">
               <Apple className="h-4 w-4" />
               App Store
-              <Badge variant="outline" className="text-xs ml-1">{t('aboutAppStoreSoon')}</Badge>
-            </div>
+            </a>
             <a
-              href="https://play.google.com/store/apps/details?id=es.ibercivis.geonity"
+              href={stores.android}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl border bg-primary/10 text-sm font-medium text-primary hover:bg-primary/20 transition-colors"

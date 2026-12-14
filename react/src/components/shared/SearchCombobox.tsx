@@ -1,6 +1,6 @@
 import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Search } from 'lucide-react'
+import { Search } from '@/components/main/icons'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
@@ -57,7 +57,7 @@ export function SearchCombobox({ value, onValueChange, onSubmit, suggestions, on
 
   return (
     <div className="relative max-w-3xl">
-      <div className="flex items-center gap-2 rounded-xl border bg-background p-1.5 shadow-sm focus-within:ring-2 focus-within:ring-ring">
+      <div className="geonity-composite-field flex items-center gap-2 rounded-xl border bg-background p-1.5 shadow-sm">
         <Search className="h-5 w-5 ml-2 shrink-0 text-muted-foreground" aria-hidden />
         <input
           role="combobox"

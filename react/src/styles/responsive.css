@@ -1,0 +1,484 @@
+/* Bounded spacing: height controls density; width controls only the side gutters.
+ * These tokens do not scale text, icons, buttons or the approved column layouts. */
+:root {
+  /* Width limits and gutters are shared; thresholds below are composition budgets. */
+  --layout-wide: 120rem;
+  --layout-editor: 108rem;
+  --layout-gutter: clamp(1rem, 2.4vw, 3rem);
+  --layout-gap: clamp(1rem, 1.8vw, 1.75rem);
+  --layout-feature-gap: clamp(1.5rem, 3vw, 3.5rem);
+  --workspace-min-height: 320px;
+  --space-page-y: clamp(18px, 2.4dvh, 28px);
+  --space-section: clamp(18px, 2.2dvh, 24px);
+  --space-panel: clamp(16px, 1.9dvh, 22px);
+  --space-heading: clamp(12px, 1.7dvh, 18px);
+  --space-page-end: clamp(24px, 3.5dvh, 40px);
+}
+#root {
+  height: 100dvh;
+  min-height: 0;
+}
+.app-layout,
+.app-outlet {
+  min-height: 0;
+  min-width: 0;
+}
+.main-page--brand {
+  position: relative;
+  isolation: isolate;
+}
+.main-page--brand .main-hero {
+  background: transparent;
+}
+.main-shell {
+  max-width: var(--layout-wide);
+  padding-inline: var(--layout-gutter);
+  container: main-shell / inline-size;
+  padding-block: var(--space-page-y) var(--space-page-end);
+}
+.main-hero .main-hero-inner,
+.main-page--home .main-hero--home .main-hero-inner {
+  padding-block: var(--space-page-y);
+}
+.main-hero-search,
+.main-page--home .main-hero--home .main-hero-search {
+  margin-top: var(--space-section);
+}
+.main-dashboard,
+.main-manage-layout {
+  row-gap: var(--space-section);
+}
+.main-home-content,
+.main-page--home .main-home-content {
+  gap: var(--space-section);
+}
+.main-page--home .main-dashboard {
+  padding-inline: var(--layout-gutter);
+  padding-block: var(--space-page-y) var(--space-page-end);
+  row-gap: var(--space-section);
+}
+.main-panel,
+.main-page--home .main-panel {
+  padding: var(--space-panel);
+}
+.main-sidebar,
+.main-page--home .main-sidebar {
+  gap: var(--space-section);
+}
+.main-section-header {
+  margin-bottom: var(--space-heading);
+}
+.main-manage-header {
+  margin-bottom: var(--space-section);
+}
+.main-manage-toolbar {
+  margin-bottom: var(--space-section);
+}
+.main-filter-region {
+  padding-bottom: var(--space-heading);
+  margin-bottom: var(--space-section);
+}
+.main-featured-grid {
+  margin-top: var(--space-heading);
+  margin-bottom: var(--space-section);
+}
+.main-project-cover {
+  max-height: 190px;
+}
+.main-page--home .main-project-card--compact .main-project-cover {
+  max-height: 172px;
+}
+.main-org-featured-cover {
+  height: clamp(68px, 8dvh, 88px);
+}
+.main-org-featured-body {
+  padding-bottom: var(--space-panel);
+}
+.main-admin-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+.main-admin-link > svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  color: var(--main-blue);
+}
+.main-admin-link > svg:last-child {
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+}
+.main-admin-link > span {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.main-admin-link strong {
+  font-size: 15px;
+}
+.main-admin-link span span {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--main-muted);
+}
+.main-admin-link:hover {
+  border-color: var(--main-blue);
+}
+.main-admin-link:focus-visible {
+  outline: 2px solid var(--main-blue);
+  outline-offset: 3px;
+}
+
+/* Shared document/section shells; maps keep their edge-to-edge workspace. */
+.page-content,
+.stats-content {
+  padding-block: var(--space-page-y);
+  row-gap: var(--space-section);
+}
+.page-content.space-y-6 > :not(:last-child),
+.page-content.space-y-8 > :not(:last-child),
+.stats-content.space-y-6 > :not(:last-child) {
+  margin-block-end: var(--space-section);
+}
+.page-hero-content {
+  padding-block: var(--space-page-y);
+}
+.legal-page > main {
+  padding-block: var(--space-page-y);
+}
+.legal-page .mb-10 {
+  margin-bottom: var(--space-section);
+}
+.about-page > section.py-20 {
+  padding-block: clamp(32px, 5dvh, 64px);
+}
+.about-page .gap-16 {
+  gap: clamp(24px, 4dvh, 48px);
+}
+.about-page .space-y-16 > :not(:last-child) {
+  margin-block-end: clamp(32px, 5dvh, 56px);
+}
+.auth-page {
+  min-height: 100dvh;
+  max-width: var(--layout-wide);
+  width: 100%;
+  margin-inline: auto;
+}
+.auth-pitch {
+  min-width: 0;
+  padding-inline: var(--layout-gutter);
+  padding-block: clamp(24px, 4dvh, 48px);
+}
+.auth-pitch > div {
+  width: 100%;
+  max-width: 42rem;
+  margin-inline: auto;
+}
+.auth-form {
+  min-width: 0;
+}
+.site-footer-content {
+  padding-block: var(--space-section);
+  padding-inline: var(--layout-gutter);
+}
+.observation-tabs [role="tab"] {
+  min-width: 0;
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding-block: 8px;
+}
+.observation-tabs [role="tab"] > svg {
+  flex-shrink: 0;
+}
+.ui-dialog {
+  width: calc(100% - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Editor: the same panels and columns with bounded vertical rhythm. */
+.project-editor .editor-toolbar {
+  padding-block: var(--space-heading) 10px;
+}
+.project-editor .editor-tabs button {
+  padding-block: 12px 10px;
+}
+.project-editor .editor-workspace {
+  max-width: var(--layout-editor);
+  padding-inline: var(--layout-gutter);
+  padding-block: var(--space-page-y) var(--space-page-end);
+  gap: var(--space-section);
+}
+.project-editor .editor-main,
+.project-editor .editor-sidebar {
+  gap: var(--space-heading);
+}
+.project-editor .editor-toolbar,
+.project-editor .editor-tabs {
+  max-width: var(--layout-editor);
+  padding-inline: var(--layout-gutter);
+}
+.editor-workspace:not(.map-tab) {
+  container: editor-workspace / inline-size;
+}
+.editor-workspace.map-tab {
+  container: editor-map / inline-size;
+}
+.project-editor .editor-panel {
+  padding: var(--space-panel);
+}
+.project-editor .editor-intro {
+  padding-block: var(--space-heading);
+}
+.project-editor .editor-panel-heading {
+  margin-bottom: var(--space-heading);
+}
+.project-editor .editor-intro .editor-panel-heading {
+  margin-bottom: 0;
+}
+.project-editor .editor-sidebar {
+  top: var(--space-page-y);
+}
+.project-editor
+  .editor-workspace
+  [data-testid="map-configuration-editor"]
+  > [data-map-editor-grid]
+  > section[aria-label] {
+  min-height: clamp(320px, 50dvh, 480px);
+}
+
+@container editor-map (min-width: 56rem) {
+  /* A map benefits from remaining height; regular cards never stretch with it. */
+  .project-editor
+    .editor-workspace
+    [data-testid="map-configuration-editor"]
+    > [data-map-editor-grid] {
+    height: var(--map-available-height, max(360px, calc(100dvh - 340px)));
+    min-height: 0;
+    gap: var(--space-section);
+  }
+  .project-editor
+    .editor-workspace
+    [data-testid="map-configuration-editor"]
+    > [data-map-editor-grid]
+    > section[aria-label] {
+    min-height: 0;
+  }
+  .project-editor
+    .editor-workspace
+    [data-testid="map-configuration-editor"]
+    > [data-map-editor-grid]
+    > aside {
+    overflow-y: auto;
+    min-height: 0;
+  }
+  .project-editor
+    .editor-workspace
+    [data-testid="map-configuration-editor"]
+    > [data-map-editor-grid] {
+    display: grid;
+    grid-template-columns: minmax(17.5rem, 20rem) minmax(0, 1fr);
+  }
+  .project-editor
+    .editor-workspace
+    [data-testid="map-configuration-editor"]
+    > [data-map-editor-grid]
+    > section[aria-label] {
+    order: 0;
+  }
+  .project-editor [data-map-canvas] {
+    height: auto;
+    min-height: 0;
+    flex: 1;
+  }
+}
+@container editor-map (max-width: 55.999rem) {
+  .project-editor
+    .editor-workspace
+    [data-testid="map-configuration-editor"]
+    > [data-map-editor-grid] {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+  .project-editor
+    .editor-workspace
+    [data-testid="map-configuration-editor"]
+    > [data-map-editor-grid]
+    > section[aria-label] {
+    order: -1;
+    min-height: 0;
+  }
+  .project-editor [data-map-canvas] {
+    height: clamp(320px, 55dvh, 480px);
+    min-height: 0;
+    flex: none;
+  }
+}
+/* Below the toolbar + useful map budget, use one page scroll instead of a
+ * short independently scrolling settings rail inside a scrolling editor. */
+@media (max-height: 44rem) {
+  .project-editor
+    .editor-workspace
+    [data-testid="map-configuration-editor"]
+    > [data-map-editor-grid] {
+    height: auto;
+  }
+  .project-editor .editor-workspace [data-map-editor-grid] > aside {
+    overflow-y: visible;
+  }
+  .project-editor [data-map-canvas] {
+    min-height: var(--workspace-min-height);
+  }
+}
+
+/* Reserve a readable content column before retaining secondary side panels. */
+@container main-shell (max-width: 68rem) {
+  .main-manage-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .main-manage-layout > .main-sidebar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    align-items: start;
+  }
+}
+.main-manage-layout > section {
+  container: managed-content / inline-size;
+}
+.main-manage-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+.main-managed-metrics {
+  flex-direction: row;
+  flex-wrap: wrap;
+  border-left: 0;
+  padding-left: 0;
+}
+.main-managed-actions {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+@container managed-content (min-width: 46rem) {
+  .main-manage-row {
+    grid-template-columns: minmax(0, 1fr) 10.5rem 10rem;
+    gap: 14px;
+  }
+  .main-managed-cover {
+    width: clamp(90px, 12cqw, 124px);
+    height: clamp(90px, 12cqw, 124px);
+  }
+  .main-managed-metrics {
+    flex-direction: column;
+    align-items: flex-start;
+    border-left: 1px solid var(--main-border);
+    padding-left: 14px;
+  }
+  .main-managed-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+@container editor-workspace (max-width: 66rem) {
+  .editor-name-description {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-heading);
+  }
+  .editor-name-description > :last-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+@media (max-height: 950px) {
+  .project-editor .editor-sidebar {
+    position: static;
+  }
+}
+@media (min-width: 768px) and (max-height: 850px) {
+  .auth-pitch .md\:mb-12 {
+    margin-bottom: 24px;
+  }
+  .auth-pitch .mb-8 {
+    margin-bottom: 20px;
+  }
+  .auth-pitch .mt-10 {
+    margin-top: 24px;
+  }
+  .auth-form {
+    padding-block: 20px;
+  }
+  .main-page--home .main-impact-panel .main-mini-stats {
+    margin-top: 16px;
+    padding-top: 14px;
+  }
+  .main-page--home .main-impact-last {
+    margin-top: 16px;
+    padding-top: 14px;
+  }
+}
+@media (max-width: 700px) {
+  .page-content {
+    padding-inline: 16px;
+  }
+  .org-detail-header {
+    flex-wrap: wrap;
+  }
+  .org-detail-actions {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+  }
+}
+
+/* One timing curve for the shell and its contents; normal-state geometry stays
+ * unchanged. Compact hit areas extend beyond the smaller visual controls. */
+.app-navbar { transition: height 200ms ease-in-out; z-index: 30; }
+.app-navbar > a > img,
+.app-navbar .app-navbar-avatar,
+.app-navbar > div svg,
+.app-navbar > button svg,
+.app-navbar nav > a svg {
+  transition: width 200ms ease-in-out, height 200ms ease-in-out;
+}
+.app-navbar nav > a {
+  transition: font-size 200ms ease-in-out, line-height 200ms ease-in-out,
+    padding-block 200ms ease-in-out;
+}
+@media (min-width: 768px) {
+  .app-navbar[data-compact='true'] { height: 52px; }
+  .app-navbar[data-compact='true'] > a > img { width: 26px; height: 26px; }
+  .app-navbar[data-compact='true'] nav > a {
+    font-size: 13px; line-height: 18px; padding-block: 6px;
+  }
+  .app-navbar[data-compact='true'] nav > a svg { width: 16px; height: 16px; }
+  .app-navbar[data-compact='true'] > div svg,
+  .app-navbar[data-compact='true'] > button svg { width: 14px; height: 14px; }
+  /* Transparent pseudo-elements take part in pointer hit testing. The active
+   * surface can shrink to 30px while the link still has a 44px target. */
+  .app-navbar[data-compact='true'] > a,
+  .app-navbar[data-compact='true'] nav > a,
+  .app-navbar[data-compact='true'] button,
+  .app-navbar[data-compact='true'] > div > a { position: relative; }
+  .app-navbar[data-compact='true'] > a::after,
+  .app-navbar[data-compact='true'] nav > a::after,
+  .app-navbar[data-compact='true'] button::after,
+  .app-navbar[data-compact='true'] > div > a::after {
+    content: ''; position: absolute; left: 50%; top: 50%;
+    width: max(100%, 44px); height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+  .app-navbar[data-compact='true'] > a { width: 28px; justify-content: center; }
+  .app-navbar[data-compact='true'] .app-navbar-avatar { width: 28px; height: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-navbar, .app-navbar > a > img, .app-navbar .app-navbar-avatar,
+  .app-navbar nav > a, .app-navbar nav > a svg,
+  .app-navbar > div svg, .app-navbar > button svg { transition: none; }
+}

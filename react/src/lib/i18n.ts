@@ -1,6 +1,7 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
+import { configureValidationLanguage } from '@/lib/validation-language'
 import { SUPPORTED_LANGS, DEFAULT_LANG, type SupportedLang } from '@/lib/languages'
 import en from '@/locales/en.json'
 import es from '@/locales/es.json'
@@ -17,6 +18,7 @@ const resources = Object.fromEntries(
 )
 
 i18n
+  .on('languageChanged', configureValidationLanguage)
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
@@ -29,5 +31,7 @@ i18n
     },
     interpolation: { escapeValue: false },
   })
+
+configureValidationLanguage(i18n.resolvedLanguage ?? i18n.language ?? DEFAULT_LANG)
 
 export default i18n

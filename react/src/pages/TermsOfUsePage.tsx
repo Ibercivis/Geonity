@@ -31,7 +31,7 @@ export function TermsOfUsePage() {
   const { t } = useTranslation()
 
   return (
-    <div className="h-full overflow-y-auto bg-background">
+    <div className="legal-page h-full overflow-y-auto bg-background">
       <main className="max-w-3xl mx-auto px-4 md:px-6 py-8 md:py-12">
         <div className="mb-10">
           <p className="text-sm text-muted-foreground mb-2">{t('tou.updated')}</p>

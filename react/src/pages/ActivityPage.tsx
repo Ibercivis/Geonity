@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { ArrowLeft } from 'lucide-react'
 import { activityApi, isActivityUnavailable, type ActivityScope } from '@/api/activity'
 import { Button } from '@/components/ui/button'
-import { PageHero } from '@/components/shared/PageHero'
+import { MainHero } from '@/components/main/MainUI'
+import { useTranslationLang } from '@/hooks/use-translation-lang'
 import { ActivityRow } from '@/components/manage/ActivityRow'
 import { cn } from '@/lib/utils'
 
@@ -13,6 +14,7 @@ const PAGE_SIZE = 20
 
 export function ActivityPage() {
   const { t } = useTranslation()
+  const lang = useTranslationLang()
   const [params, setParams] = useSearchParams()
   const requested = params.get('scope')
   const scope: ActivityScope = SCOPES.includes(requested as ActivityScope) ? (requested as ActivityScope) : 'all'
@@ -28,6 +30,21 @@ export function ActivityPage() {
   })
 
   const items = data?.pages.flatMap((p) => p.results) ?? []
+  // Consecutive groups retain the API's exact order, including invalid-date rows.
+  const today = new Date()
+  const dayNumber = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000
+  const groups = items.reduce<{ key: string; label: string; items: typeof items }[]>((out, item) => {
+    const date = new Date(item.created_at)
+    const valid = Number.isFinite(date.getTime())
+    const key = valid ? String(dayNumber(date)) : 'unknown'
+    const age = valid ? dayNumber(today) - dayNumber(date) : NaN
+    const label = !valid ? t('mainUnavailable') : age >= 0 && age <= 2
+      ? new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }).format(-age, 'day')
+      : new Intl.DateTimeFormat(lang, { dateStyle: 'long' }).format(date)
+    if (out.at(-1)?.key === key) out.at(-1)!.items.push(item)
+    else out.push({ key, label, items: [item] })
+    return out
+  }, [])
   const scopeLabels: Record<ActivityScope, string> = {
     all: t('activityScopeAll'),
     others: t('activityScopeOthers'),
@@ -42,8 +59,8 @@ export function ActivityPage() {
   }
 
   return (
-    <div className="h-full overflow-y-auto">
-      <PageHero
+    <div className="main-page main-page--brand main-page--activity">
+      <MainHero
         title={t('activityPageTitle')}
         subtitle={t('activityPageSubtitle')}
         action={
@@ -53,7 +70,7 @@ export function ActivityPage() {
         }
       />
 
-      <div className="max-w-3xl space-y-4 px-4 py-6 md:px-8">
+      <div className="main-activity-history space-y-4">
         <div role="tablist" className="inline-flex gap-1 rounded-xl border bg-muted/40 p-1">
           {SCOPES.map((s) => (
             <button
@@ -84,9 +101,10 @@ export function ActivityPage() {
           <p className="py-10 text-center text-muted-foreground">{t('activityEmpty')}</p>
         ) : (
           <>
-            <ul className="divide-y rounded-xl border bg-card px-3">
-              {items.map((item) => <ActivityRow key={item.id} item={item} />)}
-            </ul>
+            {groups.map((group, i) => <section key={`${group.key}-${i}`} className="main-activity-day">
+              <h2>{group.label}</h2>
+              <ul className="divide-y">{group.items.map(item => <ActivityRow key={item.id} item={item} />)}</ul>
+            </section>)}
             {hasNextPage && (
               <div className="flex justify-center pb-6">
                 <Button variant="outline" disabled={isFetchingNextPage} onClick={() => fetchNextPage()}>

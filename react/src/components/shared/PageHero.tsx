@@ -20,7 +20,7 @@ export function PageHero({ title, subtitle, size = 'md', children, action }: Pag
           <circle cx="300" cy="90" r="46" fill="currentColor" />
         </svg>
       </div>
-      <div className={`relative px-4 md:px-8 max-w-6xl ${size === 'lg' ? 'py-8 md:py-10' : 'py-6 md:py-8'}`}>
+      <div className={`page-hero-content relative px-4 md:px-8 max-w-6xl ${size === 'lg' ? 'py-8 md:py-10' : 'py-6 md:py-8'}`}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className={`font-bold tracking-tight leading-tight whitespace-pre-line ${size === 'lg' ? 'text-3xl md:text-4xl' : 'text-2xl md:text-3xl'}`}>

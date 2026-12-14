@@ -24,7 +24,7 @@ export function AddObservationPage() {
 
   useEffect(() => {
     if (modalDismissed) navigate(`/projects/${projectId}`, { replace: true })
-  }, [modalDismissed])
+  }, [modalDismissed, navigate, projectId])
 
   const { data: project } = useQuery({
     queryKey: ['project', projectId],

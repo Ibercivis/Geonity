@@ -11,6 +11,7 @@ import Map, {
 import type { GeoJSONSource } from 'mapbox-gl'
 import { MapPin, Layers, Loader2 } from 'lucide-react'
 import { config } from '@/config/env'
+import { useMapResize } from '@/hooks/use-map-resize'
 import { ObservationPanel } from '@/components/map/ObservationPanel'
 import { LanguagePicker } from '@/components/shared/LanguagePicker'
 import {
@@ -103,7 +104,7 @@ function detailToObs(o: PublicObsDetail): Observation {
     timestamp: o.timestamp,
     field_form: 0,
     data: o.data,
-    images: o.images.map((img) => img.url),
+    images: o.images.map((img) => ({ image: img.url, question: img.question_id })),
     admin_values: o.admin_values ?? [],
     is_mine: false,
   }
@@ -146,6 +147,7 @@ export function PublicMapPage() {
 
   const [data, setData] = useState<PublicMapData | null>(null)
   const [error, setError] = useState(false)
+  const containerRef = useMapResize(mapRef, !!data && !error && !!config.mapboxToken)
   const [loadingObs, setLoadingObs] = useState(false)
 
   const [selectedObsId, setSelectedObsId] = useState<number | null>(null)
@@ -350,8 +352,14 @@ export function PublicMapPage() {
 
   // ── Map ──────────────────────────────────────────────────────────────────────
 
+  if (!config.mapboxToken) return (
+    <div role="alert" className="flex h-screen items-center justify-center bg-background p-6 text-center">
+      {t('mapConfigurationMissing')}
+    </div>
+  )
+
   return (
-    <div className="relative w-screen h-screen overflow-hidden">
+    <div ref={containerRef} className="relative w-screen h-screen overflow-hidden">
       <Map
         ref={mapRef}
         mapboxAccessToken={config.mapboxToken}

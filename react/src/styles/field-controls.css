@@ -1,0 +1,33 @@
+/* Shared form-control treatment, promoted from the phase-12 capture scope.
+   Keep borders for selected filters, errors and non-field surfaces independent. */
+@layer components {
+  .geonity-field {
+    border-color: hsl(var(--input));
+    box-shadow: none;
+  }
+  .geonity-field:hover:not(:disabled):not([data-disabled]) { border-color: hsl(var(--input)); }
+  .geonity-field[aria-invalid='true'] { border-color: hsl(var(--destructive-border)); }
+}
+.main-hero-search > div > div:first-child, .main-inline-search {
+  border-color: hsl(var(--input));
+  box-shadow: none;
+}
+/* Override older page-level outlines at the field itself. The extra pixel goes
+   inside the existing border, keeping dimensions and keyboard visibility. */
+:root :is(.geonity-field, .main-filter-select):is(:focus, :has([contenteditable='true']:focus)),
+:root :is(.geonity-composite-field, .main-inline-search):focus-within {
+  border-color: hsl(var(--primary));
+  outline: none;
+  outline-offset: 0;
+  box-shadow: inset 0 0 0 1px hsl(var(--ring));
+}
+:root .geonity-field[aria-invalid='true']:focus {
+  border-color: hsl(var(--destructive-border));
+  box-shadow: inset 0 0 0 1px hsl(var(--destructive-border));
+}
+:root .geonity-composite-bottom:focus-within { box-shadow: inset 0 -1px 0 0 hsl(var(--ring)); }
+:root :is(.geonity-composite-field, .main-inline-search) :is(input, textarea):focus {
+  outline: none;
+  outline-offset: 0;
+  box-shadow: none;
+}

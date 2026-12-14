@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo } from 'react'
+import { useState, useRef, useEffect, useMemo, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useForm, Controller } from 'react-hook-form'
 import {
@@ -15,6 +15,8 @@ import { resolveLocalized } from '@/lib/utils'
 import type { AnswerType } from '@/types'
 import { normalizeChoices, type NormalizedChoice } from './normalize-choices'
 
+type FieldAccessibility = Pick<React.HTMLAttributes<HTMLElement>, 'id' | 'aria-labelledby' | 'aria-describedby' | 'aria-invalid'>
+
 // Shared field renderers for the observation form. Used by the authenticated
 // AddObservationPage and by the anonymous ContributePage.
 
@@ -29,11 +31,13 @@ function parseCoord(s: string): number | null {
   return Number.isFinite(n) ? n : null
 }
 
-export function CoordinateInputs({ location, onChange }: {
+export function CoordinateInputs({ location, onChange, onInvalid }: {
   location: [number, number] | null
   onChange: (lon: number, lat: number, fly: boolean) => void
+  onInvalid?: () => void
 }) {
   const { t } = useTranslation()
+  const errorId = useId()
   const [latText, setLatText] = useState('')
   const [lonText, setLonText] = useState('')
 
@@ -51,6 +55,9 @@ export function CoordinateInputs({ location, onChange }: {
     const lon = parseCoord(lonS)
     if (lat !== null && lon !== null && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
       onChange(lon, lat, fly)
+    } else {
+      // An invalid/empty manual edit must not submit an older committed point.
+      onInvalid?.()
     }
   }
 
@@ -67,6 +74,8 @@ export function CoordinateInputs({ location, onChange }: {
           <Label htmlFor="obs-lat" className="text-xs text-muted-foreground">{t('latitude')}</Label>
           <Input
             id="obs-lat"
+            aria-invalid={latInvalid}
+            aria-describedby={latInvalid ? `${errorId}-lat` : undefined}
             type="text"
             inputMode="decimal"
             placeholder="40.41678"
@@ -74,13 +83,16 @@ export function CoordinateInputs({ location, onChange }: {
             onChange={(e) => { setLatText(e.target.value); apply(e.target.value, lonText, false) }}
             onBlur={() => apply(latText, lonText, true)}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); apply(latText, lonText, true) } }}
-            className={latInvalid ? 'border-destructive focus-visible:ring-destructive' : ''}
+            className={latInvalid ? 'border-destructive-border focus-visible:ring-destructive-border' : ''}
           />
+          <span id={`${errorId}-lat`} className="sr-only">{latInvalid ? t('invalidLatitude') : ''}</span>
         </div>
         <div>
           <Label htmlFor="obs-lon" className="text-xs text-muted-foreground">{t('longitude')}</Label>
           <Input
             id="obs-lon"
+            aria-invalid={lonInvalid}
+            aria-describedby={lonInvalid ? `${errorId}-lon` : undefined}
             type="text"
             inputMode="decimal"
             placeholder="-3.70379"
@@ -88,8 +100,9 @@ export function CoordinateInputs({ location, onChange }: {
             onChange={(e) => { setLonText(e.target.value); apply(latText, e.target.value, false) }}
             onBlur={() => apply(latText, lonText, true)}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); apply(latText, lonText, true) } }}
-            className={lonInvalid ? 'border-destructive focus-visible:ring-destructive' : ''}
+            className={lonInvalid ? 'border-destructive-border focus-visible:ring-destructive-border' : ''}
           />
+          <span id={`${errorId}-lon`} className="sr-only">{lonInvalid ? t('invalidLongitude') : ''}</span>
         </div>
       </div>
     </div>
@@ -118,7 +131,7 @@ export function AnswerTypeBadge({ type }: { type: AnswerType }) {
   const meta = TYPE_META[type] ?? { label: type, icon: Type, color: 'bg-gray-50 text-gray-500 border-gray-200' }
   const Icon = meta.icon
   return (
-    <span className={`inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded border ${meta.color}`}>
+    <span className={`observation-field-type inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded border ${meta.color}`}>
       <Icon className="h-2.5 w-2.5" />
       {meta.label}
     </span>
@@ -128,6 +141,7 @@ export function AnswerTypeBadge({ type }: { type: AnswerType }) {
 // ─── SingleChoiceField ───────────────────────────────────────────────────────
 
 interface SingleChoiceFieldProps {
+  accessibility?: FieldAccessibility
   choices: NormalizedChoice[]
   allowOther: boolean
   lang: string
@@ -136,7 +150,7 @@ interface SingleChoiceFieldProps {
   required?: boolean
 }
 
-export function SingleChoiceField({ choices, allowOther, lang, value, onChange }: SingleChoiceFieldProps) {
+export function SingleChoiceField({ choices, allowOther, lang, value, onChange, accessibility }: SingleChoiceFieldProps) {
   const knownValues = choices.map((c) => c.value)
   const isOtherValue = value !== '' && value !== null && value !== undefined && !knownValues.includes(value)
   const [showOther, setShowOther] = useState(isOtherValue)
@@ -159,7 +173,7 @@ export function SingleChoiceField({ choices, allowOther, lang, value, onChange }
           }
         }}
       >
-        <SelectTrigger>
+        <SelectTrigger {...accessibility}>
           <SelectValue placeholder="Elige una opción" />
         </SelectTrigger>
         <SelectContent>
@@ -189,6 +203,7 @@ export function SingleChoiceField({ choices, allowOther, lang, value, onChange }
 // ─── MultiChoiceField (needs own state, can't use hooks inside Controller render) ──
 
 interface MultiChoiceFieldProps {
+  accessibility?: FieldAccessibility
   choices: NormalizedChoice[]
   allowOther: boolean
   lang: string
@@ -196,7 +211,7 @@ interface MultiChoiceFieldProps {
   onChange: (v: string[]) => void
 }
 
-export function MultiChoiceField({ choices, allowOther, lang, value: selected, onChange }: MultiChoiceFieldProps) {
+export function MultiChoiceField({ choices, allowOther, lang, value: selected, onChange, accessibility }: MultiChoiceFieldProps) {
   const knownValues = choices.map((c) => c.value)
   const otherValue = selected.find((v) => !knownValues.includes(v))
   const [showOtherInput, setShowOtherInput] = useState(!!otherValue)
@@ -215,7 +230,7 @@ export function MultiChoiceField({ choices, allowOther, lang, value: selected, o
   return (
     <div className="space-y-2">
       <Select value="" onValueChange={(v) => v === '__other__' ? setShowOtherInput(true) : add(v)}>
-        <SelectTrigger>
+        <SelectTrigger {...accessibility}>
           <SelectValue placeholder={available.length || (allowOther && !showOtherInput) ? 'Añadir opción…' : 'Todas seleccionadas'} />
         </SelectTrigger>
         <SelectContent>
@@ -263,7 +278,7 @@ export function MultiChoiceField({ choices, allowOther, lang, value: selected, o
                 }`}
               >
                 {choice ? resolveLocalized(choice.label as never, lang) : val}
-                <button type="button" onClick={() => remove(val)} className="hover:text-destructive leading-none" aria-label="Eliminar">
+                <button type="button" onClick={() => remove(val)} className="hover:text-destructive-text leading-none" aria-label="Eliminar">
                   ×
                 </button>
               </span>
@@ -280,9 +295,10 @@ export function MultiChoiceField({ choices, allowOther, lang, value: selected, o
 // directly on phones) and one without (gallery / files). Both feed the same
 // react-hook-form value, which is a File.
 
-export function ImageField({ value, onChange }: {
+export function ImageField({ value, onChange, accessibility }: {
   value: File | null
   onChange: (file: File | null) => void
+  accessibility?: FieldAccessibility
 }) {
   const { t } = useTranslation()
   const cameraRef = useRef<HTMLInputElement>(null)
@@ -304,7 +320,7 @@ export function ImageField({ value, onChange }: {
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2" role={accessibility ? 'group' : undefined} {...accessibility}>
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={pick} />
       <input ref={galleryRef} type="file" accept="image/*" className="hidden" onChange={pick} />
       {preview ? (
@@ -336,7 +352,7 @@ export function ImageField({ value, onChange }: {
 
 // ─── Barcode / QR scanner field ──────────────────────────────────────────────
 
-export function BarcodeScanner({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+export function BarcodeScanner({ value, onChange, accessibility }: { value: string; onChange: (v: string) => void; accessibility?: FieldAccessibility }) {
   const [scanning, setScanning] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
 
@@ -368,6 +384,7 @@ export function BarcodeScanner({ value, onChange }: { value: string; onChange: (
       <div className="flex gap-2">
         <div className="relative flex-1">
           <Input
+            {...accessibility}
             className="pr-8"
             placeholder="Escanea o escribe el código"
             value={value}
@@ -407,6 +424,7 @@ export function BarcodeScanner({ value, onChange }: { value: string; onChange: (
 // ─── Field renderer ───────────────────────────────────────────────────────────
 
 interface ObservationFieldProps {
+  accessibility?: FieldAccessibility
   questionId: string
   answerType: AnswerType
   choices: unknown[]
@@ -417,24 +435,24 @@ interface ObservationFieldProps {
   register: ReturnType<typeof useForm>['register']
 }
 
-export function ObservationField({ questionId, answerType, choices, allowOther, required, lang, control, register }: ObservationFieldProps) {
+export function ObservationField({ questionId, answerType, choices, allowOther, required, lang, control, register, accessibility }: ObservationFieldProps) {
   const normalizedChoices = normalizeChoices(choices ?? [])
   switch (answerType) {
     case 'STR':
-      return <Textarea {...register(questionId, { required })} rows={2} />
+      return <Textarea {...register(questionId, { required })} {...accessibility} rows={2} />
     case 'NUM':
     case 'INT':
     case 'FLOAT':
-      return <Input type="number" step="any" {...register(questionId, { required })} />
+      return <Input type="number" step="any" {...register(questionId, { required })} {...accessibility} />
     case 'DATE':
-      return <Input type="date" {...register(questionId, { required })} />
+      return <Input type="date" {...register(questionId, { required })} {...accessibility} />
     case 'BOOL':
       return (
         <Controller
           name={questionId}
           control={control}
           render={({ field }) => (
-            <Switch checked={!!field.value} onCheckedChange={field.onChange} />
+            <Switch {...accessibility} checked={!!field.value} onCheckedChange={field.onChange} />
           )}
         />
       )
@@ -446,6 +464,7 @@ export function ObservationField({ questionId, answerType, choices, allowOther, 
           rules={{ required }}
           render={({ field }) => (
             <SingleChoiceField
+              accessibility={accessibility}
               choices={normalizedChoices}
               allowOther={allowOther}
               lang={lang}
@@ -464,6 +483,7 @@ export function ObservationField({ questionId, answerType, choices, allowOther, 
           rules={{ required }}
           render={({ field }) => (
             <MultiChoiceField
+              accessibility={accessibility}
               choices={normalizedChoices}
               allowOther={allowOther}
               lang={lang}
@@ -482,12 +502,12 @@ export function ObservationField({ questionId, answerType, choices, allowOther, 
           defaultValue={null}
           rules={{ required }}
           render={({ field }) => (
-            <ImageField value={field.value instanceof File ? (field.value as File) : null} onChange={field.onChange} />
+            <ImageField accessibility={accessibility} value={field.value instanceof File ? (field.value as File) : null} onChange={field.onChange} />
           )}
         />
       )
     case 'FILE':
-      return <Input type="file" {...register(questionId)} />
+      return <Input type="file" {...register(questionId)} {...accessibility} />
     case 'QR':
     case 'BARCODE':
       return (
@@ -497,11 +517,11 @@ export function ObservationField({ questionId, answerType, choices, allowOther, 
           defaultValue=""
           rules={{ required }}
           render={({ field }) => (
-            <BarcodeScanner value={String(field.value ?? '')} onChange={field.onChange} />
+            <BarcodeScanner accessibility={accessibility} value={String(field.value ?? '')} onChange={field.onChange} />
           )}
         />
       )
     default:
-      return <Input {...register(questionId, { required })} />
+      return <Input {...register(questionId, { required })} {...accessibility} />
   }
 }

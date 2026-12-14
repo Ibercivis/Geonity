@@ -1,0 +1,72 @@
+/* Project consultation only. Keep native controls, compass rotation and states. */
+.project-map-tools { --map-tool-size: 40px; --map-tool-inset: 16px; }
+.project-map-tools .mapboxgl-ctrl-top-right {
+  box-sizing: border-box;
+  top: calc(var(--map-tool-inset) + 44px); right: var(--map-tool-inset);
+  border: 1px solid hsl(var(--border)); border-radius: 9px;
+  background: hsl(var(--card) / .96); color: hsl(var(--foreground));
+  overflow: hidden;
+}
+@supports (backdrop-filter: blur(6px)) {
+  .project-map-tools .mapboxgl-ctrl-top-right {
+    background: hsl(var(--card) / .88);
+    backdrop-filter: blur(6px);
+  }
+}
+.project-map-tools .mapboxgl-ctrl-top-right .mapboxgl-ctrl-group {
+  margin: 0; float: none; box-shadow: none; border-radius: 0; background: transparent;
+}
+.project-map-tools .mapboxgl-ctrl-top-right button {
+  width: var(--map-tool-size); height: var(--map-tool-size); border-radius: 0;
+  color: inherit; background: transparent;
+}
+.project-map-tools .mapboxgl-ctrl-top-right button + button,
+.project-map-tools .mapboxgl-ctrl-top-right .mapboxgl-ctrl-group + .mapboxgl-ctrl-group {
+  border-top: 1px solid hsl(var(--border) / .6);
+}
+.project-map-tools .mapboxgl-ctrl-top-right button:hover:not(:disabled) { background: hsl(var(--foreground) / .08); }
+.project-map-tools .mapboxgl-ctrl-top-right button:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: -3px; }
+.dark .project-map-tools .mapboxgl-ctrl-top-right button:focus-visible { outline-color: hsl(var(--foreground)); }
+/* Preserve the native disabled/loading/compass assets and their dynamic transforms. */
+.project-map-tools .mapboxgl-ctrl-icon { background-size: 29px 29px; }
+/* SDK assets have different transparent viewBox margins. Size their painted
+   glyphs around 18–20px without replacing their loading/directional artwork. */
+.project-map-tools .mapboxgl-ctrl-zoom-in .mapboxgl-ctrl-icon,
+.project-map-tools .mapboxgl-ctrl-zoom-out .mapboxgl-ctrl-icon { background-size: 44px 44px; }
+.project-map-tools .mapboxgl-ctrl-geolocate .mapboxgl-ctrl-icon { background-size: 30px 30px; }
+.dark .project-map-tools .mapboxgl-ctrl-icon { filter: invert(1); }
+.project-map-tools [data-map-base-control] { right: var(--map-tool-inset); top: var(--map-tool-inset); }
+.project-map-tools [data-map-legend] { bottom: 68px; }
+.project-map-tools .mapboxgl-ctrl-scale {
+  max-width: 100px; border-color: hsl(var(--foreground)); color: hsl(var(--foreground));
+  background: hsl(var(--card) / .92); font-size: 11px; line-height: 16px;
+}
+@media (pointer: coarse) { .project-map-tools { --map-tool-size: 44px; } }
+@media (max-width: 767px) { .project-map-tools .mapboxgl-ctrl-top-right { top: 108px; } .project-map-tools [data-map-base-control] { top: 64px; } }
+/* Preserve the approved narrow Sheet. Keep tools in its uncovered map region;
+   the vertical rail scrolls rather than drawing over observation content. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  body:has(.observation-overlay[data-workspace='true']) .project-map-tools .mapboxgl-ctrl-top-right,
+  body:has(.observation-overlay[data-workspace='true']) .project-map-tools .mapboxgl-ctrl-bottom-right { right: 416px; }
+  body:has(.observation-overlay[data-workspace='true']) .project-map-tools [data-map-base-control] { right: 416px; }
+}
+@media (max-width: 767px) and (min-height: 680px) {
+  body:has(.observation-overlay[data-workspace='true']) .project-map-tools [data-map-base-control] { top: 56px; }
+  body:has(.observation-overlay[data-workspace='true']) .project-map-tools .mapboxgl-ctrl-top-right { top: 100px; max-height: calc(25dvh - 164px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  body:fullscreen:has(.observation-overlay[data-workspace='true']) .project-map-tools .mapboxgl-ctrl-top-right { max-height: calc(25dvh - 100px); }
+  body:has(.observation-overlay[data-workspace='true']) .project-map-tools .mapboxgl-ctrl-bottom-left,
+  body:has(.observation-overlay[data-workspace='true']) .project-map-tools .mapboxgl-ctrl-bottom-right { bottom: 75dvh; }
+  body:has(.observation-overlay[data-workspace='true']) .project-map-tools .mapboxgl-ctrl-bottom-right { right: 72px; }
+  body:has(.observation-overlay[data-workspace='true']) .project-map-tools .mapboxgl-ctrl-bottom-left .mapboxgl-ctrl { margin: 0 0 0 12px; }
+  body:has(.observation-overlay[data-workspace='true']) .project-map-tools .mapboxgl-ctrl-scale { font-size: 10px; line-height: 14px; padding-block: 0; }
+}
+/* Body is the native fullscreen host to retain the ORIGINAL body-portaled
+   menus, sheets, dialogs and photo viewer. Only the active project shell changes. */
+body:fullscreen:has(.project-workspace[data-fullscreen]) { background: hsl(var(--background)); overflow: hidden; }
+body:fullscreen .app-layout:has(.project-workspace[data-fullscreen]) { display: flex; height: 100dvh; }
+body:fullscreen .app-layout:has(.project-workspace[data-fullscreen]) > .app-navbar { display: none; }
+body:fullscreen .app-layout:has(.project-workspace[data-fullscreen]) > .app-outlet { display: block; flex: 1; }
+body:fullscreen .app-layout[data-project-workspace='true']:has(.project-workspace[data-fullscreen]) .project-workspace[data-fullscreen] { display: flex; height: 100%; }
+body:fullscreen .project-workspace[data-fullscreen] .observation-docked { height: 100%; }
+body:fullscreen .observation-panel.observation-overlay[data-workspace='true'] { top: 0; height: 100dvh; }
+@media (max-width: 767px) { body:fullscreen .observation-panel.observation-overlay[data-workspace='true'] { top: auto; height: 75dvh; max-height: 100dvh; } }

@@ -18,6 +18,8 @@ import { LocalizedField } from '@/components/ui/localized-field'
 import { CountrySelect } from '@/components/ui/country-select'
 import { CoverCropDialog } from '@/components/ui/cover-crop-dialog'
 import { orgsApi } from '@/api/organizations'
+import { OrgTypePicker } from './OrgTypePicker'
+import '@/styles/organization-form.css'
 import { toast } from '@/hooks/use-toast'
 import { useTranslationLang } from '@/hooks/use-translation-lang'
 
@@ -88,18 +90,16 @@ export function CreateOrgDialog({ open, onOpenChange }: Props) {
     onError: () => toast({ title: t('error'), variant: 'destructive' }),
   })
 
-  useEffect(() => {
-    return () => {
-      if (logoCropped) URL.revokeObjectURL(logoCropped.preview)
-      if (coverCropped) URL.revokeObjectURL(coverCropped.preview)
-      if (cropTarget) URL.revokeObjectURL(cropTarget.src)
-    }
-  }, [])
+  // Each object URL lives until its own preview is replaced or unmounted.
+  // A combined cleanup would revoke the other still-visible image as well.
+  const logoUrl = logoCropped?.preview
+  const coverUrl = coverCropped?.preview
+  const cropUrl = cropTarget?.src
+  useEffect(() => () => { if (logoUrl) URL.revokeObjectURL(logoUrl) }, [logoUrl])
+  useEffect(() => () => { if (coverUrl) URL.revokeObjectURL(coverUrl) }, [coverUrl])
+  useEffect(() => () => { if (cropUrl) URL.revokeObjectURL(cropUrl) }, [cropUrl])
 
   const handleClose = () => {
-    if (logoCropped) URL.revokeObjectURL(logoCropped.preview)
-    if (coverCropped) URL.revokeObjectURL(coverCropped.preview)
-    if (cropTarget) URL.revokeObjectURL(cropTarget.src)
     reset()
     setLogoCropped(null)
     setCoverCropped(null)
@@ -126,13 +126,10 @@ export function CreateOrgDialog({ open, onOpenChange }: Props) {
 
   const onCropConfirm = (file: File) => {
     if (!cropTarget) return
-    URL.revokeObjectURL(cropTarget.src)
     const preview = URL.createObjectURL(file)
     if (cropTarget.kind === 'logo') {
-      if (logoCropped) URL.revokeObjectURL(logoCropped.preview)
       setLogoCropped({ file, preview })
     } else {
-      if (coverCropped) URL.revokeObjectURL(coverCropped.preview)
       setCoverCropped({ file, preview })
     }
     setCropTarget(null)
@@ -144,13 +141,14 @@ export function CreateOrgDialog({ open, onOpenChange }: Props) {
   return (
     <>
       <Dialog open={open} onOpenChange={(v) => { if (!v) handleClose() }}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogContent className="organization-form-dialog">
           <DialogHeader>
             <DialogTitle>{t('newOrg')}</DialogTitle>
           </DialogHeader>
 
-          <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="space-y-4">
-
+          <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="org-form">
+            <div className="org-form-body space-y-4">
+            <div className="org-form-media">
             {/* Cover */}
             <div className="space-y-1">
               <Label>{t('cover')}</Label>
@@ -196,7 +194,7 @@ export function CreateOrgDialog({ open, onOpenChange }: Props) {
                   )}
                 </div>
                 {logoCropped && (
-                  <Button type="button" variant="ghost" size="sm" className="text-destructive h-7"
+                  <Button type="button" variant="ghost" size="sm" className="text-destructive-text h-7"
                     onClick={() => setLogoCropped(null)}>
                     <X className="h-3.5 w-3.5 mr-1" /> {t('remove')}
                   </Button>
@@ -205,11 +203,12 @@ export function CreateOrgDialog({ open, onOpenChange }: Props) {
               <input ref={logoInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => onFileChange('logo', e)} />
             </div>
 
+            </div>
             {/* Name */}
             <div className="space-y-1">
               <Label>{t('name')} *</Label>
-              <Input {...register('principalName')} />
-              {errors.principalName && <p className="text-xs text-destructive">{errors.principalName.message}</p>}
+              <Input aria-label={t('name')} aria-invalid={!!errors.principalName} {...register('principalName')} />
+              {errors.principalName && <p className="text-xs text-destructive-text">{errors.principalName.message}</p>}
             </div>
 
             {/* Description — multilingual */}
@@ -228,16 +227,17 @@ export function CreateOrgDialog({ open, onOpenChange }: Props) {
             </div>
 
             {/* Global + Countries */}
-            <Card className={isGlobal ? 'border-primary' : ''}>
+            <Card>
+              <p className="px-4 pt-3 text-sm font-medium">{t('orgGeography')}</p>
               <CardContent className="flex items-center justify-between p-4">
                 <div className="flex items-center gap-2">
                   <Globe className="h-4 w-4 text-muted-foreground" />
                   <div>
                     <p className="text-sm font-medium">{t('global')}</p>
-                    <p className="text-xs text-muted-foreground">{t('globalDesc')}</p>
+                    <p className="text-xs text-muted-foreground">{t('orgGlobalHelp')}</p>
                   </div>
                 </div>
-                <Switch checked={isGlobal} onCheckedChange={setIsGlobal} />
+                <Switch aria-label={t('global')} checked={isGlobal} onCheckedChange={setIsGlobal} />
               </CardContent>
             </Card>
 
@@ -274,43 +274,20 @@ export function CreateOrgDialog({ open, onOpenChange }: Props) {
             )}
 
             {/* Contact */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="org-form-contact grid grid-cols-2 gap-3">
               <div className="space-y-1">
                 <Label>{t('contactName')}</Label>
                 <Input {...register('contactName')} />
               </div>
               <div className="space-y-1">
                 <Label>{t('contactEmail')}</Label>
-                <Input {...register('contactMail')} type="email" />
-                {errors.contactMail && <p className="text-xs text-destructive">{errors.contactMail.message}</p>}
+                <Input aria-label={t('contactEmail')} aria-invalid={!!errors.contactMail} {...register('contactMail')} type="email" />
+                {errors.contactMail && <p className="text-xs text-destructive-text">{errors.contactMail.message}</p>}
               </div>
             </div>
 
-            {/* Type */}
-            {orgTypes.length > 0 && (
-              <div className="space-y-1.5">
-                <Label>{t('type')}</Label>
-                <div className="flex flex-wrap gap-2">
-                  {orgTypes.map((ot) => {
-                    const active = selectedTypes.includes(ot.id)
-                    return (
-                      <button
-                        key={ot.id}
-                        type="button"
-                        onClick={() => toggleType(ot.id)}
-                        className={`px-3 py-1 rounded-full text-sm border transition-colors ${
-                          active
-                            ? 'bg-primary text-primary-foreground border-primary'
-                            : 'border-muted-foreground/30 text-muted-foreground hover:border-primary/50'
-                        }`}
-                      >
-                        {ot.type}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-            )}
+            {orgTypes.length > 0 && <OrgTypePicker types={orgTypes} selected={selectedTypes} onToggle={toggleType} />}
+            </div>
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={handleClose}>{t('cancel')}</Button>

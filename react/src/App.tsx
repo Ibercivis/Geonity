@@ -34,7 +34,7 @@ function AuthBootstrap() {
       })
       .then(setProfile)
       .catch(() => logout())
-  }, [token])
+  }, [token, user, setUser, setProfile, logout])
 
   // Revalidate token and refresh all queries when the tab comes back into focus
   // or when the browser comes back online. This covers:
@@ -65,7 +65,7 @@ function AuthBootstrap() {
       document.removeEventListener('visibilitychange', handleVisibilityChange)
       window.removeEventListener('online', revalidate)
     }
-  }, [token])
+  }, [token, setUser])
 
   return null
 }

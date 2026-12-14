@@ -1,0 +1,12 @@
+.mobile-promotion {
+  background-image: linear-gradient(to bottom, transparent, hsl(var(--background)) 280px), url('../assets/geonity-header-gradient.svg');
+  background-position: center top;
+  background-size: auto 280px;
+  background-repeat: no-repeat;
+}
+.dark .mobile-promotion {
+  background-image: linear-gradient(to bottom, hsl(var(--background) / .92), hsl(var(--background)) 280px), url('../assets/geonity-header-gradient.svg');
+}
+.mobile-promotion-actions {
+  margin-block-start: clamp(0rem, calc((100dvh - 38rem) * .15), 3.5rem);
+}

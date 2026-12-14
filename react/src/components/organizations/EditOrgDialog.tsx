@@ -18,6 +18,9 @@ import { LocalizedField } from '@/components/ui/localized-field'
 import { CountrySelect } from '@/components/ui/country-select'
 import { CoverCropDialog } from '@/components/ui/cover-crop-dialog'
 import { orgsApi } from '@/api/organizations'
+import { OrgTypePicker } from './OrgTypePicker'
+import '@/styles/organization-form.css'
+import { orgTypeIds } from '@/api/orgExplore'
 import { mediaUrl } from '@/lib/utils'
 import { toast } from '@/hooks/use-toast'
 import { useTranslationLang } from '@/hooks/use-translation-lang'
@@ -47,7 +50,7 @@ export function EditOrgDialog({ org, open, onOpenChange }: Props) {
   const [logoCropped, setLogoCropped] = useState<{ file: File; preview: string } | null>(null)
   const [coverCropped, setCoverCropped] = useState<{ file: File; preview: string } | null>(null)
   const [cropTarget, setCropTarget] = useState<CropTarget | null>(null)
-  const [selectedTypes, setSelectedTypes] = useState<number[]>(org.type ?? [])
+  const [selectedTypes, setSelectedTypes] = useState<number[]>(orgTypeIds(org))
   const [description, setDescription] = useState<Record<string, string>>({})
   const [isGlobal, setIsGlobal] = useState(org.is_global ?? true)
   const [selectedCountries, setSelectedCountries] = useState<string[]>(org.countries ?? [])
@@ -86,7 +89,7 @@ export function EditOrgDialog({ org, open, onOpenChange }: Props) {
       contactName: org.contactName ?? '',
       contactMail: org.contactMail ?? '',
     })
-    setSelectedTypes(org.type ?? [])
+    setSelectedTypes(orgTypeIds(org))
     setIsGlobal(org.is_global ?? true)
     setSelectedCountries(org.countries ?? [])
     setLogoCropped(null)
@@ -116,8 +119,11 @@ const desc = rawOrg.description
       const fd = new FormData()
       fd.append('principalName', values.principalName)
       fd.append('description', JSON.stringify(description))
-      fd.append('is_global', String(isGlobal))
-      fd.append('countries', JSON.stringify(isGlobal ? [] : selectedCountries))
+      // PATCH leaves historical geography untouched unless the user changes it.
+      if (isGlobal !== (org.is_global ?? true) || JSON.stringify(selectedCountries) !== JSON.stringify(org.countries ?? [])) {
+        fd.append('is_global', String(isGlobal))
+        fd.append('countries', JSON.stringify(isGlobal ? [] : selectedCountries))
+      }
       if (values.url !== undefined) fd.append('url', values.url)
       if (values.contactName !== undefined) fd.append('contactName', values.contactName)
       if (values.contactMail !== undefined) fd.append('contactMail', values.contactMail)
@@ -172,13 +178,14 @@ const desc = rawOrg.description
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogContent className="organization-form-dialog">
           <DialogHeader>
             <DialogTitle>{t('editOrg')}</DialogTitle>
           </DialogHeader>
 
-          <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="space-y-4">
-
+          <form onSubmit={handleSubmit((d) => mutation.mutate(d))} className="org-form">
+            <div className="org-form-body space-y-4">
+            <div className="org-form-media">
             {/* Cover */}
             <div className="space-y-1">
               <Label>{t('cover')}</Label>
@@ -227,7 +234,7 @@ const desc = rawOrg.description
                   )}
                 </div>
                 {logoCropped && (
-                  <Button type="button" variant="ghost" size="sm" className="text-destructive h-7"
+                  <Button type="button" variant="ghost" size="sm" className="text-destructive-text h-7"
                     onClick={() => setLogoCropped(null)}>
                     <X className="h-3.5 w-3.5 mr-1" /> {t('restoreOriginal')}
                   </Button>
@@ -236,11 +243,12 @@ const desc = rawOrg.description
               <input ref={logoInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => onFileChange('logo', e)} />
             </div>
 
+            </div>
             {/* Name */}
             <div className="space-y-1">
               <Label>{t('name')} *</Label>
-              <Input {...register('principalName')} />
-              {errors.principalName && <p className="text-xs text-destructive">{errors.principalName.message}</p>}
+              <Input aria-label={t('name')} aria-invalid={!!errors.principalName} {...register('principalName')} />
+              {errors.principalName && <p className="text-xs text-destructive-text">{errors.principalName.message}</p>}
             </div>
 
             {/* Description — multilingual */}
@@ -259,16 +267,17 @@ const desc = rawOrg.description
             </div>
 
             {/* Global + Countries */}
-            <Card className={isGlobal ? 'border-primary' : ''}>
+            <Card>
+              <p className="px-4 pt-3 text-sm font-medium">{t('orgGeography')}</p>
               <CardContent className="flex items-center justify-between p-4">
                 <div className="flex items-center gap-2">
                   <Globe className="h-4 w-4 text-muted-foreground" />
                   <div>
                     <p className="text-sm font-medium">{t('global')}</p>
-                    <p className="text-xs text-muted-foreground">{t('globalDesc')}</p>
+                    <p className="text-xs text-muted-foreground">{t('orgGlobalHelp')}</p>
                   </div>
                 </div>
-                <Switch checked={isGlobal} onCheckedChange={setIsGlobal} />
+                <Switch aria-label={t('global')} checked={isGlobal} onCheckedChange={setIsGlobal} />
               </CardContent>
             </Card>
 
@@ -305,43 +314,20 @@ const desc = rawOrg.description
             )}
 
             {/* Contact */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="org-form-contact grid grid-cols-2 gap-3">
               <div className="space-y-1">
                 <Label>{t('contactName')}</Label>
                 <Input {...register('contactName')} />
               </div>
               <div className="space-y-1">
                 <Label>{t('contactEmail')}</Label>
-                <Input {...register('contactMail')} type="email" />
-                {errors.contactMail && <p className="text-xs text-destructive">{errors.contactMail.message}</p>}
+                <Input aria-label={t('contactEmail')} aria-invalid={!!errors.contactMail} {...register('contactMail')} type="email" />
+                {errors.contactMail && <p className="text-xs text-destructive-text">{errors.contactMail.message}</p>}
               </div>
             </div>
 
-            {/* Type */}
-            {orgTypes.length > 0 && (
-              <div className="space-y-1.5">
-                <Label>{t('type')}</Label>
-                <div className="flex flex-wrap gap-2">
-                  {orgTypes.map((ot) => {
-                    const active = selectedTypes.includes(ot.id)
-                    return (
-                      <button
-                        key={ot.id}
-                        type="button"
-                        onClick={() => toggleType(ot.id)}
-                        className={`px-3 py-1 rounded-full text-sm border transition-colors ${
-                          active
-                            ? 'bg-primary text-primary-foreground border-primary'
-                            : 'border-muted-foreground/30 text-muted-foreground hover:border-primary/50'
-                        }`}
-                      >
-                        {ot.type}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-            )}
+            {orgTypes.length > 0 && <OrgTypePicker types={orgTypes} selected={selectedTypes} onToggle={toggleType} />}
+            </div>
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{t('cancel')}</Button>

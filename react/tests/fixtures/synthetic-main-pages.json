@@ -1,0 +1,954 @@
+{
+  "provenance": "Generated from fixed constants for isolated tests. No API responses, historical record values or external images are used.",
+  "projects": [
+    {
+      "id": 11,
+      "name": "Synthetic project 1",
+      "description": "Generated project for isolated review.",
+      "cover": [
+        {
+          "image": "/synthetic/checkpoint-image.svg"
+        }
+      ],
+      "total_likes": 2,
+      "contributions": 5,
+      "observation_count": 5,
+      "topic": [
+        {
+          "id": 1,
+          "topic": "Synthetic topic 1",
+          "project_count": 8
+        },
+        {
+          "id": 2,
+          "topic": "Synthetic topic 2",
+          "project_count": 8
+        },
+        {
+          "id": 3,
+          "topic": "Synthetic topic 3",
+          "project_count": 8
+        }
+      ],
+      "is_global": true,
+      "countries": [],
+      "is_private": false,
+      "ended": false,
+      "draft": false,
+      "allowed_platforms": "all",
+      "field_form": 120,
+      "published_at": "2026-11-01T10:00:00Z",
+      "last_observation": "2026-12-10T10:00:00Z",
+      "created_at": "2026-11-01T10:00:00Z",
+      "updated_at": "2026-12-10T10:00:00Z",
+      "organizations": [
+        {
+          "id": 31,
+          "principalName": "Synthetic organization 1",
+          "description": "Generated organization for isolated review.",
+          "logo": "/synthetic/checkpoint-image.svg",
+          "cover": "/synthetic/checkpoint-image.svg",
+          "type": [
+            {
+              "id": 1,
+              "type": "Synthetic organization type 1"
+            }
+          ],
+          "is_global": true,
+          "countries": [],
+          "project_count": 2,
+          "is_creator": true,
+          "is_admin": true,
+          "is_member": true
+        }
+      ],
+      "is_creator": true,
+      "is_admin": true,
+      "is_member": true
+    },
+    {
+      "id": 12,
+      "name": "Synthetic project 2",
+      "description": "Generated project for isolated review.",
+      "cover": [
+        {
+          "image": "/synthetic/checkpoint-image.svg"
+        }
+      ],
+      "total_likes": 3,
+      "contributions": 6,
+      "observation_count": 6,
+      "topic": [
+        {
+          "id": 2,
+          "topic": "Synthetic topic 2",
+          "project_count": 8
+        },
+        {
+          "id": 3,
+          "topic": "Synthetic topic 3",
+          "project_count": 8
+        },
+        {
+          "id": 4,
+          "topic": "Synthetic topic 4",
+          "project_count": 8
+        }
+      ],
+      "is_global": true,
+      "countries": [],
+      "is_private": false,
+      "ended": false,
+      "draft": false,
+      "allowed_platforms": "all",
+      "field_form": 120,
+      "published_at": "2026-11-01T10:00:00Z",
+      "last_observation": "2026-12-10T10:00:00Z",
+      "created_at": "2026-11-01T10:00:00Z",
+      "updated_at": "2026-12-10T10:00:00Z",
+      "organizations": [
+        {
+          "id": 32,
+          "principalName": "Synthetic organization 2",
+          "description": "Generated organization for isolated review.",
+          "logo": "/synthetic/checkpoint-image.svg",
+          "cover": "/synthetic/checkpoint-image.svg",
+          "type": [
+            {
+              "id": 2,
+              "type": "Synthetic organization type 2"
+            }
+          ],
+          "is_global": true,
+          "countries": [],
+          "project_count": 2,
+          "is_creator": false,
+          "is_admin": false,
+          "is_member": true
+        }
+      ],
+      "is_creator": false,
+      "is_admin": false,
+      "is_member": true
+    },
+    {
+      "id": 13,
+      "name": "Synthetic project 3",
+      "description": "Generated project for isolated review.",
+      "cover": [
+        {
+          "image": "/synthetic/checkpoint-image.svg"
+        }
+      ],
+      "total_likes": 4,
+      "contributions": 7,
+      "observation_count": 7,
+      "topic": [
+        {
+          "id": 3,
+          "topic": "Synthetic topic 3",
+          "project_count": 8
+        },
+        {
+          "id": 4,
+          "topic": "Synthetic topic 4",
+          "project_count": 8
+        },
+        {
+          "id": 5,
+          "topic": "Synthetic topic 5",
+          "project_count": 8
+        }
+      ],
+      "is_global": true,
+      "countries": [],
+      "is_private": false,
+      "ended": false,
+      "draft": false,
+      "allowed_platforms": "all",
+      "field_form": 120,
+      "published_at": "2026-11-01T10:00:00Z",
+      "last_observation": "2026-12-10T10:00:00Z",
+      "created_at": "2026-11-01T10:00:00Z",
+      "updated_at": "2026-12-10T10:00:00Z",
+      "organizations": [
+        {
+          "id": 33,
+          "principalName": "Synthetic organization 3",
+          "description": "Generated organization for isolated review.",
+          "logo": "/synthetic/checkpoint-image.svg",
+          "cover": "/synthetic/checkpoint-image.svg",
+          "type": [
+            {
+              "id": 3,
+              "type": "Synthetic organization type 3"
+            }
+          ],
+          "is_global": true,
+          "countries": [],
+          "project_count": 2,
+          "is_creator": false,
+          "is_admin": false,
+          "is_member": false
+        }
+      ],
+      "is_creator": false,
+      "is_admin": false,
+      "is_member": true
+    },
+    {
+      "id": 14,
+      "name": "Synthetic project 4",
+      "description": "Generated project for isolated review.",
+      "cover": [
+        {
+          "image": "/synthetic/checkpoint-image.svg"
+        }
+      ],
+      "total_likes": 5,
+      "contributions": 8,
+      "observation_count": 8,
+      "topic": [
+        {
+          "id": 4,
+          "topic": "Synthetic topic 4",
+          "project_count": 8
+        },
+        {
+          "id": 5,
+          "topic": "Synthetic topic 5",
+          "project_count": 8
+        },
+        {
+          "id": 6,
+          "topic": "Synthetic topic 6",
+          "project_count": 8
+        }
+      ],
+      "is_global": true,
+      "countries": [],
+      "is_private": false,
+      "ended": false,
+      "draft": false,
+      "allowed_platforms": "all",
+      "field_form": 120,
+      "published_at": "2026-11-01T10:00:00Z",
+      "last_observation": "2026-12-10T10:00:00Z",
+      "created_at": "2026-11-01T10:00:00Z",
+      "updated_at": "2026-12-10T10:00:00Z",
+      "organizations": [
+        {
+          "id": 34,
+          "principalName": "Synthetic organization 4",
+          "description": "Generated organization for isolated review.",
+          "logo": "/synthetic/checkpoint-image.svg",
+          "cover": "/synthetic/checkpoint-image.svg",
+          "type": [
+            {
+              "id": 4,
+              "type": "Synthetic organization type 4"
+            }
+          ],
+          "is_global": true,
+          "countries": [],
+          "project_count": 2,
+          "is_creator": false,
+          "is_admin": false,
+          "is_member": false
+        }
+      ],
+      "is_creator": false,
+      "is_admin": false,
+      "is_member": true
+    },
+    {
+      "id": 15,
+      "name": "Synthetic project 5",
+      "description": "Generated project for isolated review.",
+      "cover": [
+        {
+          "image": "/synthetic/checkpoint-image.svg"
+        }
+      ],
+      "total_likes": 6,
+      "contributions": 9,
+      "observation_count": 9,
+      "topic": [
+        {
+          "id": 5,
+          "topic": "Synthetic topic 5",
+          "project_count": 8
+        },
+        {
+          "id": 6,
+          "topic": "Synthetic topic 6",
+          "project_count": 8
+        },
+        {
+          "id": 7,
+          "topic": "Synthetic topic 7",
+          "project_count": 8
+        }
+      ],
+      "is_global": true,
+      "countries": [],
+      "is_private": false,
+      "ended": false,
+      "draft": false,
+      "allowed_platforms": "all",
+      "field_form": 120,
+      "published_at": "2026-11-01T10:00:00Z",
+      "last_observation": "2026-12-10T10:00:00Z",
+      "created_at": "2026-11-01T10:00:00Z",
+      "updated_at": "2026-12-10T10:00:00Z",
+      "organizations": [
+        {
+          "id": 35,
+          "principalName": "Synthetic organization 5",
+          "description": "Generated organization for isolated review.",
+          "logo": "/synthetic/checkpoint-image.svg",
+          "cover": "/synthetic/checkpoint-image.svg",
+          "type": [
+            {
+              "id": 5,
+              "type": "Synthetic organization type 5"
+            }
+          ],
+          "is_global": true,
+          "countries": [],
+          "project_count": 2,
+          "is_creator": false,
+          "is_admin": false,
+          "is_member": false
+        }
+      ],
+      "is_creator": false,
+      "is_admin": false,
+      "is_member": true
+    },
+    {
+      "id": 16,
+      "name": "Synthetic project 6",
+      "description": "Generated project for isolated review.",
+      "cover": [
+        {
+          "image": "/synthetic/checkpoint-image.svg"
+        }
+      ],
+      "total_likes": 7,
+      "contributions": 10,
+      "observation_count": 10,
+      "topic": [
+        {
+          "id": 6,
+          "topic": "Synthetic topic 6",
+          "project_count": 8
+        },
+        {
+          "id": 7,
+          "topic": "Synthetic topic 7",
+          "project_count": 8
+        },
+        {
+          "id": 8,
+          "topic": "Synthetic topic 8",
+          "project_count": 8
+        }
+      ],
+      "is_global": true,
+      "countries": [],
+      "is_private": false,
+      "ended": false,
+      "draft": false,
+      "allowed_platforms": "all",
+      "field_form": 120,
+      "published_at": "2026-11-01T10:00:00Z",
+      "last_observation": "2026-12-10T10:00:00Z",
+      "created_at": "2026-11-01T10:00:00Z",
+      "updated_at": "2026-12-10T10:00:00Z",
+      "organizations": [
+        {
+          "id": 36,
+          "principalName": "Synthetic organization 6",
+          "description": "Generated organization for isolated review.",
+          "logo": "/synthetic/checkpoint-image.svg",
+          "cover": "/synthetic/checkpoint-image.svg",
+          "type": [
+            {
+              "id": 6,
+              "type": "Synthetic organization type 6"
+            }
+          ],
+          "is_global": true,
+          "countries": [],
+          "project_count": 2,
+          "is_creator": false,
+          "is_admin": false,
+          "is_member": false
+        }
+      ],
+      "is_creator": false,
+      "is_admin": false,
+      "is_member": true
+    },
+    {
+      "id": 17,
+      "name": "Synthetic project 7",
+      "description": "Generated project for isolated review.",
+      "cover": [
+        {
+          "image": "/synthetic/checkpoint-image.svg"
+        }
+      ],
+      "total_likes": 8,
+      "contributions": 11,
+      "observation_count": 11,
+      "topic": [
+        {
+          "id": 7,
+          "topic": "Synthetic topic 7",
+          "project_count": 8
+        },
+        {
+          "id": 8,
+          "topic": "Synthetic topic 8",
+          "project_count": 8
+        },
+        {
+          "id": 9,
+          "topic": "Synthetic topic 9",
+          "project_count": 8
+        }
+      ],
+      "is_global": true,
+      "countries": [],
+      "is_private": false,
+      "ended": false,
+      "draft": false,
+      "allowed_platforms": "all",
+      "field_form": 120,
+      "published_at": "2026-11-01T10:00:00Z",
+      "last_observation": "2026-12-10T10:00:00Z",
+      "created_at": "2026-11-01T10:00:00Z",
+      "updated_at": "2026-12-10T10:00:00Z",
+      "organizations": [
+        {
+          "id": 37,
+          "principalName": "Synthetic organization 7",
+          "description": "Generated organization for isolated review.",
+          "logo": "/synthetic/checkpoint-image.svg",
+          "cover": "/synthetic/checkpoint-image.svg",
+          "type": [
+            {
+              "id": 1,
+              "type": "Synthetic organization type 1"
+            }
+          ],
+          "is_global": true,
+          "countries": [],
+          "project_count": 2,
+          "is_creator": false,
+          "is_admin": false,
+          "is_member": false
+        }
+      ],
+      "is_creator": false,
+      "is_admin": false,
+      "is_member": true
+    },
+    {
+      "id": 18,
+      "name": "Synthetic project 8",
+      "description": "Generated project for isolated review.",
+      "cover": [
+        {
+          "image": "/synthetic/checkpoint-image.svg"
+        }
+      ],
+      "total_likes": 9,
+      "contributions": 12,
+      "observation_count": 12,
+      "topic": [
+        {
+          "id": 8,
+          "topic": "Synthetic topic 8",
+          "project_count": 8
+        },
+        {
+          "id": 9,
+          "topic": "Synthetic topic 9",
+          "project_count": 8
+        },
+        {
+          "id": 10,
+          "topic": "Synthetic topic 10",
+          "project_count": 8
+        }
+      ],
+      "is_global": true,
+      "countries": [],
+      "is_private": false,
+      "ended": true,
+      "draft": false,
+      "allowed_platforms": "all",
+      "field_form": 120,
+      "published_at": "2026-11-01T10:00:00Z",
+      "last_observation": "2026-12-10T10:00:00Z",
+      "created_at": "2026-11-01T10:00:00Z",
+      "updated_at": "2026-12-10T10:00:00Z",
+      "organizations": [
+        {
+          "id": 38,
+          "principalName": "Synthetic organization 8",
+          "description": "Generated organization for isolated review.",
+          "logo": "/synthetic/checkpoint-image.svg",
+          "cover": "/synthetic/checkpoint-image.svg",
+          "type": [
+            {
+              "id": 2,
+              "type": "Synthetic organization type 2"
+            }
+          ],
+          "is_global": true,
+          "countries": [],
+          "project_count": 2,
+          "is_creator": false,
+          "is_admin": false,
+          "is_member": false
+        }
+      ],
+      "is_creator": false,
+      "is_admin": false,
+      "is_member": true
+    }
+  ],
+  "organizations": [
+    {
+      "id": 31,
+      "principalName": "Synthetic organization 1",
+      "description": "Generated organization for isolated review.",
+      "logo": "/synthetic/checkpoint-image.svg",
+      "cover": "/synthetic/checkpoint-image.svg",
+      "type": [
+        {
+          "id": 1,
+          "type": "Synthetic organization type 1"
+        }
+      ],
+      "is_global": true,
+      "countries": [],
+      "project_count": 2,
+      "is_creator": true,
+      "is_admin": true,
+      "is_member": true
+    },
+    {
+      "id": 32,
+      "principalName": "Synthetic organization 2",
+      "description": "Generated organization for isolated review.",
+      "logo": "/synthetic/checkpoint-image.svg",
+      "cover": "/synthetic/checkpoint-image.svg",
+      "type": [
+        {
+          "id": 2,
+          "type": "Synthetic organization type 2"
+        }
+      ],
+      "is_global": true,
+      "countries": [],
+      "project_count": 2,
+      "is_creator": false,
+      "is_admin": false,
+      "is_member": true
+    },
+    {
+      "id": 33,
+      "principalName": "Synthetic organization 3",
+      "description": "Generated organization for isolated review.",
+      "logo": "/synthetic/checkpoint-image.svg",
+      "cover": "/synthetic/checkpoint-image.svg",
+      "type": [
+        {
+          "id": 3,
+          "type": "Synthetic organization type 3"
+        }
+      ],
+      "is_global": true,
+      "countries": [],
+      "project_count": 2,
+      "is_creator": false,
+      "is_admin": false,
+      "is_member": false
+    },
+    {
+      "id": 34,
+      "principalName": "Synthetic organization 4",
+      "description": "Generated organization for isolated review.",
+      "logo": "/synthetic/checkpoint-image.svg",
+      "cover": "/synthetic/checkpoint-image.svg",
+      "type": [
+        {
+          "id": 4,
+          "type": "Synthetic organization type 4"
+        }
+      ],
+      "is_global": true,
+      "countries": [],
+      "project_count": 2,
+      "is_creator": false,
+      "is_admin": false,
+      "is_member": false
+    },
+    {
+      "id": 35,
+      "principalName": "Synthetic organization 5",
+      "description": "Generated organization for isolated review.",
+      "logo": "/synthetic/checkpoint-image.svg",
+      "cover": "/synthetic/checkpoint-image.svg",
+      "type": [
+        {
+          "id": 5,
+          "type": "Synthetic organization type 5"
+        }
+      ],
+      "is_global": true,
+      "countries": [],
+      "project_count": 2,
+      "is_creator": false,
+      "is_admin": false,
+      "is_member": false
+    },
+    {
+      "id": 36,
+      "principalName": "Synthetic organization 6",
+      "description": "Generated organization for isolated review.",
+      "logo": "/synthetic/checkpoint-image.svg",
+      "cover": "/synthetic/checkpoint-image.svg",
+      "type": [
+        {
+          "id": 6,
+          "type": "Synthetic organization type 6"
+        }
+      ],
+      "is_global": true,
+      "countries": [],
+      "project_count": 2,
+      "is_creator": false,
+      "is_admin": false,
+      "is_member": false
+    },
+    {
+      "id": 37,
+      "principalName": "Synthetic organization 7",
+      "description": "Generated organization for isolated review.",
+      "logo": "/synthetic/checkpoint-image.svg",
+      "cover": "/synthetic/checkpoint-image.svg",
+      "type": [
+        {
+          "id": 1,
+          "type": "Synthetic organization type 1"
+        }
+      ],
+      "is_global": true,
+      "countries": [],
+      "project_count": 2,
+      "is_creator": false,
+      "is_admin": false,
+      "is_member": false
+    },
+    {
+      "id": 38,
+      "principalName": "Synthetic organization 8",
+      "description": "Generated organization for isolated review.",
+      "logo": "/synthetic/checkpoint-image.svg",
+      "cover": "/synthetic/checkpoint-image.svg",
+      "type": [
+        {
+          "id": 2,
+          "type": "Synthetic organization type 2"
+        }
+      ],
+      "is_global": true,
+      "countries": [],
+      "project_count": 2,
+      "is_creator": false,
+      "is_admin": false,
+      "is_member": false
+    },
+    {
+      "id": 39,
+      "principalName": "Synthetic organization 9",
+      "description": "Generated organization for isolated review.",
+      "logo": "/synthetic/checkpoint-image.svg",
+      "cover": "/synthetic/checkpoint-image.svg",
+      "type": [
+        {
+          "id": 3,
+          "type": "Synthetic organization type 3"
+        }
+      ],
+      "is_global": true,
+      "countries": [],
+      "project_count": 2,
+      "is_creator": false,
+      "is_admin": false,
+      "is_member": false
+    },
+    {
+      "id": 40,
+      "principalName": "Synthetic organization 10",
+      "description": "Generated organization for isolated review.",
+      "logo": "/synthetic/checkpoint-image.svg",
+      "cover": "/synthetic/checkpoint-image.svg",
+      "type": [
+        {
+          "id": 4,
+          "type": "Synthetic organization type 4"
+        }
+      ],
+      "is_global": true,
+      "countries": [],
+      "project_count": 2,
+      "is_creator": false,
+      "is_admin": false,
+      "is_member": false
+    },
+    {
+      "id": 41,
+      "principalName": "Synthetic organization 11",
+      "description": "Generated organization for isolated review.",
+      "logo": "/synthetic/checkpoint-image.svg",
+      "cover": "/synthetic/checkpoint-image.svg",
+      "type": [
+        {
+          "id": 5,
+          "type": "Synthetic organization type 5"
+        }
+      ],
+      "is_global": true,
+      "countries": [],
+      "project_count": 2,
+      "is_creator": false,
+      "is_admin": false,
+      "is_member": false
+    },
+    {
+      "id": 42,
+      "principalName": "Synthetic organization 12",
+      "description": "Generated organization for isolated review.",
+      "logo": "/synthetic/checkpoint-image.svg",
+      "cover": "/synthetic/checkpoint-image.svg",
+      "type": [
+        {
+          "id": 6,
+          "type": "Synthetic organization type 6"
+        }
+      ],
+      "is_global": true,
+      "countries": [],
+      "project_count": 2,
+      "is_creator": false,
+      "is_admin": false,
+      "is_member": false
+    },
+    {
+      "id": 43,
+      "principalName": "Synthetic organization 13",
+      "description": "Generated organization for isolated review.",
+      "logo": "/synthetic/checkpoint-image.svg",
+      "cover": "/synthetic/checkpoint-image.svg",
+      "type": [
+        {
+          "id": 1,
+          "type": "Synthetic organization type 1"
+        }
+      ],
+      "is_global": true,
+      "countries": [],
+      "project_count": 2,
+      "is_creator": false,
+      "is_admin": false,
+      "is_member": false
+    },
+    {
+      "id": 44,
+      "principalName": "Synthetic organization 14",
+      "description": "Generated organization for isolated review.",
+      "logo": "/synthetic/checkpoint-image.svg",
+      "cover": "/synthetic/checkpoint-image.svg",
+      "type": [
+        {
+          "id": 2,
+          "type": "Synthetic organization type 2"
+        }
+      ],
+      "is_global": true,
+      "countries": [],
+      "project_count": 2,
+      "is_creator": false,
+      "is_admin": false,
+      "is_member": false
+    },
+    {
+      "id": 45,
+      "principalName": "Synthetic organization 15",
+      "description": "Generated organization for isolated review.",
+      "logo": "/synthetic/checkpoint-image.svg",
+      "cover": "/synthetic/checkpoint-image.svg",
+      "type": [
+        {
+          "id": 3,
+          "type": "Synthetic organization type 3"
+        }
+      ],
+      "is_global": true,
+      "countries": [],
+      "project_count": 2,
+      "is_creator": false,
+      "is_admin": false,
+      "is_member": false
+    },
+    {
+      "id": 46,
+      "principalName": "Synthetic organization 16",
+      "description": "Generated organization for isolated review.",
+      "logo": "/synthetic/checkpoint-image.svg",
+      "cover": "/synthetic/checkpoint-image.svg",
+      "type": [
+        {
+          "id": 4,
+          "type": "Synthetic organization type 4"
+        }
+      ],
+      "is_global": true,
+      "countries": [],
+      "project_count": 2,
+      "is_creator": false,
+      "is_admin": false,
+      "is_member": false
+    }
+  ],
+  "topics": [
+    {
+      "id": 1,
+      "topic": "Synthetic topic 1",
+      "project_count": 8
+    },
+    {
+      "id": 2,
+      "topic": "Synthetic topic 2",
+      "project_count": 8
+    },
+    {
+      "id": 3,
+      "topic": "Synthetic topic 3",
+      "project_count": 8
+    },
+    {
+      "id": 4,
+      "topic": "Synthetic topic 4",
+      "project_count": 8
+    },
+    {
+      "id": 5,
+      "topic": "Synthetic topic 5",
+      "project_count": 8
+    },
+    {
+      "id": 6,
+      "topic": "Synthetic topic 6",
+      "project_count": 8
+    },
+    {
+      "id": 7,
+      "topic": "Synthetic topic 7",
+      "project_count": 8
+    },
+    {
+      "id": 8,
+      "topic": "Synthetic topic 8",
+      "project_count": 8
+    },
+    {
+      "id": 9,
+      "topic": "Synthetic topic 9",
+      "project_count": 8
+    },
+    {
+      "id": 10,
+      "topic": "Synthetic topic 10",
+      "project_count": 8
+    },
+    {
+      "id": 11,
+      "topic": "Synthetic topic 11",
+      "project_count": 8
+    },
+    {
+      "id": 12,
+      "topic": "Synthetic topic 12",
+      "project_count": 8
+    },
+    {
+      "id": 13,
+      "topic": "Synthetic topic 13",
+      "project_count": 8
+    },
+    {
+      "id": 14,
+      "topic": "Synthetic topic 14",
+      "project_count": 8
+    },
+    {
+      "id": 15,
+      "topic": "Synthetic topic 15",
+      "project_count": 8
+    },
+    {
+      "id": 16,
+      "topic": "Synthetic topic 16",
+      "project_count": 8
+    },
+    {
+      "id": 17,
+      "topic": "Synthetic topic 17",
+      "project_count": 8
+    }
+  ],
+  "orgTypes": [
+    {
+      "id": 1,
+      "type": "Synthetic organization type 1"
+    },
+    {
+      "id": 2,
+      "type": "Synthetic organization type 2"
+    },
+    {
+      "id": 3,
+      "type": "Synthetic organization type 3"
+    },
+    {
+      "id": 4,
+      "type": "Synthetic organization type 4"
+    },
+    {
+      "id": 5,
+      "type": "Synthetic organization type 5"
+    },
+    {
+      "id": 6,
+      "type": "Synthetic organization type 6"
+    }
+  ],
+  "countries": [
+    {
+      "country": "ES",
+      "count": 4
+    },
+    {
+      "country": "PT",
+      "count": 4
+    }
+  ]
+}

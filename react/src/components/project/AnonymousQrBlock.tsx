@@ -150,7 +150,7 @@ export function AnonymousQrBlock({ projectId, projectName, token }: Props) {
               type="button"
               variant="ghost"
               size="sm"
-              className="text-destructive hover:text-destructive"
+              className="text-destructive-text hover:text-destructive-text"
               onClick={() => setConfirmOpen(true)}
             >
               <RefreshCw className="h-3.5 w-3.5 mr-1" />{t('regenerateLink')}

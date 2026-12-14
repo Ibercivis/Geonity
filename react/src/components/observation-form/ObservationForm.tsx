@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useForm } from 'react-hook-form'
 import { ArrowLeft, Loader2, MapPin } from 'lucide-react'
@@ -13,6 +13,7 @@ import { useIsMobile } from '@/hooks/use-is-mobile'
 import type { ObservationQuestion } from '@/types'
 import { AnswerTypeBadge, CoordinateInputs, ObservationField } from './fields'
 import { buildObservationFormData } from './build-form-data'
+import '@/styles/observation-capture.css'
 
 interface ObservationFormProps {
   fieldFormId: number
@@ -52,7 +53,12 @@ export function ObservationForm({
   const [mobileTab, setMobileTab] = useState<'form' | 'map'>('form')
   const [locating, setLocating] = useState(autoLocate && typeof navigator !== 'undefined' && 'geolocation' in navigator)
 
-  const { control, handleSubmit, register } = useForm<Record<string, unknown>>()
+  const { control, handleSubmit, register, formState: { errors } } = useForm<Record<string, unknown>>()
+  const submissionPending = useRef(false)
+
+  useEffect(() => {
+    submissionPending.current = isSubmitting
+  }, [isSubmitting])
 
   // Pre-fill with the device position. Silent on denial/timeout: the user can
   // still tap the map or type coordinates.
@@ -74,11 +80,20 @@ export function ObservationForm({
   }, [autoLocate])
 
   const submit = (answers: Record<string, unknown>) => {
+    // Validation is asynchronous: two clicks can finish before the pending prop renders.
+    if (isSubmitting || submissionPending.current) return
     if (!pickedLocation) {
       toast({ title: t('error'), description: t('selectLocation'), variant: 'destructive' })
       return
     }
-    onSubmit(buildObservationFormData(fieldFormId, questions, pickedLocation, answers))
+    const formData = buildObservationFormData(fieldFormId, questions, pickedLocation, answers)
+    submissionPending.current = true
+    try {
+      onSubmit(formData)
+    } catch (error) {
+      submissionPending.current = false
+      throw error
+    }
   }
 
   const handleLocationPick = (lon: number, lat: number) => {
@@ -92,9 +107,9 @@ export function ObservationForm({
   }
 
   const formHeader = (
-    <div className="flex items-center gap-2 px-4 py-3 border-b">
+    <div className="capture-header flex items-center gap-2 px-4 py-3 border-b">
       {onBack && (
-        <Button variant="ghost" size="icon" onClick={onBack}>
+        <Button variant="ghost" size="icon" onClick={onBack} aria-label={t('back')}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
       )}
@@ -104,14 +119,16 @@ export function ObservationForm({
   )
 
   const formBody = (
-    <div className="flex-1 min-h-0 overflow-y-auto p-4">
-      <form id="obs-form" onSubmit={handleSubmit(submit)} className="space-y-4">
+    <div className="capture-scroll flex-1 min-h-0 overflow-y-auto p-4">
+      <form id="obs-form" onSubmit={(event) => { void handleSubmit(submit)(event) }} className="space-y-4">
+        <section className="capture-location" aria-labelledby="capture-location-title">
+        <h3 id="capture-location-title">{t('exploreLocation')}</h3>
         <button
           type="button"
           onClick={() => isMobile && setMobileTab('map')}
           className="w-full text-left"
         >
-          <Alert variant={pickedLocation ? 'success' : 'default'} className="border-dashed">
+          <Alert role="status" variant={pickedLocation ? 'success' : 'default'} className="border-dashed">
             {locating && !pickedLocation ? <Loader2 className="h-4 w-4 animate-spin" /> : <MapPin className="h-4 w-4" />}
             <AlertDescription>
               {pickedLocation
@@ -121,24 +138,30 @@ export function ObservationForm({
           </Alert>
         </button>
 
-        {allowManualCoordinates && <CoordinateInputs location={pickedLocation} onChange={handleManualCoords} />}
+        {allowManualCoordinates && <CoordinateInputs location={pickedLocation} onChange={handleManualCoords} onInvalid={() => setPickedLocation(null)} />}
+        </section>
 
+        <section className="capture-questions" aria-labelledby="capture-data-title">
+        <h3 id="capture-data-title">{t('observationData')}</h3>
         {questions
           .slice()
           .sort((a, b) => a.order - b.order)
           .map((question) => {
             const label = resolveLocalized(question.question_text, lang)
             const helpText = question.question_help ? resolveLocalized(question.question_help, lang) : undefined
+            const fieldId = `capture-${fieldFormId}-${question.id}`
+            const error = errors[String(question.id)]
+            const description = [helpText ? `${fieldId}-help` : '', error ? `${fieldId}-error` : ''].filter(Boolean).join(' ') || undefined
             return (
-              <div key={question.id} className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <Label>
+              <div key={question.id} className="capture-question space-y-1" data-invalid={!!error || undefined}>
+                <div className="capture-question-heading">
+                  <Label id={`${fieldId}-label`} htmlFor={fieldId}>
                     {label}
-                    {question.mandatory && <span className="text-destructive ml-1">*</span>}
+                    {question.mandatory && <span className="text-destructive-text ml-1">*</span>}
                   </Label>
                   <AnswerTypeBadge type={question.answer_type} />
                 </div>
-                {helpText && <p className="text-xs text-muted-foreground">{helpText}</p>}
+                {helpText && <p id={`${fieldId}-help`} className="text-xs text-muted-foreground">{helpText}</p>}
                 <ObservationField
                   questionId={String(question.id)}
                   answerType={question.answer_type}
@@ -148,16 +171,19 @@ export function ObservationForm({
                   lang={lang}
                   control={control}
                   register={register}
+                  accessibility={{ id: fieldId, 'aria-labelledby': `${fieldId}-label`, 'aria-describedby': description, 'aria-invalid': !!error }}
                 />
+                {error && <p id={`${fieldId}-error`} className="capture-field-error">{error.type === 'required' ? t('required') : String(error.message || t('error'))}</p>}
               </div>
             )
           })}
+        </section>
       </form>
     </div>
   )
 
   const formFooter = (
-    <div className="p-4 border-t shrink-0 bg-background pb-[max(1rem,env(safe-area-inset-bottom))]">
+    <div className="capture-footer p-4 border-t shrink-0 bg-background pb-[max(1rem,env(safe-area-inset-bottom))]">
       <Button type="submit" form="obs-form" className="w-full" disabled={isSubmitting}>
         {isSubmitting ? t('loading') : t('submitObservation')}
       </Button>
@@ -166,6 +192,7 @@ export function ObservationForm({
 
   const mapPanel = (
     <ProjectMap
+      captureTools
       pickingMode
       pickingHint={pickedLocation ? t('tapToAdjust') : locating ? t('locating') : undefined}
       pickedLocation={pickedLocation}
@@ -176,7 +203,7 @@ export function ObservationForm({
 
   if (isMobile && mobileLayout === 'stacked') {
     return (
-      <div className="flex flex-col h-full">
+      <div className="observation-capture capture-stacked flex flex-col h-full min-h-0 overflow-hidden">
         {formHeader}
         <div className="relative h-[38dvh] shrink-0 border-b">
           {mapPanel}
@@ -189,9 +216,9 @@ export function ObservationForm({
 
   if (isMobile) {
     return (
-      <Tabs value={mobileTab} onValueChange={(v) => setMobileTab(v as 'form' | 'map')} className="flex flex-col h-full">
+      <Tabs value={mobileTab} onValueChange={(v) => setMobileTab(v as 'form' | 'map')} className="observation-capture flex flex-col h-full min-h-0 overflow-hidden">
         {formHeader}
-        <TabsList className="grid w-full grid-cols-2 rounded-none border-b shrink-0 h-11 bg-background p-0">
+        <TabsList className="observation-tabs grid w-full grid-cols-2 rounded-none border-b shrink-0 min-h-11 h-auto bg-background p-0">
           <TabsTrigger value="form" className="rounded-none h-full data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
             {t('form') !== 'form' ? t('form') : 'Form'}
           </TabsTrigger>
@@ -212,13 +239,13 @@ export function ObservationForm({
   }
 
   return (
-    <div className="flex h-full overflow-hidden">
-      <div className="w-96 shrink-0 flex flex-col border-r">
+    <div className="observation-capture capture-desktop flex h-full min-h-0 overflow-hidden">
+      <div className="capture-sidebar shrink-0 flex flex-col min-h-0 overflow-hidden border-r">
         {formHeader}
         {formBody}
         {formFooter}
       </div>
-      <div className="flex-1 relative">
+      <div className="capture-map flex-1 min-w-0 min-h-0 relative">
         {mapPanel}
       </div>
     </div>

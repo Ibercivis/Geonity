@@ -1,3 +1,4 @@
+import { stores } from '@/lib/mobile-promotion'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -61,7 +62,7 @@ export function RegisterPage() {
   ]
 
   const leftPanel = (
-    <div className="flex-1 bg-brand-dark text-white flex flex-col justify-between p-6 md:p-16">
+    <div className="auth-pitch flex-1 bg-brand-dark text-white flex flex-col justify-between p-6 md:p-16">
       <div>
         <div className="mb-6 md:mb-12">
           <img src={logoSrc} alt="Geonity" className="h-24 w-24 md:h-48 md:w-48 rounded-2xl md:rounded-3xl" />
@@ -95,7 +96,7 @@ export function RegisterPage() {
 
       <div className="mt-10 flex flex-col sm:flex-row gap-3">
         <a
-          href="https://play.google.com/store/apps/details?id=es.ibercivis.geonity"
+          href={stores.android}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center gap-3 px-4 py-3 rounded-lg bg-white/8 hover:bg-white/14 transition-colors flex-1"
@@ -124,9 +125,9 @@ export function RegisterPage() {
 
   if (registered) {
     return (
-      <div className="min-h-screen flex flex-col md:flex-row">
+      <div className="auth-page min-h-dvh flex flex-col md:flex-row">
         {leftPanel}
-        <div className="flex items-center justify-center p-8 md:w-[420px] shrink-0 bg-background">
+        <div className="auth-form flex items-center justify-center p-8 md:w-[420px] shrink-0 bg-background">
           <Card className="w-full max-w-sm border-0 shadow-none md:shadow md:border">
             <CardHeader className="text-center">
               <div className="flex justify-center mb-2">
@@ -147,10 +148,10 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row">
+    <div className="auth-page min-h-dvh flex flex-col md:flex-row">
       {leftPanel}
 
-      <div className="flex items-center justify-center p-8 md:w-[420px] shrink-0 bg-background">
+      <div className="auth-form flex items-center justify-center p-8 md:w-[420px] shrink-0 bg-background">
         <Card className="w-full max-w-sm border-0 shadow-none md:shadow md:border">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl">{t('register')}</CardTitle>
@@ -166,17 +167,17 @@ export function RegisterPage() {
               <div className="space-y-1">
                 <Label htmlFor="email">{t('email')}</Label>
                 <Input id="email" type="email" {...register('email')} />
-                {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
+                {errors.email && <p className="text-xs text-destructive-text">{errors.email.message}</p>}
               </div>
               <div className="space-y-1">
                 <Label htmlFor="password1">{t('password')}</Label>
                 <Input id="password1" type="password" {...register('password1')} />
-                {errors.password1 && <p className="text-xs text-destructive">{errors.password1.message}</p>}
+                {errors.password1 && <p className="text-xs text-destructive-text">{errors.password1.message}</p>}
               </div>
               <div className="space-y-1">
                 <Label htmlFor="password2">{t('confirmPassword')}</Label>
                 <Input id="password2" type="password" {...register('password2')} />
-                {errors.password2 && <p className="text-xs text-destructive">{errors.password2.message}</p>}
+                {errors.password2 && <p className="text-xs text-destructive-text">{errors.password2.message}</p>}
               </div>
 
               <ConsentCheckboxes

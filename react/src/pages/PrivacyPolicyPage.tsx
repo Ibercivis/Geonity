@@ -17,7 +17,7 @@ export function PrivacyPolicyPage() {
   const { t } = useTranslation()
 
   return (
-    <div className="h-full overflow-y-auto bg-background">
+    <div className="legal-page h-full overflow-y-auto bg-background">
       {/* Content */}
       <main className="max-w-3xl mx-auto px-4 md:px-6 py-8 md:py-12">
         <div className="mb-10">

@@ -1,32 +1,38 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, Layers } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ArrowRight } from '@/components/main/icons'
 import type { ManageSummary } from '@/api/home'
-
-export function ManageCard({ summary }: { summary?: ManageSummary }) {
+export function ManageCard({
+  summary,
+  loading = false,
+  error = false,
+}: {
+  summary?: ManageSummary
+  loading?: boolean
+  error?: boolean
+}) {
   const { t } = useTranslation()
+  const value = (n?: number) => (n === undefined ? (loading ? '…' : '—') : n.toLocaleString())
   return (
-    <div className="rounded-xl border bg-card p-4 space-y-3 shadow-sm">
-      <div className="flex items-center gap-3">
-        <div className="h-11 w-11 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
-          <Layers className="h-5 w-5" />
-        </div>
+    <section className="main-panel main-manage-shortcut">
+      <div className="main-shortcut-heading">
         <div>
-          <h2 className="font-semibold">{t('homeManageTitle')}</h2>
-          {summary && (
-            <p className="text-sm text-muted-foreground">
-              {t('homeActiveCount', { count: summary.active })} · {t('homeDraftCount', { count: summary.drafts })}
-            </p>
-          )}
+          <h2>{t('homeYourProjects')}</h2>
+        </div>
+
+      </div>
+      <div className="main-mini-stats" aria-busy={loading}>
+        <div className="main-mini-stat">
+          <strong>{value(summary?.active)}</strong>
+          <span>{t('mainActiveProjects')}</span>
+        </div>
+        <div className="main-mini-stat">
+          <strong>{value(summary?.drafts)}</strong>
+          <span>{t('manageTabDraft')}</span>
         </div>
       </div>
-      <p className="text-sm text-muted-foreground">{t('homeManageText')}</p>
-      <Button asChild variant="outline" className="w-full text-primary border-primary/40">
-        <Link to="/gestionar">
-          {t('homeGoManage')} <ArrowRight className="h-4 w-4 ml-1" />
-        </Link>
-      </Button>
-    </div>
+      {error && <p className="mt-3 text-xs text-muted-foreground">{t('mainMetricsUnavailable')}</p>}
+      <Link to="/gestionar" className="main-text-link home-manage-link">{t('homeManageLink')}<ArrowRight aria-hidden className="h-4 w-4" /></Link>
+    </section>
   )
 }

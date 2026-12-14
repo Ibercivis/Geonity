@@ -1,11 +1,17 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { BarChart3, Download, MoreHorizontal, UserPlus } from 'lucide-react'
+import { BarChart3, Download, MoreHorizontal, UserPlus, Pencil } from '@/components/main/icons'
 import { projectsApi } from '@/api/projects'
 import { Button } from '@/components/ui/button'
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub,
-  DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { ProjectStatsViewLazy } from '@/pages/StatsPagesLazy'
@@ -23,7 +29,7 @@ export function ProjectActionsMenu({ project }: { project: ManageProject }) {
   const [inviteOpen, setInviteOpen] = useState(false)
   const [statsOpen, setStatsOpen] = useState(false)
 
-  const hasData = !project.draft && project.observations > 0
+  const hasData = !project.draft && (project.observations ?? 0) > 0
 
   const download = async (format: (typeof FORMATS)[number]) => {
     try {
@@ -38,9 +44,10 @@ export function ProjectActionsMenu({ project }: { project: ManageProject }) {
       const status = (err as { response?: { status?: number } })?.response?.status
       toast({
         title: t('error'),
-        description: status === 404 || status === 400
-          ? t('downloadFormatUnsupported', { format: format.toUpperCase() })
-          : t('downloadFailed'),
+        description:
+          status === 404 || status === 400
+            ? t('downloadFormatUnsupported', { format: format.toUpperCase() })
+            : t('downloadFailed'),
         variant: 'destructive',
       })
     }
@@ -50,11 +57,22 @@ export function ProjectActionsMenu({ project }: { project: ManageProject }) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="icon" aria-label={t('manageMoreActions')} className="h-10 w-10 shrink-0">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t('manageMoreActions')}
+            className="h-9 w-9 shrink-0"
+          >
             <MoreHorizontal className="h-5 w-5" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuItem asChild>
+            <Link to={`/projects/${project.id}/edit`}>
+              <Pencil className="mr-2 h-4 w-4" />
+              {t('editProject')}
+            </Link>
+          </DropdownMenuItem>
           <DropdownMenuSub>
             <DropdownMenuSubTrigger disabled={!hasData}>
               <Download className="mr-2 h-4 w-4" />
@@ -62,7 +80,9 @@ export function ProjectActionsMenu({ project }: { project: ManageProject }) {
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
               {FORMATS.map((f) => (
-                <DropdownMenuItem key={f} onSelect={() => download(f)}>{f.toUpperCase()}</DropdownMenuItem>
+                <DropdownMenuItem key={f} onSelect={() => download(f)}>
+                  {f.toUpperCase()}
+                </DropdownMenuItem>
               ))}
             </DropdownMenuSubContent>
           </DropdownMenuSub>
@@ -90,7 +110,9 @@ export function ProjectActionsMenu({ project }: { project: ManageProject }) {
       <Dialog open={statsOpen} onOpenChange={setStatsOpen}>
         <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
           <DialogTitle className="sr-only">{t('stats')}</DialogTitle>
-          <DialogDescription className="sr-only">{resolveLocalized(project.name, lang)}</DialogDescription>
+          <DialogDescription className="sr-only">
+            {resolveLocalized(project.name, lang)}
+          </DialogDescription>
           {statsOpen && <ProjectStatsViewLazy projectId={project.id} />}
         </DialogContent>
       </Dialog>

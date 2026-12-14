@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -28,14 +28,22 @@ export function LocalizedField({
   onLangChange,
   hideLangTabs = false,
 }: LocalizedFieldProps) {
+  const fieldId = useId()
   const [localLang, setLocalLang] = useState<LocalizedLang>('default')
   const lang = activeLang ?? localLang
-  const setLang = (l: LocalizedLang) => { setLocalLang(l); onLangChange?.(l) }
+  const setLang = (l: LocalizedLang) => {
+    setLocalLang(l)
+    onLangChange?.(l)
+  }
 
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        {label && <Label className="text-sm shrink-0">{label}</Label>}
+        {label && (
+          <Label htmlFor={fieldId} className="text-sm shrink-0">
+            {label}
+          </Label>
+        )}
         {!hideLangTabs && (
           <Tabs value={lang} onValueChange={(v) => setLang(v as LocalizedLang)}>
             <TabsList className="h-6 p-0.5 gap-0 flex-wrap">
@@ -53,6 +61,8 @@ export function LocalizedField({
       </div>
       {multiline ? (
         <RichTextEditor
+          id={fieldId}
+          ariaLabel={label}
           value={value[lang] ?? ''}
           onChange={(v) => onChange(lang, v)}
           rows={rows}
@@ -60,6 +70,7 @@ export function LocalizedField({
         />
       ) : (
         <Input
+          id={fieldId}
           value={value[lang] ?? ''}
           onChange={(e) => onChange(lang, e.target.value)}
           placeholder={placeholder ?? `(${lang})`}

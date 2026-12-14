@@ -31,8 +31,10 @@ api.interceptors.response.use(
 
     // Show the actual server error message for everything else
     toast({
-      title: `Error ${status ?? ''}`,
-      description: getApiError(error),
+      title: status ? `${i18n.t('error')} ${status}` : i18n.t('error'),
+      description: !error.response || [502, 503, 504].includes(status)
+        ? i18n.t('apiUnavailable')
+        : getApiError(error),
       variant: 'destructive',
     })
 
