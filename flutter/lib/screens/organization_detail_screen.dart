@@ -1,33 +1,47 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import '../theme/app_icons.dart';
+import '../widgets/organization_content.dart';
+import '../models/organization.dart';
+import '../utils/multilingual_utils.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import '../l10n/app_localizations.dart';
 import '../models/project.dart';
 import '../services/organization_service.dart';
 import '../services/project_service.dart';
 import '../services/auth_service.dart';
-import '../widgets/project_card.dart';
-import 'project_detail_screen.dart';
 import 'create_organization_screen.dart';
 import 'manage_organization_admins_screen.dart';
 
 class OrganizationDetailScreen extends StatefulWidget {
   final int organizationId;
+  final OrganizationService? organizationService;
+  final ProjectService? projectService;
+  final Future<int?> Function()? userIdProvider;
 
-  const OrganizationDetailScreen({super.key, required this.organizationId});
+  const OrganizationDetailScreen({
+    super.key,
+    required this.organizationId,
+    this.organizationService,
+    this.projectService,
+    this.userIdProvider,
+  });
 
   @override
-  State<OrganizationDetailScreen> createState() => _OrganizationDetailScreenState();
+  State<OrganizationDetailScreen> createState() =>
+      _OrganizationDetailScreenState();
 }
 
 class _OrganizationDetailScreenState extends State<OrganizationDetailScreen> {
-  final _organizationService = OrganizationService();
-  final _projectService = ProjectService();
+  late final _organizationService =
+      widget.organizationService ?? OrganizationService();
+  late final _projectService = widget.projectService ?? ProjectService();
   final _authService = AuthService();
   Map<String, dynamic>? _orgData;
   List<Project> _projects = [];
   bool _isLoading = true;
   int? _userId;
+  Map<int, String> _types = {};
+  bool _busy = false;
 
   @override
   void initState() {
@@ -38,12 +52,26 @@ class _OrganizationDetailScreenState extends State<OrganizationDetailScreen> {
   Future<void> _loadOrganizationData() async {
     setState(() => _isLoading = true);
     try {
-      final userId = await _authService.getUserId();
-      final orgDetail = await _organizationService.getOrganizationDetail(widget.organizationId);
-      final projects = await _projectService.getProjectsByOrganization(widget.organizationId);
+      final results = await Future.wait([
+        widget.userIdProvider?.call() ?? _authService.getUserId(),
+        _organizationService.getOrganizationDetail(widget.organizationId),
+        _projectService.getProjectsByOrganization(
+          widget.organizationId,
+          throwOnError: true,
+        ),
+        _organizationService.getOrganizationTypes(),
+      ]);
+      final userId = results[0] as int?;
+      final orgDetail = results[1] as Map<String, dynamic>?;
+      final projects = results[2] as List<Project>;
 
       if (!mounted) return;
       setState(() {
+        _types = {
+          for (final row in results[3] as List<Map<String, dynamic>>)
+            if (row['id'] is int)
+              row['id'] as int: localizedText(row['type'] ?? row['name']),
+        };
         _userId = userId;
         _orgData = orgDetail;
         _projects = projects;
@@ -70,22 +98,28 @@ class _OrganizationDetailScreenState extends State<OrganizationDetailScreen> {
           ),
           TextButton(
             onPressed: () async {
-              final messenger = ScaffoldMessenger.of(context); // Usar context del widget, no del diálogo
+              final messenger = ScaffoldMessenger.of(
+                context,
+              ); // Usar context del widget, no del diálogo
               final navigator = Navigator.of(context);
 
               Navigator.pop(dialogContext); // Cerrar diálogo
-              final success = await _organizationService.leaveOrganization(widget.organizationId);
+              final success = await _organizationService.leaveOrganization(
+                widget.organizationId,
+              );
               if (!mounted) return;
 
               if (success) {
                 final msg = AppLocalizations.of(context)!.organizationLeft;
                 navigator.pop(true); // Volver a la pantalla anterior
-                messenger.showSnackBar(
-                  SnackBar(content: Text(msg)),
-                );
+                messenger.showSnackBar(SnackBar(content: Text(msg)));
               } else {
                 messenger.showSnackBar(
-                  SnackBar(content: Text(AppLocalizations.of(context)!.organizationLeaveError)),
+                  SnackBar(
+                    content: Text(
+                      AppLocalizations.of(context)!.organizationLeaveError,
+                    ),
+                  ),
                 );
               }
             },
@@ -120,14 +154,23 @@ class _OrganizationDetailScreenState extends State<OrganizationDetailScreen> {
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
+                icon: const Icon(AppIcons.expand),
                 value: selectedRole,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context)!.roleLabel,
                   border: const OutlineInputBorder(),
                 ),
                 items: [
-                  DropdownMenuItem(value: 'member', child: Text(AppLocalizations.of(context)!.roleMember)),
-                  DropdownMenuItem(value: 'administrator', child: Text(AppLocalizations.of(context)!.roleAdministrator)),
+                  DropdownMenuItem(
+                    value: 'member',
+                    child: Text(AppLocalizations.of(context)!.roleMember),
+                  ),
+                  DropdownMenuItem(
+                    value: 'administrator',
+                    child: Text(
+                      AppLocalizations.of(context)!.roleAdministrator,
+                    ),
+                  ),
                 ],
                 onChanged: (value) {
                   if (value != null) {
@@ -147,7 +190,11 @@ class _OrganizationDetailScreenState extends State<OrganizationDetailScreen> {
                 final email = emailController.text.trim();
                 if (email.isEmpty || !email.contains('@')) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(AppLocalizations.of(context)!.enterValidEmail)),
+                    SnackBar(
+                      content: Text(
+                        AppLocalizations.of(context)!.enterValidEmail,
+                      ),
+                    ),
                   );
                   return;
                 }
@@ -172,7 +219,7 @@ class _OrganizationDetailScreenState extends State<OrganizationDetailScreen> {
                       backgroundColor: result['success'] ? null : Colors.red,
                     ),
                   );
-                  
+
                   if (result['success']) {
                     _loadOrganizationData(); // Recargar datos
                   }
@@ -186,411 +233,253 @@ class _OrganizationDetailScreenState extends State<OrganizationDetailScreen> {
     ).then((_) => emailController.dispose());
   }
 
+  int? _id(dynamic value) => value is int
+      ? value
+      : value is Map && value['id'] is int
+      ? value['id'] as int
+      : null;
+  Set<int> _ids(dynamic value) =>
+      value is List ? value.map(_id).whereType<int>().toSet() : {};
+  String? get _role {
+    final data = _orgData;
+    if (data == null || _userId == null) return null;
+    final creator = data['is_creator'] is bool
+        ? data['is_creator'] == true
+        : _id(data['creator']) == _userId;
+    final admin = data['is_admin'] is bool
+        ? data['is_admin'] == true
+        : _ids(data['administrators']).contains(_userId);
+    final member = data['is_member'] is bool
+        ? data['is_member'] == true
+        : _ids(data['members']).contains(_userId);
+    return creator
+        ? 'creator'
+        : admin
+        ? 'administrator'
+        : member
+        ? 'member'
+        : null;
+  }
+
+  Future<void> _edit() async {
+    if (!['creator', 'administrator'].contains(_role)) return;
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            CreateOrganizationScreen(organizationId: widget.organizationId),
+      ),
+    );
+    if (mounted && result == true) _loadOrganizationData();
+  }
+
+  Future<void> _manage() async {
+    if (!['creator', 'administrator'].contains(_role)) return;
+    final l = AppLocalizations.of(context)!;
+    final creatorId = _id(_orgData?['creator']);
+    final admins = _orgData?['administrators'];
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ManageOrganizationAdminsScreen(
+          organizationId: widget.organizationId,
+          creator: creatorId == null
+              ? null
+              : {'id': creatorId, 'username': l.creator},
+          administrators: admins is! List
+              ? null
+              : [
+                  for (final admin in admins)
+                    if (_id(admin) != null)
+                      {
+                        'id': _id(admin),
+                        'username': admin is Map
+                            ? (admin['name'] ??
+                                  admin['username'] ??
+                                  l.roleAdministrator)
+                            : l.roleAdministrator,
+                      },
+                ],
+        ),
+      ),
+    );
+    if (mounted && result == true) _loadOrganizationData();
+  }
+
+  Future<void> _delete() async {
+    if (_role != 'creator' || _busy) return;
+    final l = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.deleteOrganizationQuestion),
+        content: Text(l.deleteOrganizationConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l.delete),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+    setState(() => _busy = true);
+    final success = await _organizationService.deleteOrganization(
+      widget.organizationId,
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          success ? l.organizationDeleted : l.organizationDeleteError,
+        ),
+      ),
+    );
+    if (success) Navigator.pop(context, true);
+  }
+
+  Future<void> _options() async {
+    if (_busy || _role == null) return;
+    final l = AppLocalizations.of(context)!;
+    final admin = ['creator', 'administrator'].contains(_role);
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (admin) ...[
+              ListTile(
+                leading: const Icon(AppIcons.edit),
+                title: Text(l.editOrganizationTitle),
+                onTap: () => Navigator.pop(context, 'edit'),
+              ),
+              ListTile(
+                leading: const Icon(AppIcons.admin),
+                title: Text(l.adminAndInvitationsTitle),
+                onTap: () => Navigator.pop(context, 'manage'),
+              ),
+              ListTile(
+                leading: const Icon(AppIcons.inviteUsers),
+                title: Text(l.inviteMember),
+                onTap: () => Navigator.pop(context, 'invite'),
+              ),
+            ],
+            if (_role != 'creator')
+              ListTile(
+                leading: const Icon(AppIcons.logout),
+                title: Text(l.leave),
+                onTap: () => Navigator.pop(context, 'leave'),
+              ),
+            if (_role == 'creator')
+              ListTile(
+                leading: const Icon(AppIcons.delete),
+                title: Text(l.delete),
+                onTap: () => Navigator.pop(context, 'delete'),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted) return;
+    switch (action) {
+      case 'edit':
+        await _edit();
+      case 'manage':
+        await _manage();
+      case 'invite':
+        _showInviteDialog();
+      case 'leave':
+        _showLeaveOrganizationDialog();
+      case 'delete':
+        await _delete();
+    }
+  }
+
+  Future<void> _openLink(Uri uri) async {
+    try {
+      if (await launchUrl(uri, mode: LaunchMode.externalApplication)) return;
+    } catch (_) {}
+    if (mounted)
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.error)),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
-    }
-
-    if (_orgData == null) {
+    final l = AppLocalizations.of(context)!;
+    if (_isLoading)
       return Scaffold(
-        appBar: AppBar(title: Text(AppLocalizations.of(context)!.error)),
-        body: Center(child: Text(AppLocalizations.of(context)!.errorLoadingOrganization)),
+        appBar: AppBar(title: Text(l.navOrganizations)),
+        body: const Center(child: CircularProgressIndicator()),
       );
-    }
-
-    final String principalName = _orgData!['principalName'] ?? '';
-    final String? cover = _orgData!['cover'];
-    final String? logo = _orgData!['logo'];
-    final String? description = _orgData!['description'];
-    final int projectCount = _projects.length;
-    
-    // Obtener creator, administrators y members
-    final int? creatorId = _orgData!['creator'];
-    final List<dynamic> administrators = _orgData!['administrators'] ?? [];
-    final List<dynamic> members = _orgData!['members'] ?? [];
-    
-    // Calcular total de miembros: administrators + members
-    final int totalMembers = administrators.length + members.length;
-    
-    // Determinar rol del usuario actual
-    String? userRole;
-    if (_userId != null) {
-      if (_userId == creatorId) {
-        userRole = 'creator';
-      } else if (administrators.contains(_userId)) {
-        userRole = 'administrator';
-      } else if (members.contains(_userId)) {
-        userRole = 'member';
-      }
-    }
-    
-    // Verificar permisos
-    final bool canEdit = userRole == 'creator' || userRole == 'administrator';
-    final bool canLeave = userRole == 'administrator' || userRole == 'member'; // Solo admins y members (no creators)
-    final bool hasRole = userRole != null;
-
+    if (_orgData == null)
+      return Scaffold(
+        appBar: AppBar(title: Text(l.navOrganizations)),
+        body: Center(
+          child: TextButton(
+            onPressed: _loadOrganizationData,
+            child: Text(l.retry),
+          ),
+        ),
+      );
+    final org = Organization.fromJson(_orgData!);
+    // Count the server's member list, never infer membership from local roles.
+    final memberIds = _ids(_orgData!['members']);
+    final role = _role;
     return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          // Header con cover y logo
-          SliverAppBar(
-            expandedHeight: 300,
-            pinned: true,
-            automaticallyImplyLeading: false,
-            actions: [
-              // Botón editar (si es admin o creador)
-              if (canEdit)
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: CircleAvatar(
-                    backgroundColor: Colors.blue[100],
-                    child: IconButton(
-                      icon: const Icon(Icons.edit, color: Colors.blue, size: 20),
-                      onPressed: () async {
-                        final result = await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => CreateOrganizationScreen(
-                              organizationId: widget.organizationId,
-                            ),
-                          ),
-                        );
-                        
-                        if (result == true) {
-                          _loadOrganizationData();
-                        }
-                      },
-                    ),
-                  ),
-                ),
-              // Botón gestionar miembros (si es admin o creador)
-              if (canEdit)
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: CircleAvatar(
-                    backgroundColor: Colors.purple[100],
-                    child: IconButton(
-                      icon: const Icon(Icons.group_add, color: Colors.purple, size: 20),
-                      onPressed: () async {
-                        Map<String, dynamic>? creatorData;
-                        if (creatorId != null) {
-                          creatorData = {'id': creatorId, 'username': AppLocalizations.of(context)!.creator};
-                        }
-
-                        final List<dynamic> admins = _orgData!['administrators'] ?? [];
-                        final List<Map<String, dynamic>>? administratorsData = admins.isNotEmpty
-                            ? admins.map((id) => {'id': id, 'username': 'Admin $id'} as Map<String, dynamic>).toList()
-                            : null;
-
-                        final result = await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => ManageOrganizationAdminsScreen(
-                              organizationId: widget.organizationId,
-                              creator: creatorData,
-                              administrators: administratorsData,
-                            ),
-                          ),
-                        );
-                        
-                        if (result == true) {
-                          _loadOrganizationData();
-                        }
-                      },
-                    ),
-                  ),
-                ),
-              // Botón borrar (si es creador)
-              if (userRole == 'creator')
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: CircleAvatar(
-                    backgroundColor: Colors.red[100],
-                    child: IconButton(
-                      icon: const Icon(Icons.delete, color: Colors.red, size: 20),
-                      onPressed: () {
-                        showDialog(
-                          context: context,
-                          builder: (context) => AlertDialog(
-                            title: Text(AppLocalizations.of(context)!.deleteOrganizationQuestion),
-                            content: Text(AppLocalizations.of(context)!.deleteOrganizationConfirm),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(context),
-                                child: Text(AppLocalizations.of(context)!.cancel),
-                              ),
-                              TextButton(
-                                onPressed: () async {
-                                  final navigator = Navigator.of(context);
-                                  final scaffoldMessenger = ScaffoldMessenger.of(context);
-
-                                  navigator.pop();
-
-                                  showDialog(
-                                    context: context,
-                                    barrierDismissible: false,
-                                    builder: (loadingContext) => const Center(
-                                      child: CircularProgressIndicator(),
-                                    ),
-                                  );
-
-                                  final success = await _organizationService.deleteOrganization(widget.organizationId);
-
-                                  if (!mounted) return;
-
-                                  navigator.pop();
-
-                                  if (success) {
-                                    scaffoldMessenger.showSnackBar(
-                                      SnackBar(content: Text(AppLocalizations.of(context)!.organizationDeleted)),
-                                    );
-                                    navigator.pop(true);
-                                  } else {
-                                    scaffoldMessenger.showSnackBar(
-                                      SnackBar(content: Text(AppLocalizations.of(context)!.organizationDeleteError)),
-                                    );
-                                  }
-                                },
-                                child: Text(AppLocalizations.of(context)!.delete, style: const TextStyle(color: Colors.red)),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-            ],
-            flexibleSpace: FlexibleSpaceBar(
-              background: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  // Cover image
-                  Container(
-                    height: 200,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.teal.shade700,
-                          Colors.teal.shade500,
-                        ],
-                      ),
-                    ),
-                    child: cover != null
-                        ? CachedNetworkImage(
-                            imageUrl: cover,
-                            fit: BoxFit.cover,
-                            width: double.infinity,
-                            errorWidget: (context, url, error) => Container(),
-                          )
-                        : null,
-                  ),
-                  // Título sobre el cover
-                  Positioned(
-                    top: 70,
-                    left: 0,
-                    right: 0,
-                    child: Center(
-                      child: Text(
-                        principalName,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          shadows: [
-                            Shadow(
-                              blurRadius: 4.0,
-                              color: Colors.black54,
-                              offset: Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ),
-                  // Logo circular
-                  Positioned(
-                    top: 200 - 70,
-                    left: 0,
-                    right: 0,
-                    child: Center(
-                      child: Container(
-                        width: 140,
-                        height: 140,
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Theme.of(context).colorScheme.surface,
-                        ),
-                        child: ClipOval(
-                          child: logo != null
-                              ? CachedNetworkImage(
-                                  imageUrl: logo,
-                                  width: 132,
-                                  height: 132,
-                                  fit: BoxFit.cover,
-                                  errorWidget: (context, url, error) => Container(
-                                    color: Theme.of(context).colorScheme.surfaceContainerLow,
-                                    child: const Icon(Icons.business, size: 60),
-                                  ),
-                                )
-                              : Container(
-                                  color: Theme.of(context).colorScheme.surfaceContainerLow,
-                                  child: const Icon(Icons.business, size: 60),
-                                ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+      body: Stack(
+        children: [
+          OrganizationProfileContent(
+            organization: org,
+            projects: _projects,
+            types: org.typeNames.isNotEmpty
+                ? org.typeNames.join(' · ')
+                : org.typeIds
+                      .map((id) => _types[id])
+                      .whereType<String>()
+                      .join(' · '),
+            memberCount: _orgData!['members'] is List ? memberIds.length : null,
+            members: {
+              for (final row
+                  in _orgData!['members'] is List
+                      ? _orgData!['members'] as List
+                      : const [])
+                if (_id(row) case final int id)
+                  id:
+                      row is Map &&
+                          row['name'] is String &&
+                          (row['name'] as String).trim().isNotEmpty
+                      ? (row['name'] as String).trim()
+                      : '#$id',
+            },
+            role: role == 'creator'
+                ? l.organizationRoleCreator
+                : role == 'administrator'
+                ? l.organizationRoleAdministrator
+                : role == 'member'
+                ? l.organizationRoleMember
+                : null,
+            website: _orgData!['url'] as String?,
+            email: _orgData!['contactMail'] as String?,
+            onBack: () => Navigator.maybePop(context),
+            onOptions: role == null || _busy ? null : _options,
+            onLink: _openLink,
           ),
-
-          // Espacio para el logo
-          const SliverToBoxAdapter(child: SizedBox(height: 80)),
-
-          // Estadísticas
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  Column(
-                    children: [
-                      Text(
-                        '$projectCount',
-                        style: const TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        AppLocalizations.of(context)!.projectsLabel,
-                        style: const TextStyle(fontSize: 16),
-                      ),
-                    ],
-                  ),
-                  Column(
-                    children: [
-                      Text(
-                        '$totalMembers',
-                        style: const TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        AppLocalizations.of(context)!.membersLabel,
-                        style: const TextStyle(fontSize: 16),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+          if (_busy)
+            const Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: SafeArea(child: LinearProgressIndicator()),
             ),
-          ),
-
-          // Rol del usuario
-          if (hasRole)
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 8),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: userRole == 'creator'
-                        ? Theme.of(context).colorScheme.secondaryContainer
-                        : userRole == 'administrator'
-                            ? Theme.of(context).colorScheme.primaryContainer
-                            : Theme.of(context).colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        userRole == 'creator'
-                            ? Icons.stars
-                            : userRole == 'administrator'
-                                ? Icons.admin_panel_settings
-                                : Icons.person,
-                        size: 18,
-                        color: userRole == 'creator'
-                            ? Theme.of(context).colorScheme.onSecondaryContainer
-                            : userRole == 'administrator'
-                                ? Theme.of(context).colorScheme.onPrimaryContainer
-                                : Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        userRole == 'creator'
-                            ? AppLocalizations.of(context)!.organizationRoleCreator
-                            : userRole == 'administrator'
-                                ? AppLocalizations.of(context)!.organizationRoleAdministrator
-                                : AppLocalizations.of(context)!.organizationRoleMember,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: userRole == 'creator'
-                              ? Theme.of(context).colorScheme.onSecondaryContainer
-                              : userRole == 'administrator'
-                                  ? Theme.of(context).colorScheme.onPrimaryContainer
-                                  : Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
-          // Descripción
-          if (description != null && description.isNotEmpty)
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                child: HtmlWidget(
-                  description,
-                  textStyle: const TextStyle(fontSize: 16),
-                ),
-              ),
-            ),
-
-          // Título de proyectos
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 32, 24, 16),
-              child: Text(
-                AppLocalizations.of(context)!.projectsLabel,
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ),
-
-          // Lista de proyectos
-          SliverList(
-            delegate: SliverChildBuilderDelegate(
-              (context, index) {
-                final project = _projects[index];
-                return ProjectCard(project: project);
-              },
-              childCount: _projects.length,
-            ),
-          ),
-
-          const SliverToBoxAdapter(child: SizedBox(height: 32)),
         ],
       ),
     );

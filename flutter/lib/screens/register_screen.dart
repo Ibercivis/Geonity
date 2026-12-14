@@ -1,3 +1,5 @@
+import '../theme/screen_insets.dart';
+import '../theme/app_icons.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -42,7 +44,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Future<void> _handleRegister() async {
     if (!_formKey.currentState!.validate()) return;
     if (!_termsAccepted) {
-      setState(() => _termsError = AppLocalizations.of(context)!.registerTermsRequired);
+      setState(
+        () => _termsError = AppLocalizations.of(context)!.registerTermsRequired,
+      );
       return;
     }
     setState(() {
@@ -62,9 +66,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (error == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            AppLocalizations.of(context)!.registerCheckEmail,
-          ),
+          content: Text(AppLocalizations.of(context)!.registerCheckEmail),
           backgroundColor: Colors.green,
         ),
       );
@@ -85,7 +87,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+            padding: const ScreenInsets.symmetric(horizontal: 32, vertical: 24),
             child: Form(
               key: _formKey,
               child: Column(
@@ -131,9 +133,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     decoration: InputDecoration(
                       labelText: l10n.loginEmailLabel,
                       hintText: l10n.registerEmailHint,
-                      prefixIcon: const Icon(Icons.email_outlined),
+                      prefixIcon: const Icon(AppIcons.email),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                       filled: true,
                     ),
@@ -142,7 +144,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         return AppLocalizations.of(context)!.loginEmailRequired;
                       }
                       if (!value.contains('@')) {
-                        return AppLocalizations.of(context)!.registerEmailInvalid;
+                        return AppLocalizations.of(
+                          context,
+                        )!.registerEmailInvalid;
                       }
                       return null;
                     },
@@ -155,28 +159,32 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     obscureText: _obscurePassword1,
                     decoration: InputDecoration(
                       labelText: l10n.registerPasswordLabel,
-                      prefixIcon: const Icon(Icons.lock_outline),
+                      prefixIcon: const Icon(AppIcons.privateProject),
                       suffixIcon: IconButton(
                         icon: Icon(
                           _obscurePassword1
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
+                              ? AppIcons.passwordVisible
+                              : AppIcons.passwordHidden,
                         ),
                         onPressed: () => setState(
                           () => _obscurePassword1 = !_obscurePassword1,
                         ),
                       ),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                       filled: true,
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return AppLocalizations.of(context)!.registerPasswordRequired;
+                        return AppLocalizations.of(
+                          context,
+                        )!.registerPasswordRequired;
                       }
                       if (value.length < 8) {
-                        return AppLocalizations.of(context)!.registerPasswordMinLength;
+                        return AppLocalizations.of(
+                          context,
+                        )!.registerPasswordMinLength;
                       }
                       return null;
                     },
@@ -189,28 +197,32 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     obscureText: _obscurePassword2,
                     decoration: InputDecoration(
                       labelText: l10n.registerPasswordRepeatLabel,
-                      prefixIcon: const Icon(Icons.lock_outline),
+                      prefixIcon: const Icon(AppIcons.privateProject),
                       suffixIcon: IconButton(
                         icon: Icon(
                           _obscurePassword2
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
+                              ? AppIcons.passwordVisible
+                              : AppIcons.passwordHidden,
                         ),
                         onPressed: () => setState(
                           () => _obscurePassword2 = !_obscurePassword2,
                         ),
                       ),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                       filled: true,
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return AppLocalizations.of(context)!.registerPasswordRepeatRequired;
+                        return AppLocalizations.of(
+                          context,
+                        )!.registerPasswordRepeatRequired;
                       }
                       if (value != _password1Controller.text) {
-                        return AppLocalizations.of(context)!.registerPasswordMismatch;
+                        return AppLocalizations.of(
+                          context,
+                        )!.registerPasswordMismatch;
                       }
                       return null;
                     },
@@ -242,7 +254,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                       decoration: TextDecoration.underline,
                                     ),
                                     recognizer: TapGestureRecognizer()
-                                      ..onTap = () => _openUrl('${AppConfig.baseUrl}/terms'),
+                                      ..onTap = () => _openUrl(
+                                        '${AppConfig.baseUrl}/terms',
+                                      ),
                                   ),
                                   const TextSpan(text: '& '),
                                   TextSpan(
@@ -252,7 +266,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                       decoration: TextDecoration.underline,
                                     ),
                                     recognizer: TapGestureRecognizer()
-                                      ..onTap = () => _openUrl('${AppConfig.baseUrl}/privacy-policy'),
+                                      ..onTap = () => _openUrl(
+                                        '${AppConfig.baseUrl}/privacy-policy',
+                                      ),
                                   ),
                                 ],
                               ),
@@ -281,10 +297,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     child: ElevatedButton(
                       onPressed: _isLoading ? null : _handleRegister,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF2B4CE0),
+                        backgroundColor: colorScheme.primary,
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(8),
                         ),
                         elevation: 0,
                       ),

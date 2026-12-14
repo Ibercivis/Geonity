@@ -1,3 +1,4 @@
+import '../theme/app_icons.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -31,6 +32,8 @@ class _AudioRecorderFieldState extends State<AudioRecorderField> {
   final AudioRecorder _recorder = AudioRecorder();
   File? _file;
   bool _isRecording = false;
+  bool _starting = false;
+  bool _stopping = false;
   Duration _elapsed = Duration.zero;
   Timer? _timer;
   String? _error;
@@ -49,13 +52,18 @@ class _AudioRecorderFieldState extends State<AudioRecorderField> {
   }
 
   Future<void> _start() async {
+    if (_starting || _isRecording || !mounted) return;
+    _starting = true;
     setState(() => _error = null);
     try {
       if (!await _recorder.hasPermission()) {
+        if (!mounted) return;
         setState(() => _error = 'Permiso de micrófono denegado');
         return;
       }
+      if (!mounted) return;
       final dir = await getTemporaryDirectory();
+      if (!mounted) return;
       final path = p.join(
         dir.path,
         'audio_${widget.questionId}_${DateTime.now().millisecondsSinceEpoch}.flac',
@@ -68,6 +76,7 @@ class _AudioRecorderFieldState extends State<AudioRecorderField> {
         ),
         path: path,
       );
+      if (!mounted) return;
       setState(() {
         _isRecording = true;
         _elapsed = Duration.zero;
@@ -84,11 +93,15 @@ class _AudioRecorderFieldState extends State<AudioRecorderField> {
         }
       });
     } catch (e) {
-      setState(() => _error = 'Error al iniciar grabación: $e');
+      if (mounted) setState(() => _error = 'No se pudo iniciar la grabación.');
+    } finally {
+      _starting = false;
     }
   }
 
   Future<void> _stop() async {
+    if (_stopping || !_isRecording || !mounted) return;
+    _stopping = true;
     _timer?.cancel();
     _timer = null;
     try {
@@ -108,9 +121,11 @@ class _AudioRecorderFieldState extends State<AudioRecorderField> {
       if (mounted) {
         setState(() {
           _isRecording = false;
-          _error = 'Error al detener: $e';
+          _error = 'No se pudo detener la grabación.';
         });
       }
+    } finally {
+      _stopping = false;
     }
   }
 
@@ -121,7 +136,9 @@ class _AudioRecorderFieldState extends State<AudioRecorderField> {
     if (f != null) {
       try {
         if (await f.exists()) await f.delete();
-      } catch (_) {/* ignore */}
+      } catch (_) {
+        /* ignore */
+      }
     }
   }
 
@@ -129,8 +146,10 @@ class _AudioRecorderFieldState extends State<AudioRecorderField> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final maxSecs = widget.maxDurationSeconds;
-    final progress =
-        (_elapsed.inMilliseconds / (maxSecs * 1000)).clamp(0.0, 1.0);
+    final progress = (_elapsed.inMilliseconds / (maxSecs * 1000)).clamp(
+      0.0,
+      1.0,
+    );
     final secsLabel =
         '${_elapsed.inSeconds.toString().padLeft(1, '0')}:${(_elapsed.inMilliseconds % 1000 ~/ 100)}';
 
@@ -140,7 +159,7 @@ class _AudioRecorderFieldState extends State<AudioRecorderField> {
         children: [
           Row(
             children: [
-              Icon(Icons.fiber_manual_record, color: Colors.red, size: 18),
+              Icon(AppIcons.record, color: Colors.red, size: 18),
               const SizedBox(width: 8),
               Text('Grabando  $secsLabel / 0:$maxSecs'),
             ],
@@ -150,7 +169,7 @@ class _AudioRecorderFieldState extends State<AudioRecorderField> {
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: _stop,
-            icon: const Icon(Icons.stop),
+            icon: const Icon(AppIcons.stop),
             label: const Text('Detener'),
           ),
         ],
@@ -168,7 +187,7 @@ class _AudioRecorderFieldState extends State<AudioRecorderField> {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: _start,
-                  icon: const Icon(Icons.mic),
+                  icon: const Icon(AppIcons.microphone),
                   label: const Text('Re-grabar'),
                 ),
               ),
@@ -176,15 +195,17 @@ class _AudioRecorderFieldState extends State<AudioRecorderField> {
               IconButton(
                 tooltip: 'Eliminar',
                 onPressed: _delete,
-                icon: Icon(Icons.delete_outline, color: colorScheme.error),
+                icon: Icon(AppIcons.delete, color: colorScheme.error),
               ),
             ],
           ),
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(_error!,
-                  style: TextStyle(color: colorScheme.error, fontSize: 12)),
+              child: Text(
+                _error!,
+                style: TextStyle(color: colorScheme.error, fontSize: 12),
+              ),
             ),
         ],
       );
@@ -195,7 +216,7 @@ class _AudioRecorderFieldState extends State<AudioRecorderField> {
       children: [
         OutlinedButton.icon(
           onPressed: _start,
-          icon: const Icon(Icons.mic),
+          icon: const Icon(AppIcons.microphone),
           label: Text('Grabar audio (máx ${widget.maxDurationSeconds}s)'),
           style: OutlinedButton.styleFrom(
             padding: const EdgeInsets.symmetric(vertical: 14),
@@ -204,8 +225,10 @@ class _AudioRecorderFieldState extends State<AudioRecorderField> {
         if (_error != null)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text(_error!,
-                style: TextStyle(color: colorScheme.error, fontSize: 12)),
+            child: Text(
+              _error!,
+              style: TextStyle(color: colorScheme.error, fontSize: 12),
+            ),
           ),
       ],
     );

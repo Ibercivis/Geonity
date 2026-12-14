@@ -1,10 +1,11 @@
+import '../theme/screen_insets.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../config/app_config.dart';
 import '../l10n/app_localizations.dart';
 import '../services/auth_service.dart';
-import 'home_screen.dart';
+import 'project_link_resume_screen.dart';
 
 class ConsentScreen extends StatefulWidget {
   const ConsentScreen({super.key});
@@ -27,7 +28,7 @@ class _ConsentScreenState extends State<ConsentScreen> {
 
     if (error == null) {
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const HomeScreen()),
+        MaterialPageRoute(builder: (_) => const ProjectLinkResumeScreen()),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -57,7 +58,10 @@ class _ConsentScreenState extends State<ConsentScreen> {
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
+              padding: const ScreenInsets.symmetric(
+                horizontal: 32,
+                vertical: 40,
+              ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -105,7 +109,8 @@ class _ConsentScreenState extends State<ConsentScreen> {
                               decoration: TextDecoration.underline,
                             ),
                             recognizer: TapGestureRecognizer()
-                              ..onTap = () => _openUrl('${AppConfig.baseUrl}/terms'),
+                              ..onTap = () =>
+                                  _openUrl('${AppConfig.baseUrl}/terms'),
                           ),
                           const TextSpan(text: '  ·  '),
                           TextSpan(
@@ -116,7 +121,9 @@ class _ConsentScreenState extends State<ConsentScreen> {
                               decoration: TextDecoration.underline,
                             ),
                             recognizer: TapGestureRecognizer()
-                              ..onTap = () => _openUrl('${AppConfig.baseUrl}/privacy-policy'),
+                              ..onTap = () => _openUrl(
+                                '${AppConfig.baseUrl}/privacy-policy',
+                              ),
                           ),
                         ],
                       ),

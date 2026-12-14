@@ -12,41 +12,90 @@ import 'auth_service.dart';
 class OrganizationService {
   static String get baseUrl => '${AppConfig.apiUrl}/organization/';
   final _authService = AuthService();
+  final http.Client? _client;
+  OrganizationService({http.Client? client}) : _client = client;
+
+  Future<http.Response> _get(Uri uri) async {
+    final headers = await _authService.getHeaders();
+    return await (_client?.get(uri, headers: headers) ??
+            http.get(uri, headers: headers))
+        .timeout(const Duration(seconds: 15));
+  }
 
   String? lastError;
+  Map<String, String> lastFieldErrors = {};
 
-  Future<List<Organization>> getOrganizations() async {
+  void _readErrors(http.Response response) {
+    lastError = parseServerError(response.body);
+    lastFieldErrors = {};
     try {
-      final response = await http.get(
-        Uri.parse(baseUrl),
-        headers: await _authService.getHeaders(),
-      );
+      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      if (body is Map) {
+        lastFieldErrors = {
+          for (final entry in body.entries)
+            entry.key.toString(): entry.value is List
+                ? (entry.value as List).join(' ')
+                : entry.value.toString(),
+        };
+      }
+    } catch (_) {
+      /* The generic error already handles non-JSON responses. */
+    }
+  }
 
-      debugPrint('Organizations response status: ${response.statusCode}');
-
-      if (response.statusCode == 401) {
+  Future<List<Organization>> _readDirectory(String path) async {
+    var uri = Uri.parse(path);
+    final origin = uri.origin;
+    final visited = <Uri>{};
+    final organizations = <int, Organization>{};
+    while (visited.add(uri)) {
+      final response = await _get(uri);
+      if (response.statusCode == 401)
         unawaited(_authService.handleUnauthorized());
-        return [];
+      if (response.statusCode != 200)
+        throw HttpException('Organizations: ${response.statusCode}');
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      final rows = decoded is List ? decoded : decoded['results'];
+      if (rows is! List)
+        throw const FormatException('Invalid organizations response');
+      for (final row in rows) {
+        final organization = Organization.fromJson(
+          Map<String, dynamic>.from(row as Map),
+        );
+        organizations[organization.id] = organization;
       }
-      if (response.statusCode == 200) {
-        final List<dynamic> data = jsonDecode(response.body);
-        return data.map((json) => Organization.fromJson(json)).toList();
+      final next = decoded is Map ? decoded['next'] : null;
+      if (next is! String || next.isEmpty) return organizations.values.toList();
+      final nextUri = uri.resolve(next);
+      if (nextUri.origin != origin ||
+          !nextUri.path.startsWith(Uri.parse(baseUrl).path)) {
+        throw const FormatException('Unsafe pagination destination');
       }
-      return [];
-    } catch (e) {
-      debugPrint('Error fetching organizations: $e');
+      uri = nextUri;
+    }
+    throw const FormatException('Repeated organization pagination');
+  }
+
+  Future<List<Organization>> getOrganizations({
+    bool throwOnError = false,
+  }) async {
+    try {
+      return await _readDirectory(baseUrl);
+    } catch (error) {
+      if (throwOnError) rethrow;
+      debugPrint('Organizations unavailable: ${error.runtimeType}');
       return [];
     }
   }
 
   Future<List<Map<String, dynamic>>> getOrganizationTypes() async {
     try {
-      final response = await http.get(
-        Uri.parse('${baseUrl}type/'),
-        headers: await _authService.getHeaders(),
-      );
+      final response = await _get(Uri.parse('${baseUrl}type/'));
       if (response.statusCode == 200) {
-        final List<dynamic> data = jsonDecode(response.body);
+        final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+        final List<dynamic> data = decoded is List
+            ? decoded
+            : decoded['results'];
         return data.cast<Map<String, dynamic>>();
       }
       return [];
@@ -56,7 +105,9 @@ class OrganizationService {
     }
   }
 
-  Future<Map<String, dynamic>?> getOrganizationDetailRaw(int organizationId) async {
+  Future<Map<String, dynamic>?> getOrganizationDetailRaw(
+    int organizationId,
+  ) async {
     try {
       final response = await http.get(
         Uri.parse('$baseUrl$organizationId/?raw=true'),
@@ -84,11 +135,16 @@ class OrganizationService {
     File? logo,
     File? cover,
   }) async {
+    lastFieldErrors = {};
+    lastError = null;
     try {
       final key = await _authService.getToken();
       if (key == null) throw Exception('No se encontró token de autenticación');
 
-      var request = http.MultipartRequest('POST', Uri.parse('${baseUrl}create/'));
+      var request = http.MultipartRequest(
+        'POST',
+        Uri.parse('${baseUrl}create/'),
+      );
       request.headers.addAll(await _authService.getMultipartHeaders());
 
       request.fields['principalName'] = principalName;
@@ -96,36 +152,36 @@ class OrganizationService {
         request.fields['description'] = description;
       }
       if (url != null && url.isNotEmpty) request.fields['url'] = url;
-      if (contactName != null && contactName.isNotEmpty) request.fields['contactName'] = contactName;
-      if (contactMail != null && contactMail.isNotEmpty) request.fields['contactMail'] = contactMail;
+      if (contactName != null && contactName.isNotEmpty)
+        request.fields['contactName'] = contactName;
+      if (contactMail != null && contactMail.isNotEmpty)
+        request.fields['contactMail'] = contactMail;
       if (typeIds != null) {
-        for (final id in typeIds) {
-          request.fields['type'] = id.toString(); // multipart array workaround
-        }
-        // http package doesn't support repeated keys well; use JSON list as string if needed
-        request.fields.remove('type');
-        for (final id in typeIds) {
-          request.fields['type[${ typeIds.indexOf(id)}]'] = id.toString();
+        for (final id in typeIds.toSet()) {
+          // Without a filename these parts are parsed as normal repeated fields.
+          request.files.add(
+            http.MultipartFile.fromString('type', id.toString()),
+          );
         }
       }
       request.fields['is_global'] = isGlobal.toString();
-      if (!isGlobal && countries != null) {
-        for (int i = 0; i < countries.length; i++) {
-          request.fields['countries[$i]'] = countries[i];
-        }
-      }
+      if (!isGlobal && countries != null)
+        request.fields['countries'] = jsonEncode(countries);
 
-      if (logo != null) request.files.add(await http.MultipartFile.fromPath('logo', logo.path));
-      if (cover != null) request.files.add(await http.MultipartFile.fromPath('cover', cover.path));
+      if (logo != null)
+        request.files.add(await http.MultipartFile.fromPath('logo', logo.path));
+      if (cover != null)
+        request.files.add(
+          await http.MultipartFile.fromPath('cover', cover.path),
+        );
 
       lastError = null;
-      debugPrint('[createOrganization] principalName=$principalName');
-      final streamedResponse = await request.send();
+      final streamedResponse = await (_client?.send(request) ?? request.send());
       final response = await http.Response.fromStream(streamedResponse);
-      debugPrint('[createOrganization] status=${response.statusCode} body=${response.body}');
+      debugPrint('[createOrganization] status=${response.statusCode}');
 
       if (response.statusCode != 200 && response.statusCode != 201) {
-        lastError = parseServerError(response.body);
+        _readErrors(response);
       }
       return response.statusCode == 200 || response.statusCode == 201;
     } catch (e) {
@@ -147,6 +203,8 @@ class OrganizationService {
     File? logo,
     File? cover,
   }) async {
+    lastFieldErrors = {};
+    lastError = null;
     try {
       final key = await _authService.getToken();
       if (key == null) return false;
@@ -159,31 +217,38 @@ class OrganizationService {
         var request = http.MultipartRequest('PATCH', uri);
         request.headers.addAll(await _authService.getMultipartHeaders());
         request.fields['principalName'] = principalName;
-        if (description != null && description.isNotEmpty) request.fields['description'] = description;
+        if (description != null && description.isNotEmpty)
+          request.fields['description'] = description;
         if (url != null) request.fields['url'] = url;
         if (contactName != null) request.fields['contactName'] = contactName;
         if (contactMail != null) request.fields['contactMail'] = contactMail;
         if (typeIds != null) {
-          for (int i = 0; i < typeIds.length; i++) {
-            request.fields['type[$i]'] = typeIds[i].toString();
+          for (final id in typeIds.toSet()) {
+            request.files.add(
+              http.MultipartFile.fromString('type', id.toString()),
+            );
           }
         }
         if (isGlobal != null) request.fields['is_global'] = isGlobal.toString();
-        if (isGlobal == false && countries != null) {
-          for (int i = 0; i < countries.length; i++) {
-            request.fields['countries[$i]'] = countries[i];
-          }
-        }
-        if (logo != null) request.files.add(await http.MultipartFile.fromPath('logo', logo.path));
-        if (cover != null) request.files.add(await http.MultipartFile.fromPath('cover', cover.path));
+        if (isGlobal == false && countries != null)
+          request.fields['countries'] = jsonEncode(countries);
+        if (logo != null)
+          request.files.add(
+            await http.MultipartFile.fromPath('logo', logo.path),
+          );
+        if (cover != null)
+          request.files.add(
+            await http.MultipartFile.fromPath('cover', cover.path),
+          );
 
-        final streamed = await request.send();
+        final streamed = await (_client?.send(request) ?? request.send());
         response = await http.Response.fromStream(streamed);
       } else {
         // JSON cuando no hay ficheros (booleans como booleans)
         final body = <String, dynamic>{
           'principalName': principalName,
-          if (description != null && description.isNotEmpty) 'description': _decodeIfJson(description),
+          if (description != null && description.isNotEmpty)
+            'description': _decodeIfJson(description),
           if (url != null) 'url': url,
           if (contactName != null) 'contactName': contactName,
           if (contactMail != null) 'contactMail': contactMail,
@@ -191,7 +256,6 @@ class OrganizationService {
           if (isGlobal != null) 'is_global': isGlobal,
           if (isGlobal == false && countries != null) 'countries': countries,
         };
-        debugPrint('[updateOrganization] body: ${jsonEncode(body)}');
         response = await http.patch(
           uri,
           headers: await _authService.getHeaders(),
@@ -200,9 +264,9 @@ class OrganizationService {
       }
 
       lastError = null;
-      debugPrint('[updateOrganization] status=${response.statusCode} body=${response.body}');
+      debugPrint('[updateOrganization] status=${response.statusCode}');
       if (response.statusCode != 200) {
-        lastError = parseServerError(response.body);
+        _readErrors(response);
       }
       return response.statusCode == 200;
     } catch (e) {
@@ -219,27 +283,20 @@ class OrganizationService {
     }
   }
 
-  Future<List<Organization>> getMyOrganizations() async {
+  Future<List<Organization>> getMyOrganizations({
+    bool throwOnError = false,
+  }) async {
     try {
-      final response = await http.get(
-        Uri.parse('${baseUrl}mine/'),
-        headers: await _authService.getHeaders(),
-      );
-
-      debugPrint('My organizations response status: ${response.statusCode}');
-
-      if (response.statusCode == 200) {
-        final List<dynamic> data = jsonDecode(response.body);
-        return data.map((json) => Organization.fromJson(json)).toList();
-      }
-      return [];
-    } catch (e) {
-      debugPrint('Error fetching my organizations: $e');
+      return await _readDirectory('${baseUrl}mine/');
+    } catch (error) {
+      if (throwOnError) rethrow;
       return [];
     }
   }
 
-  Future<Map<String, dynamic>?> getOrganizationDetail(int organizationId) async {
+  Future<Map<String, dynamic>?> getOrganizationDetail(
+    int organizationId,
+  ) async {
     try {
       final response = await http.get(
         Uri.parse('$baseUrl$organizationId/'),
@@ -267,20 +324,19 @@ class OrganizationService {
       final key = await _authService.getToken();
       if (key == null) {
         debugPrint('No auth key available');
-        return {'success': false, 'error': 'No se encontró token de autenticación'};
+        return {
+          'success': false,
+          'error': 'No se encontró token de autenticación',
+        };
       }
 
       final response = await http.post(
         Uri.parse('$baseUrl$organizationId/invite/'),
         headers: await _authService.getHeaders(),
-        body: jsonEncode({
-          'email': email,
-          'role': role,
-        }),
+        body: jsonEncode({'email': email, 'role': role}),
       );
 
       debugPrint('Invite response status: ${response.statusCode}');
-      debugPrint('Invite response body: ${response.body}');
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         return {'success': true};
@@ -288,7 +344,8 @@ class OrganizationService {
         // Intentar parsear el error del backend
         try {
           final errorData = jsonDecode(response.body);
-          final errorMessage = errorData['error'] ?? 'Error al enviar la invitación';
+          final errorMessage =
+              errorData['error'] ?? 'Error al enviar la invitación';
           return {'success': false, 'error': errorMessage};
         } catch (e) {
           return {'success': false, 'error': 'Error al enviar la invitación'};
@@ -314,7 +371,6 @@ class OrganizationService {
       );
 
       debugPrint('Leave organization response status: ${response.statusCode}');
-      debugPrint('Leave organization response body: ${response.body}');
 
       return response.statusCode == 200 || response.statusCode == 201;
     } catch (e) {
@@ -337,7 +393,6 @@ class OrganizationService {
       );
 
       debugPrint('Delete organization response status: ${response.statusCode}');
-      debugPrint('Delete organization response body: ${response.body}');
 
       return response.statusCode == 200 || response.statusCode == 204;
     } catch (e) {
@@ -346,15 +401,19 @@ class OrganizationService {
     }
   }
 
-  Future<List<Map<String, dynamic>>> getOrganizationInvitations(int organizationId) async {
+  Future<List<Map<String, dynamic>>> getOrganizationInvitations(
+    int organizationId,
+  ) async {
     try {
       final token = await _authService.getToken();
       if (token == null) return [];
 
-      final response = await http.get(
-        Uri.parse('$baseUrl$organizationId/invitations/'),
-        headers: await _authService.getHeaders(),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .get(
+            Uri.parse('$baseUrl$organizationId/invitations/'),
+            headers: await _authService.getHeaders(),
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
         final List<dynamic> data = jsonDecode(response.body);
@@ -372,15 +431,21 @@ class OrganizationService {
       final token = await _authService.getToken();
       if (token == null) return [];
 
-      final response = await http.get(
-        Uri.parse('${AppConfig.apiUrl}/users/invitations/'),
-        headers: await _authService.getHeaders(),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .get(
+            Uri.parse('${AppConfig.apiUrl}/users/invitations/'),
+            headers: await _authService.getHeaders(),
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body);
-        final List<dynamic> data = decoded is List ? decoded : (decoded['results'] ?? []);
-        return data.map((j) => Invitation.fromJson(j as Map<String, dynamic>)).toList();
+        final List<dynamic> data = decoded is List
+            ? decoded
+            : (decoded['results'] ?? []);
+        return data
+            .map((j) => Invitation.fromJson(j as Map<String, dynamic>))
+            .toList();
       }
       return [];
     } catch (e) {
@@ -394,10 +459,14 @@ class OrganizationService {
       final token = await _authService.getToken();
       if (token == null) return false;
 
-      final response = await http.post(
-        Uri.parse('${AppConfig.apiUrl}/users/invitations/organization/$invitationId/accept/'),
-        headers: await _authService.getHeaders(),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .post(
+            Uri.parse(
+              '${AppConfig.apiUrl}/users/invitations/organization/$invitationId/accept/',
+            ),
+            headers: await _authService.getHeaders(),
+          )
+          .timeout(const Duration(seconds: 15));
 
       return response.statusCode == 200;
     } catch (e) {
@@ -411,10 +480,14 @@ class OrganizationService {
       final token = await _authService.getToken();
       if (token == null) return false;
 
-      final response = await http.post(
-        Uri.parse('${AppConfig.apiUrl}/users/invitations/organization/$invitationId/reject/'),
-        headers: await _authService.getHeaders(),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .post(
+            Uri.parse(
+              '${AppConfig.apiUrl}/users/invitations/organization/$invitationId/reject/',
+            ),
+            headers: await _authService.getHeaders(),
+          )
+          .timeout(const Duration(seconds: 15));
 
       return response.statusCode == 200;
     } catch (e) {

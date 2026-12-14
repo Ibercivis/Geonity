@@ -1,3 +1,5 @@
+import '../theme/screen_insets.dart';
+import '../theme/app_icons.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -145,8 +147,10 @@ class _CreateProjectTranslationScreenState
     }
   }
 
-  TextEditingController _ctrl(String key) =>
-      _controllers.putIfAbsent('${_selectedLanguage}_$key', () => TextEditingController());
+  TextEditingController _ctrl(String key) => _controllers.putIfAbsent(
+    '${_selectedLanguage}_$key',
+    () => TextEditingController(),
+  );
 
   // ── Field key enumeration (mirrors _buildFieldList) ──────────────────────
 
@@ -160,7 +164,9 @@ class _CreateProjectTranslationScreenState
       final q = questions[i] as Map<String, dynamic>;
       keys.add('q${i}_text');
       final helpRaw = q['question_help'];
-      final help = helpRaw is Map ? jsonEncode(helpRaw) : (helpRaw?.toString() ?? '');
+      final help = helpRaw is Map
+          ? jsonEncode(helpRaw)
+          : (helpRaw?.toString() ?? '');
       if (help.isNotEmpty) keys.add('q${i}_help');
       final choices = q['choices'] as List<dynamic>?;
       if (choices != null) {
@@ -175,9 +181,9 @@ class _CreateProjectTranslationScreenState
   int get _totalFields => _fieldKeys().length;
 
   int _filledCount(String lang) => _fieldKeys().where((key) {
-        final c = _controllers['${lang}_$key'];
-        return c != null && c.text.trim().isNotEmpty;
-      }).length;
+    final c = _controllers['${lang}_$key'];
+    return c != null && c.text.trim().isNotEmpty;
+  }).length;
 
   // ── Build multilingual value: {"es": "original", "en": "translation"} ──────
 
@@ -187,7 +193,9 @@ class _CreateProjectTranslationScreenState
     try {
       final decoded = jsonDecode(original);
       if (decoded is Map) {
-        map = decoded.map((k, v) => MapEntry(k.toString(), v?.toString() ?? ''));
+        map = decoded.map(
+          (k, v) => MapEntry(k.toString(), v?.toString() ?? ''),
+        );
       } else {
         map = {'default': original};
       }
@@ -206,8 +214,8 @@ class _CreateProjectTranslationScreenState
 
   Map<String, dynamic>? _buildMultilingualFieldForm() {
     if (widget.fieldFormToSend == null) return null;
-    final questions =
-        (widget.fieldFormToSend!['questions'] as List<dynamic>).toList();
+    final questions = (widget.fieldFormToSend!['questions'] as List<dynamic>)
+        .toList();
 
     return {
       'questions': questions.asMap().entries.map((entry) {
@@ -216,14 +224,22 @@ class _CreateProjectTranslationScreenState
 
         // question_text may be a String (from FieldData.rawName) or a Map (from _rawFieldFormData)
         final qtRaw = q['question_text'];
-        final qtStr = qtRaw is Map ? jsonEncode(qtRaw) : (qtRaw?.toString() ?? '');
-        q['question_text'] = jsonDecode(_multilingual(qtStr, _ctrl('q${i}_text').text.trim()));
+        final qtStr = qtRaw is Map
+            ? jsonEncode(qtRaw)
+            : (qtRaw?.toString() ?? '');
+        q['question_text'] = jsonDecode(
+          _multilingual(qtStr, _ctrl('q${i}_text').text.trim()),
+        );
 
         // question_help may be a String or a Map
         final helpRaw = q['question_help'];
-        final help = helpRaw is Map ? jsonEncode(helpRaw) : (helpRaw?.toString() ?? '');
+        final help = helpRaw is Map
+            ? jsonEncode(helpRaw)
+            : (helpRaw?.toString() ?? '');
         if (help.isNotEmpty) {
-          q['question_help'] = jsonDecode(_multilingual(help, _ctrl('q${i}_help').text.trim()));
+          q['question_help'] = jsonDecode(
+            _multilingual(help, _ctrl('q${i}_help').text.trim()),
+          );
         }
 
         if (q['choices'] != null) {
@@ -239,16 +255,18 @@ class _CreateProjectTranslationScreenState
               final labelStr = existingLabel is Map
                   ? jsonEncode(existingLabel)
                   : (existingLabel?.toString() ?? '');
-              choice['label'] = jsonDecode(_multilingual(
-                  labelStr, _ctrl('q${i}_c${j}').text.trim()));
+              choice['label'] = jsonDecode(
+                _multilingual(labelStr, _ctrl('q${i}_c${j}').text.trim()),
+              );
               return choice;
             } else {
               // Plain string choice → promote to {value, label} with multilingual label
               final str = raw.toString();
               return {
                 'value': str,
-                'label': jsonDecode(_multilingual(
-                    str, _ctrl('q${i}_c${j}').text.trim())),
+                'label': jsonDecode(
+                  _multilingual(str, _ctrl('q${i}_c${j}').text.trim()),
+                ),
               };
             }
           }).toList();
@@ -269,7 +287,9 @@ class _CreateProjectTranslationScreenState
     final String description = skipTranslation
         ? widget.projectDescription
         : _multilingual(
-            widget.projectDescription, _ctrl('description').text.trim());
+            widget.projectDescription,
+            _ctrl('description').text.trim(),
+          );
 
     final String? message = () {
       final raw = widget.postObservationMessage;
@@ -278,8 +298,9 @@ class _CreateProjectTranslationScreenState
       return _multilingual(raw, _ctrl('message').text.trim());
     }();
 
-    final fieldForm =
-        skipTranslation ? widget.fieldFormToSend : _buildMultilingualFieldForm();
+    final fieldForm = skipTranslation
+        ? widget.fieldFormToSend
+        : _buildMultilingualFieldForm();
 
     bool success = false;
     int? resultProjectId;
@@ -290,8 +311,9 @@ class _CreateProjectTranslationScreenState
         name: name,
         description: description,
         cover: widget.coverImage,
-        topics:
-            widget.selectedTopicIds.isEmpty ? null : widget.selectedTopicIds,
+        topics: widget.selectedTopicIds.isEmpty
+            ? null
+            : widget.selectedTopicIds,
         organizationIds: widget.selectedOrganizationIds.isEmpty
             ? null
             : widget.selectedOrganizationIds,
@@ -315,8 +337,9 @@ class _CreateProjectTranslationScreenState
         name: name,
         description: description,
         cover: widget.coverImage,
-        topics:
-            widget.selectedTopicIds.isEmpty ? null : widget.selectedTopicIds,
+        topics: widget.selectedTopicIds.isEmpty
+            ? null
+            : widget.selectedTopicIds,
         organizationIds: widget.selectedOrganizationIds.isEmpty
             ? null
             : widget.selectedOrganizationIds,
@@ -343,13 +366,17 @@ class _CreateProjectTranslationScreenState
     if (success && resultProjectId != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(_isEditMode
+          content: Text(
+            _isEditMode
                 ? AppLocalizations.of(context)!.projectUpdated
-                : AppLocalizations.of(context)!.projectCreated)),
+                : AppLocalizations.of(context)!.projectCreated,
+          ),
+        ),
       );
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(
-          builder: (context) => ProjectDetailScreen(projectId: resultProjectId!),
+          builder: (context) =>
+              ProjectDetailScreen(projectId: resultProjectId!),
         ),
         (route) => route.isFirst,
       );
@@ -385,29 +412,29 @@ class _CreateProjectTranslationScreenState
           children: [
             // ── Language selector ───────────────────────────────────────
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              padding: const ScreenInsets.fromLTRB(16, 12, 16, 0),
               child: DropdownButtonFormField<String>(
+                icon: const Icon(AppIcons.expand),
                 value: _selectedLanguage,
                 decoration: InputDecoration(
                   labelText: l10n.translationLanguageLabel,
                   border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                   filled: true,
-                  
-                  prefixIcon: const Icon(Icons.language),
+
+                  prefixIcon: const Icon(AppIcons.language),
                 ),
                 hint: Text(l10n.translationSelectLanguage),
-                items: _kLanguages
-                    .map((l) {
-                      final filled = _filledCount(l.$1);
-                      final total = _totalFields;
-                      final counter = filled > 0 ? ' $filled/$total' : '';
-                      return DropdownMenuItem(
-                        value: l.$1,
-                        child: Text('${l.$2} (${l.$1})$counter'),
-                      );
-                    })
-                    .toList(),
+                items: _kLanguages.map((l) {
+                  final filled = _filledCount(l.$1);
+                  final total = _totalFields;
+                  final counter = filled > 0 ? ' $filled/$total' : '';
+                  return DropdownMenuItem(
+                    value: l.$1,
+                    child: Text('${l.$2} (${l.$1})$counter'),
+                  );
+                }).toList(),
                 onChanged: (value) => setState(() => _selectedLanguage = value),
               ),
             ),
@@ -432,16 +459,23 @@ class _CreateProjectTranslationScreenState
   Widget _buildEmptyState() {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const ScreenInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.translate, size: 64, color: Theme.of(context).colorScheme.outlineVariant),
+            Icon(
+              AppIcons.translate,
+              size: 64,
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
             const SizedBox(height: 16),
             Text(
               AppLocalizations.of(context)!.translationSelectLanguageHint,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 15),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontSize: 15,
+              ),
             ),
           ],
         ),
@@ -456,48 +490,66 @@ class _CreateProjectTranslationScreenState
     final items = <Widget>[];
 
     // ── Description ──────────────────────────────────────────────────────
-    items.add(_sectionHeader(AppLocalizations.of(context)!.translationSectionProject));
-    items.add(_translationField(
-      label: AppLocalizations.of(context)!.translationDescriptionLabel,
-      original: localizedText(widget.projectDescription),
-      controllerKey: 'description',
-      maxLines: 4,
-    ));
+    items.add(
+      _sectionHeader(AppLocalizations.of(context)!.translationSectionProject),
+    );
+    items.add(
+      _translationField(
+        label: AppLocalizations.of(context)!.translationDescriptionLabel,
+        original: localizedText(widget.projectDescription),
+        controllerKey: 'description',
+        maxLines: 4,
+      ),
+    );
 
     // ── Post observation message ─────────────────────────────────────────
     final msg = widget.postObservationMessage;
     if (msg != null && msg.isNotEmpty) {
-      items.add(_translationField(
-        label: AppLocalizations.of(context)!.translationPostMessageLabel,
-        original: localizedText(msg),
-        controllerKey: 'message',
-        maxLines: 3,
-      ));
+      items.add(
+        _translationField(
+          label: AppLocalizations.of(context)!.translationPostMessageLabel,
+          original: localizedText(msg),
+          controllerKey: 'message',
+          maxLines: 3,
+        ),
+      );
     }
 
     // ── Questions ────────────────────────────────────────────────────────
     if (questions.isNotEmpty) {
-      items.add(_sectionHeader(AppLocalizations.of(context)!.translationSectionQuestions));
+      items.add(
+        _sectionHeader(
+          AppLocalizations.of(context)!.translationSectionQuestions,
+        ),
+      );
       for (var i = 0; i < questions.length; i++) {
         final q = questions[i] as Map<String, dynamic>;
         final questionText = localizedText(q['question_text']);
         final questionHelp = localizedText(q['question_help']);
         final choices = q['choices'] as List<dynamic>?;
 
-        items.add(_questionHeader(AppLocalizations.of(context)!.translationQuestionHeader(i + 1)));
+        items.add(
+          _questionHeader(
+            AppLocalizations.of(context)!.translationQuestionHeader(i + 1),
+          ),
+        );
 
-        items.add(_translationField(
-          label: AppLocalizations.of(context)!.translationQuestionTextLabel,
-          original: questionText,
-          controllerKey: 'q${i}_text',
-        ));
+        items.add(
+          _translationField(
+            label: AppLocalizations.of(context)!.translationQuestionTextLabel,
+            original: questionText,
+            controllerKey: 'q${i}_text',
+          ),
+        );
 
         if (questionHelp.isNotEmpty) {
-          items.add(_translationField(
-            label: AppLocalizations.of(context)!.translationHelpTextLabel,
-            original: questionHelp,
-            controllerKey: 'q${i}_help',
-          ));
+          items.add(
+            _translationField(
+              label: AppLocalizations.of(context)!.translationHelpTextLabel,
+              original: questionHelp,
+              controllerKey: 'q${i}_help',
+            ),
+          );
         }
 
         if (choices != null && choices.isNotEmpty) {
@@ -513,11 +565,17 @@ class _CreateProjectTranslationScreenState
               original = localizedText(raw);
               displayKey = original;
             }
-            items.add(_indented(_translationField(
-              label: AppLocalizations.of(context)!.translationOptionLabel(displayKey),
-              original: original,
-              controllerKey: 'q${i}_c${j}',
-            )));
+            items.add(
+              _indented(
+                _translationField(
+                  label: AppLocalizations.of(
+                    context,
+                  )!.translationOptionLabel(displayKey),
+                  original: original,
+                  controllerKey: 'q${i}_c${j}',
+                ),
+              ),
+            );
           }
         }
       }
@@ -526,7 +584,7 @@ class _CreateProjectTranslationScreenState
     items.add(const SizedBox(height: 8));
 
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const ScreenInsets.symmetric(horizontal: 16),
       children: items,
     );
   }
@@ -563,7 +621,11 @@ class _CreateProjectTranslationScreenState
       padding: const EdgeInsets.only(top: 6, bottom: 2),
       child: Row(
         children: [
-          Icon(Icons.list_alt, size: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
+          Icon(
+            AppIcons.form,
+            size: 13,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
           const SizedBox(width: 4),
           Text(
             AppLocalizations.of(context)!.translationSectionOptions,
@@ -580,10 +642,7 @@ class _CreateProjectTranslationScreenState
   }
 
   Widget _indented(Widget child) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 12),
-      child: child,
-    );
+    return Padding(padding: const EdgeInsets.only(left: 12), child: child);
   }
 
   // ── Translation field ─────────────────────────────────────────────────────
@@ -601,7 +660,10 @@ class _CreateProjectTranslationScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+          ),
           const SizedBox(height: 4),
           // Original — read only, rendered as HTML if needed
           Container(
@@ -610,7 +672,9 @@ class _CreateProjectTranslationScreenState
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surfaceContainerLowest,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+              border: Border.all(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
             ),
             child: isHtml
                 ? HtmlWidget(
@@ -637,10 +701,17 @@ class _CreateProjectTranslationScreenState
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               hintText: _selectedLanguage != null
-                  ? AppLocalizations.of(context)!.translationHint(_selectedLanguage!)
+                  ? AppLocalizations.of(
+                      context,
+                    )!.translationHint(_selectedLanguage!)
                   : '',
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
               filled: true,
             ),
           ),
@@ -651,7 +722,7 @@ class _CreateProjectTranslationScreenState
 
   Widget _buildFooter() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const ScreenInsets.all(16),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         boxShadow: [
@@ -669,14 +740,26 @@ class _CreateProjectTranslationScreenState
             child: SizedBox(
               height: 50,
               child: OutlinedButton(
-                onPressed: _isLoading ? null : () => Navigator.of(context).popUntil((route) => route.isFirst),
+                onPressed: _isLoading
+                    ? null
+                    : () => Navigator.of(
+                        context,
+                      ).popUntil((route) => route.isFirst),
                 style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: Theme.of(context).colorScheme.outline),
+                  side: BorderSide(
+                    color: Theme.of(context).colorScheme.outline,
+                  ),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(25)),
+                    borderRadius: BorderRadius.circular(25),
+                  ),
                 ),
-                child: Text(AppLocalizations.of(context)!.cancel,
-                    style: TextStyle(fontSize: 16, color: Theme.of(context).colorScheme.onSurface)),
+                child: Text(
+                  AppLocalizations.of(context)!.cancel,
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                ),
               ),
             ),
           ),
@@ -691,7 +774,8 @@ class _CreateProjectTranslationScreenState
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.blue,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(25)),
+                    borderRadius: BorderRadius.circular(25),
+                  ),
                 ),
                 child: _isLoading
                     ? const SizedBox(
@@ -699,14 +783,19 @@ class _CreateProjectTranslationScreenState
                         width: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          valueColor:
-                              AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.white,
+                          ),
                         ),
                       )
                     : Text(
-                        _isEditMode ? AppLocalizations.of(context)!.update : AppLocalizations.of(context)!.create,
-                        style:
-                            const TextStyle(fontSize: 16, color: Colors.white),
+                        _isEditMode
+                            ? AppLocalizations.of(context)!.update
+                            : AppLocalizations.of(context)!.create,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          color: Colors.white,
+                        ),
                       ),
               ),
             ),

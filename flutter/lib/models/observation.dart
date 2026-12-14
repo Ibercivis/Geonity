@@ -21,6 +21,10 @@ class ObservationAudio {
 }
 
 class Observation {
+  static final _pointPattern = RegExp(
+    r'POINT\s*\(\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s+([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*\)',
+    caseSensitive: false,
+  );
   final int id;
   final double latitude;
   final double longitude;
@@ -33,6 +37,8 @@ class Observation {
   final List<ObservationAudio>? audios;
   final List<Map<String, dynamic>>? adminValues;
   final bool isMine;
+  final bool ownershipKnown;
+  final bool isAnonymous;
 
   Observation({
     required this.id,
@@ -46,26 +52,37 @@ class Observation {
     this.images,
     this.audios,
     this.adminValues,
-    this.isMine = false,
-  });
+    bool? isMine,
+    this.isAnonymous = false,
+  }) : isMine = isMine ?? false,
+       ownershipKnown = isMine != null;
 
   factory Observation.fromJson(Map<String, dynamic> json) {
     try {
       // Parse geoposition: "SRID=4326;POINT (longitude latitude)"
       // El servidor almacena WKT estándar: POINT(lon lat).
-      double lat = 0.0;
-      double lon = 0.0;
-
+      late final double lat;
+      late final double lon;
       if (json['geoposition'] != null) {
-        final geoStr = json['geoposition'] as String;
-        final match = RegExp(r'POINT \(([0-9.\-]+) ([0-9.\-]+)\)').firstMatch(geoStr);
-        if (match != null) {
-          lon = double.parse(match.group(1)!);  // primer valor = longitud
-          lat = double.parse(match.group(2)!);  // segundo valor = latitud
-        }
+        final match = _pointPattern.firstMatch(json['geoposition'].toString());
+        if (match == null)
+          throw const FormatException('invalid_observation_position');
+        lon = double.parse(match.group(1)!);
+        lat = double.parse(match.group(2)!);
       } else {
-        lat = (json['latitude'] ?? json['lat'] ?? 0.0).toDouble();
-        lon = (json['longitude'] ?? json['lon'] ?? 0.0).toDouble();
+        final latitude = json['latitude'] ?? json['lat'];
+        final longitude = json['longitude'] ?? json['lon'];
+        if (latitude == null || longitude == null)
+          throw const FormatException('missing_observation_position');
+        lat = latitude is num
+            ? latitude.toDouble()
+            : double.parse(latitude.toString());
+        lon = longitude is num
+            ? longitude.toDouble()
+            : double.parse(longitude.toString());
+      }
+      if (!lat.isFinite || !lon.isFinite || lat.abs() > 90 || lon.abs() > 180) {
+        throw const FormatException('invalid_observation_position');
       }
 
       // Parse data - convertir lista de {key, value} a Map
@@ -88,14 +105,17 @@ class Observation {
       List<String>? imageUrls;
       if (json['images'] != null) {
         final imgList = json['images'] as List;
-        imageUrls = imgList.map((img) {
-          if (img is String) {
-            return img;
-          } else if (img is Map && img['image'] != null) {
-            return img['image'] as String;
-          }
-          return '';
-        }).where((url) => url.isNotEmpty).toList();
+        imageUrls = imgList
+            .map((img) {
+              if (img is String) {
+                return img;
+              } else if (img is Map && img['image'] != null) {
+                return img['image'] as String;
+              }
+              return '';
+            })
+            .where((url) => url.isNotEmpty)
+            .toList();
       }
 
       // Parse audios — lista de {id, question, audio}
@@ -124,18 +144,20 @@ class Observation {
         description: json['description'],
         createdAt: json['created_at'] != null
             ? DateTime.parse(json['created_at'])
-            : (json['timestamp'] != null ? DateTime.parse(json['timestamp']) : DateTime.now()),
+            : (json['timestamp'] != null
+                  ? DateTime.parse(json['timestamp'])
+                  : DateTime.now()),
         userId: json['user_id'] ?? json['user'] ?? json['creator'],
         fieldFormId: json['field_form'] ?? json['field_form_id'] ?? 0,
         data: parsedData,
         images: imageUrls,
         audios: audios,
         adminValues: adminValues,
-        isMine: json['is_mine'] == true,
+        isMine: json['is_mine'] is bool ? json['is_mine'] as bool : null,
+        isAnonymous: json['is_anonymous'] == true,
       );
     } catch (e) {
-      debugPrint('Error parsing observation: $e');
-      debugPrint('JSON: $json');
+      debugPrint('Observation decoding failed: ${e.runtimeType}');
       rethrow;
     }
   }

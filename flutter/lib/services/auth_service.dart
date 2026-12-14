@@ -36,14 +36,13 @@ class AuthService {
 
   Future<bool> login(String email, String password) async {
     try {
-      final response = await http.post(
-        Uri.parse('$baseUrl/login/'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'email': email,
-          'password': password,
-        }),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .post(
+            Uri.parse('$baseUrl/login/'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'email': email, 'password': password}),
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -96,10 +95,9 @@ class AuthService {
     try {
       final headers = await getHeaders();
       if (headers.containsKey('Authorization')) {
-        await http.post(
-          Uri.parse('$baseUrl/logout/'),
-          headers: headers,
-        ).timeout(const Duration(seconds: 10));
+        await http
+            .post(Uri.parse('$baseUrl/logout/'), headers: headers)
+            .timeout(const Duration(seconds: 10));
       }
     } catch (e) {
       debugPrint('Logout backend call failed: $e');
@@ -110,19 +108,25 @@ class AuthService {
   }
 
   /// Returns null on success, or a human-readable error string on failure.
-  Future<String?> register(String email, String password1, String password2) async {
+  Future<String?> register(
+    String email,
+    String password1,
+    String password2,
+  ) async {
     try {
-      final response = await http.post(
-        Uri.parse('${AppConfig.apiUrl}/users/registration/'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'email': email,
-          'password1': password1,
-          'password2': password2,
-          'terms_version': currentTermsVersion,
-          'privacy_version': currentPrivacyVersion,
-        }),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .post(
+            Uri.parse('${AppConfig.apiUrl}/users/registration/'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'email': email,
+              'password1': password1,
+              'password2': password2,
+              'terms_version': currentTermsVersion,
+              'privacy_version': currentPrivacyVersion,
+            }),
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 201) return null;
 
@@ -150,14 +154,16 @@ class AuthService {
   /// so a non-200 here generally means a transport or server error.
   Future<String?> requestPasswordReset(String email) async {
     try {
-      final response = await http.post(
-        Uri.parse('$baseUrl/password/reset/'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept-Language': LocaleService.acceptLanguage,
-        },
-        body: jsonEncode({'email': email}),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .post(
+            Uri.parse('$baseUrl/password/reset/'),
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept-Language': LocaleService.acceptLanguage,
+            },
+            body: jsonEncode({'email': email}),
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) return null;
 
@@ -184,14 +190,16 @@ class AuthService {
   /// Submits consent for terms and privacy. Returns null on success, or an error string.
   Future<String?> submitConsent() async {
     try {
-      final response = await http.post(
-        Uri.parse('${AppConfig.apiUrl}/users/consent/'),
-        headers: await getHeaders(),
-        body: jsonEncode({
-          'terms_version': currentTermsVersion,
-          'privacy_version': currentPrivacyVersion,
-        }),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .post(
+            Uri.parse('${AppConfig.apiUrl}/users/consent/'),
+            headers: await getHeaders(),
+            body: jsonEncode({
+              'terms_version': currentTermsVersion,
+              'privacy_version': currentPrivacyVersion,
+            }),
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) return null;
       return 'Error ${response.statusCode}';
@@ -203,11 +211,13 @@ class AuthService {
   Future<void> deleteAccount({bool keepObservations = true}) async {
     final token = await getToken();
     if (token == null) throw Exception('Not authenticated');
-    final response = await http.delete(
-      Uri.parse('${AppConfig.apiUrl}/users/delete/'),
-      headers: await getHeaders(),
-      body: '{"keep_observations": $keepObservations}',
-    ).timeout(const Duration(seconds: 15));
+    final response = await http
+        .delete(
+          Uri.parse('${AppConfig.apiUrl}/users/delete/'),
+          headers: await getHeaders(),
+          body: '{"keep_observations": $keepObservations}',
+        )
+        .timeout(const Duration(seconds: 15));
     if (response.statusCode != 204 && response.statusCode != 200) {
       throw Exception('Failed to delete account: ${response.statusCode}');
     }
@@ -219,10 +229,9 @@ class AuthService {
       final token = await getToken();
       if (token == null) return null;
 
-      final response = await http.get(
-        Uri.parse('$baseUrl/user/'),
-        headers: await getHeaders(),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .get(Uri.parse('$baseUrl/user/'), headers: await getHeaders())
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
         return jsonDecode(utf8.decode(response.bodyBytes));
@@ -244,10 +253,12 @@ class AuthService {
       final token = await getToken();
       if (token == null) return null;
 
-      final response = await http.get(
-        Uri.parse('${AppConfig.apiUrl}/users/profile/'),
-        headers: await getHeaders(),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .get(
+            Uri.parse('${AppConfig.apiUrl}/users/profile/'),
+            headers: await getHeaders(),
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
         return jsonDecode(utf8.decode(response.bodyBytes));
@@ -272,22 +283,20 @@ class AuthService {
 
       final auth = await account.authentication;
       final accessToken = auth.accessToken;
-      final idToken = auth.idToken;
-      debugPrint('Google accessToken: $accessToken');
-      debugPrint('Google idToken: $idToken');
 
       if (accessToken == null) {
         return 'No se pudo obtener el token de autenticación';
       }
 
       final body = jsonEncode({'access_token': accessToken});
-      debugPrint('Google auth body: $body');
 
-      final response = await http.post(
-        Uri.parse(AppConfig.googleAuthUrl),
-        headers: {'Content-Type': 'application/json'},
-        body: body,
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .post(
+            Uri.parse(AppConfig.googleAuthUrl),
+            headers: {'Content-Type': 'application/json'},
+            body: body,
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -299,12 +308,12 @@ class AuthService {
         }
       }
 
-      debugPrint('Google login error: ${response.statusCode} ${response.body}');
+      debugPrint('Google login failed: HTTP ${response.statusCode}');
       return 'Error al iniciar sesión con Google';
-    } catch (e, stack) {
-      debugPrint('Google login exception: $e');
-      debugPrint('Google login stacktrace: $stack');
-      return 'Error de conexión: $e';
+    } catch (e) {
+      debugPrint('Google login failed: ${e.runtimeType}');
+
+      return 'Error de conexión. Vuelve a intentarlo.';
     }
   }
 

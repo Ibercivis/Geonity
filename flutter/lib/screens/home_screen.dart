@@ -1,16 +1,23 @@
+import '../theme/screen_insets.dart';
+import '../theme/app_icons.dart';
+import '../services/screen_routes.dart';
 import 'dart:async';
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import '../services/welcome_preferences.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../models/category.dart';
 import '../models/project.dart';
 import '../models/project_country.dart';
-import '../models/organization.dart';
 import '../models/invitation.dart';
-import '../services/auth_service.dart';
 import '../services/project_service.dart';
+import '../services/auth_service.dart';
+import '../services/personal_activity_service.dart';
+import 'personal_activity_screen.dart';
+import 'personal_management_screen.dart';
+import 'explore_projects_screen.dart';
+import '../models/explore_projects.dart';
+import 'login_screen.dart';
 import '../services/category_service.dart';
 import '../services/organization_service.dart';
 import '../services/invitation_service.dart';
@@ -19,86 +26,111 @@ import '../services/offline_service.dart';
 import '../services/changelog_service.dart';
 import 'changelog_screen.dart';
 import '../utils/multilingual_utils.dart';
-import '../widgets/animated_like_button.dart';
+import '../widgets/home_projects.dart';
+import '../widgets/splash/startup_content_ready.dart';
+import '../models/home_projects.dart';
+import '../services/home_projects_service.dart';
+import '../services/observation_service.dart';
 import '../widgets/connection_error_screen.dart';
+import '../widgets/brand_header.dart';
+import '../widgets/mobile_navigation.dart';
 import 'project_detail_screen.dart';
 import 'organizations_screen.dart';
 import 'map_screen.dart';
 import 'create_project_screen.dart';
 import 'profile_screen.dart';
+import 'topic_explore_screen.dart';
+import 'package:provider/provider.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final int initialSection;
+  final bool openInvitations;
+  const HomeScreen({
+    super.key,
+    this.initialSection = 0,
+    this.openInvitations = false,
+  });
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _selectedIndex = 0;
+  late int _selectedIndex;
   final GlobalKey<_HomePageState> _homePageKey = GlobalKey<_HomePageState>();
 
-  Widget _getCurrentPage() {
-    switch (_selectedIndex) {
-      case 0:
-        return HomePage(key: _homePageKey);
-      case 1:
-        return const OrganizationsPage();
-      case 2:
-        return const ProfileScreen();
-      default:
-        return HomePage(key: _homePageKey);
-    }
+  @override
+  void initState() {
+    super.initState();
+    _selectedIndex = widget.initialSection.clamp(0, 2);
   }
 
   void _onItemTapped(int index) {
+    FocusScope.of(context).unfocus();
     setState(() {
       _selectedIndex = index;
+      _homePageKey.currentState?.resetPresentation();
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _getCurrentPage(),
-      bottomNavigationBar: BottomNavigationBar(
-        items: <BottomNavigationBarItem>[
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.folder),
-            label: AppLocalizations.of(context)!.navProjects,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.business),
-            label: AppLocalizations.of(context)!.navOrganizations,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.person_outline),
-            label: AppLocalizations.of(context)!.navProfile,
-          ),
-        ],
-        currentIndex: _selectedIndex,
-        selectedItemColor: Colors.blue[700],
-        selectedFontSize: 11,
-        unselectedFontSize: 10,
-        iconSize: 24,
-        type: BottomNavigationBarType.fixed,
-        onTap: _onItemTapped,
+      body: HomePage(
+        key: _homePageKey,
+        section: _selectedIndex,
+        openInvitations: widget.openInvitations,
+        onNavigate: _onItemTapped,
+      ),
+      bottomNavigationBar: MobileNavigationBar(
+        selectedIndex: _selectedIndex,
+        onSelected: _onItemTapped,
       ),
     );
   }
 }
 
-// ─── Home Page ───────────────────────────────────────────────────────────────
-
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  final int section;
+  final bool openInvitations;
+  final ValueChanged<int>? onNavigate;
+  const HomePage({
+    super.key,
+    this.section = 0,
+    this.onNavigate,
+    this.openInvitations = false,
+  });
 
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage>
-    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+    with WidgetsBindingObserver, RouteAware {
+  int _presentation = 0;
+  final _homeScroll = ScrollController(keepScrollOffset: false);
+
+  void resetPresentation() {
+    if (_homeScroll.hasClients) _homeScroll.jumpTo(0);
+    if (mounted) {
+      setState(() {
+        _presentation++;
+        _spaceManagement = false;
+      });
+    }
+    _ensureActivity();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute) screenRouteObserver.subscribe(this, route);
+  }
+
+  @override
+  void didPopNext() => resetPresentation();
+
   final _projectService = ProjectService();
   final _categoryService = CategoryService();
   final _organizationService = OrganizationService();
@@ -106,30 +138,147 @@ class _HomePageState extends State<HomePage>
   final _offlineService = OfflineService();
 
   StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
-  late final TabController _tabController;
+  bool _spaceManagement = false;
+  bool _invitationsOpenedFromProject = false;
+  ExploreCatalog? _exploreCatalog;
+  bool _signedIn = false;
+  bool _loadingData = false;
+  late final _activity = PersonalActivityService(
+    knownProjects: () => [
+      ..._allProjects,
+      ..._managedProjects,
+      ..._draftProjects,
+    ],
+  );
+
+  @override
+  void didUpdateWidget(covariant HomePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.section == 2 && oldWidget.section != 2) _ensureActivity();
+  }
+
+  void _ensureActivity() {
+    if (widget.section == 2 && _signedIn && !_spaceManagement) {
+      _activity.ensureLoaded();
+    }
+  }
+
+  void _openLogin() => Navigator.of(
+    context,
+  ).pushReplacement(MaterialPageRoute(builder: (_) => const LoginScreen()));
+
+  void _openProfile() {
+    if (!_signedIn) {
+      _openLogin();
+      return;
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const ProfileScreen()),
+    );
+  }
+
+  Future<void> _createProject() async {
+    if (!_signedIn) {
+      _openLogin();
+      return;
+    }
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const CreateProjectScreen()),
+    );
+    if (result == true && mounted) {
+      _activity.invalidate();
+      _loadData();
+    }
+  }
+
+  List<HomeParticipation> _homeParticipation = [];
+  HomeCatalog _homeCatalog = const HomeCatalog();
+  bool _homeParticipationError = false;
+  bool _homeHistoryKnown = false;
+  bool _homeHasHistory = false;
+  final _welcomePreferences = WelcomePreferences();
+  HomeGuidePreference? _homeGuide;
+  int _guideRequest = 0;
+
+  Future<void> _loadHomeGuide() async {
+    final request = ++_guideRequest;
+    try {
+      final preference = await _welcomePreferences.loadHomeGuide();
+      if (mounted && request == _guideRequest) {
+        setState(() => _homeGuide = preference);
+      }
+    } catch (_) {
+      // An optional guide must not block Home when local storage is unavailable.
+    }
+  }
+
+  Future<void> _hideHomeGuide() async {
+    final preference = _homeGuide;
+    if (preference == null) return;
+    ++_guideRequest;
+    setState(() => _homeGuide = HomeGuidePreference(preference.scope, true));
+    if (_homeScroll.hasClients) _homeScroll.jumpTo(0);
+    try {
+      await _welcomePreferences.hideHomeGuide(preference.scope);
+    } catch (_) {
+      if (!mounted) return;
+      final l = AppLocalizations.of(context)!;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l.homeGuideSaveError),
+          action: SnackBarAction(
+            label: l.retry,
+            onPressed: () async {
+              try {
+                await _welcomePreferences.hideHomeGuide(preference.scope);
+              } catch (_) {
+                if (mounted) setState(() => _homeGuide = preference);
+              }
+            },
+          ),
+        ),
+      );
+    }
+  }
+
+  int? _startingHomeProject;
+
+  Future<List<HomeParticipation>> _loadHomeParticipation() async {
+    _homeParticipationError = false;
+    _homeHasHistory = false;
+    try {
+      final service = HomeProjectsService();
+      final entries = await service.getParticipation();
+      if (_signedIn) {
+        _homeHasHistory = await service.hasPersonalHistory(entries);
+      }
+      return entries;
+    } catch (error) {
+      debugPrint('Home participation unavailable: $error');
+      _homeParticipationError = true;
+      return [];
+    }
+  }
 
   List<Project> _allProjects = [];
   List<Project> _myProjects = [];
+  List<Project> _managedProjects = [];
   List<Project> _draftProjects = [];
   List<Category> _categories = [];
   List<ProjectCountry> _countries = [];
   List<Invitation> _pendingInvitations = [];
-  Set<int> _offlineProjectIds = {};
 
   bool _isLoading = true;
   bool _hasConnectionError = false;
   bool _hasInternet = true;
   bool _isOfflineMode = false;
 
-  int? _selectedCategoryId;
-  String? _selectedCountryCode;
-  final TextEditingController _searchController = TextEditingController();
-
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _tabController = TabController(length: 3, vsync: this);
     _loadData();
     WidgetsBinding.instance.addPostFrameCallback((_) => _checkChangelog());
     // Fix 3: reload whenever connectivity is restored, not only when there was
@@ -145,10 +294,11 @@ class _HomePageState extends State<HomePage>
 
   @override
   void dispose() {
+    _homeScroll.dispose();
+    screenRouteObserver.unsubscribe(this);
     WidgetsBinding.instance.removeObserver(this);
-    _tabController.dispose();
     _connectivitySub?.cancel();
-    _searchController.dispose();
+    _activity.dispose();
     super.dispose();
   }
 
@@ -157,7 +307,10 @@ class _HomePageState extends State<HomePage>
     if (isNew && mounted) {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => const ChangelogScreen()),
+        MaterialPageRoute(
+          builder: (_) =>
+              const StartupContentReady(ready: true, child: ChangelogScreen()),
+        ),
       );
     }
   }
@@ -172,6 +325,32 @@ class _HomePageState extends State<HomePage>
   }
 
   Future<void> _loadData() async {
+    if (_loadingData || !mounted) return;
+    _loadingData = true;
+    try {
+      await _fetchData();
+    } catch (error) {
+      debugPrint('Home data unavailable: $error');
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _hasConnectionError = true;
+        });
+      }
+    } finally {
+      _loadingData = false;
+    }
+  }
+
+  Future<void> _fetchData() async {
+    final signedIn = await AuthService().isLoggedIn();
+    if (!mounted) return;
+    _signedIn = signedIn;
+    _homeHistoryKnown = !signedIn;
+    _homeHasHistory = false;
+    _homeGuide = null;
+    unawaited(_loadHomeGuide());
+    _ensureActivity();
     setState(() {
       _isLoading = true;
       _hasConnectionError = false;
@@ -179,6 +358,7 @@ class _HomePageState extends State<HomePage>
     });
 
     final connectionStatus = await ConnectionHelper.checkConnection();
+    if (!mounted) return;
 
     if (connectionStatus != ConnectionStatus.connected) {
       final offlineIds = await _offlineService.getOfflineProjectIds();
@@ -187,18 +367,22 @@ class _HomePageState extends State<HomePage>
         final row = await _offlineService.getOfflineProject(id);
         if (row != null) {
           final coverUrl = row['cover_url'] as String?;
-          offlineProjects.add(Project(
-            id: id,
-            name: localizedText(row['name']),
-            description: localizedText(row['description']),
-            coverImage: (coverUrl != null && coverUrl.isNotEmpty) ? coverUrl : null,
-          ));
+          offlineProjects.add(
+            Project(
+              id: id,
+              name: localizedText(row['name']),
+              description: localizedText(row['description']),
+              coverImage: (coverUrl != null && coverUrl.isNotEmpty)
+                  ? coverUrl
+                  : null,
+            ),
+          );
         }
       }
+      if (!mounted) return;
       if (offlineProjects.isNotEmpty) {
         setState(() {
           _myProjects = offlineProjects;
-          _offlineProjectIds = offlineIds.toSet();
           _isLoading = false;
           _isOfflineMode = true;
         });
@@ -214,54 +398,76 @@ class _HomePageState extends State<HomePage>
 
     try {
       final results = await Future.wait([
-        _projectService.getProjects(),
-        _projectService.getMyProjects(),
+        HomeProjectsService().getCatalog(
+          onResponse: (data) {
+            try {
+              _exploreCatalog = data == null
+                  ? null
+                  : ExploreCatalog.fromJson(data);
+            } catch (error) {
+              // Explore metadata must not prevent the existing Home from loading.
+              debugPrint('Explore catalog unavailable: $error');
+              _exploreCatalog = null;
+            }
+          },
+        ),
         _categoryService.getCategories(),
-        _organizationService.getOrganizations(),
         _invitationService.getPendingInvitations(),
         _projectService.getDraftProjects(),
+        _projectService.getMyAdminProjects(),
+        _loadHomeParticipation(),
+        _organizationService.getPendingOrganizationInvitations().catchError(
+          (_) => <Invitation>[],
+        ),
+        _projectService.getCountries().catchError((_) => <ProjectCountry>[]),
+        _offlineService.getOfflineProjectIds(),
       ]);
 
-      final orgInvitations = await _organizationService
-          .getPendingOrganizationInvitations()
-          .catchError((_) => <Invitation>[]);
+      final orgInvitations = results[6] as List<Invitation>;
+      final countries = results[7] as List<ProjectCountry>;
+      final offlineIds = results[8] as List<int>;
 
-      final countries = await _projectService.getCountries().catchError((_) => <ProjectCountry>[]);
-      final offlineIds = await _offlineService.getOfflineProjectIds();
-
-      final apiMyProjects = results[1] as List<Project>;
-      final apiMyProjectIds = apiMyProjects.map((p) => p.id).toSet();
-      final mergedMyProjects = List<Project>.from(apiMyProjects);
+      final offlineProjects = <Project>[];
       for (final id in offlineIds) {
-        if (!apiMyProjectIds.contains(id)) {
-          final row = await _offlineService.getOfflineProject(id);
-          if (row != null) {
-            final coverUrl = row['cover_url'] as String?;
-            mergedMyProjects.add(Project(
-              id: id,
-              name: localizedText(row['name']),
-              description: localizedText(row['description']),
-              coverImage: (coverUrl != null && coverUrl.isNotEmpty) ? coverUrl : null,
-            ));
-          }
-        }
+        final row = await _offlineService.getOfflineProject(id);
+        if (row == null) continue;
+        final cover = row['cover_url'] as String?;
+        offlineProjects.add(
+          Project(
+            id: id,
+            name: localizedText(row['name']),
+            description: localizedText(row['description']),
+            coverImage: cover?.isNotEmpty == true ? cover : null,
+          ),
+        );
       }
 
       if (!mounted) return;
       setState(() {
-        _allProjects = results[0] as List<Project>;
-        _myProjects = mergedMyProjects;
-        _categories = results[2] as List<Category>;
+        _homeCatalog = results[0] as HomeCatalog;
+        _allProjects = _homeCatalog.projects;
+        _myProjects = offlineProjects;
+        _categories = results[1] as List<Category>;
         _pendingInvitations = [
-          ...results[4] as List<Invitation>,
+          ...results[2] as List<Invitation>,
           ...orgInvitations,
         ];
-        _draftProjects = results[5] as List<Project>;
+        _draftProjects = results[3] as List<Project>;
+        _managedProjects = results[4] as List<Project>;
+        _homeParticipation = results[5] as List<HomeParticipation>;
+        _homeHistoryKnown = !_signedIn || !_homeParticipationError;
         _countries = countries;
-        _offlineProjectIds = offlineIds.toSet();
         _isLoading = false;
         _hasConnectionError = false;
       });
+      if (widget.openInvitations &&
+          _signedIn &&
+          !_invitationsOpenedFromProject) {
+        _invitationsOpenedFromProject = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _showInvitationsDialog();
+        });
+      }
     } catch (e) {
       debugPrint('Error loading data: $e');
       if (!mounted) return;
@@ -273,39 +479,43 @@ class _HomePageState extends State<HomePage>
     }
   }
 
-  Future<void> _handleToggleLike(int projectId) async {
-    final success = await _projectService.toggleLike(projectId);
-    if (success && mounted) {
+  final Set<int> _pendingLikes = {};
+
+  Future<bool> _handleToggleLike(int projectId) async {
+    if (!_signedIn) {
+      _openLogin();
+      return false;
+    }
+    if (!_pendingLikes.add(projectId)) return false;
+    try {
+      final success = await _projectService.toggleLike(projectId);
+      if (!success || !mounted) return false;
+      _activity.invalidate();
+      List<Project> update(List<Project> projects) => projects
+          .map(
+            (project) => project.id != projectId
+                ? project
+                : project.copyWith(
+                    isLiked: !project.isLiked,
+                    totalLikes:
+                        (project.totalLikes + (project.isLiked ? -1 : 1)).clamp(
+                          0,
+                          1 << 31,
+                        ),
+                  ),
+          )
+          .toList();
       setState(() {
-        final idx = _allProjects.indexWhere((p) => p.id == projectId);
-        if (idx != -1) {
-          final p = _allProjects[idx];
-          _allProjects[idx] = Project(
-            id: p.id,
-            name: p.name,
-            description: p.description,
-            coverImage: p.coverImage,
-            organization: p.organization,
-            totalLikes: p.isLiked ? p.totalLikes - 1 : p.totalLikes + 1,
-            contributions: p.contributions,
-            isLiked: !p.isLiked,
-            topics: p.topics,
-            isCreator: p.isCreator,
-            isAdmin: p.isAdmin,
-            hasObservations: p.hasObservations,
-          );
-        }
+        _allProjects = update(_allProjects);
+        _myProjects = update(_myProjects);
+        _managedProjects = update(_managedProjects);
+        _draftProjects = update(_draftProjects);
       });
-      try {
-        final updated = await _projectService.getMyProjects();
-        if (mounted) setState(() => _myProjects = updated);
-      } catch (e) {
-        debugPrint('Error reloading my projects: $e');
-      }
+      return true;
+    } finally {
+      _pendingLikes.remove(projectId);
     }
   }
-
-  // ─── Dialogs / Sheets ──────────────────────────────────────────────────────
 
   void _showInvitationsDialog() {
     showDialog(
@@ -313,9 +523,13 @@ class _HomePageState extends State<HomePage>
       builder: (context) => AlertDialog(
         title: Row(
           children: [
-            const Icon(Icons.notifications_active, color: Colors.blue),
+            const Icon(AppIcons.notifications, color: Colors.blue),
             const SizedBox(width: 8),
-            Text(AppLocalizations.of(context)!.invitationsCount(_pendingInvitations.length)),
+            Text(
+              AppLocalizations.of(
+                context,
+              )!.invitationsCount(_pendingInvitations.length),
+            ),
           ],
         ),
         content: _pendingInvitations.isEmpty
@@ -324,12 +538,18 @@ class _HomePageState extends State<HomePage>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.notifications_none, size: 64, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    Icon(
+                      AppIcons.notifications,
+                      size: 64,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                     const SizedBox(height: 16),
                     Text(
                       AppLocalizations.of(context)!.invitationsEmpty,
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -343,7 +563,9 @@ class _HomePageState extends State<HomePage>
                     final invitation = _pendingInvitations[index];
                     final typeText = invitation.isProjectInvitation
                         ? AppLocalizations.of(context)!.invitationToProject
-                        : AppLocalizations.of(context)!.invitationToOrganization;
+                        : AppLocalizations.of(
+                            context,
+                          )!.invitationToOrganization;
                     return Card(
                       margin: const EdgeInsets.only(bottom: 12),
                       elevation: 2,
@@ -354,11 +576,30 @@ class _HomePageState extends State<HomePage>
                           children: [
                             RichText(
                               text: TextSpan(
-                                style: TextStyle(fontSize: 15, color: Theme.of(context).colorScheme.onSurface, height: 1.4),
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface,
+                                  height: 1.4,
+                                ),
                                 children: [
-                                  TextSpan(text: invitation.invitedBy, style: const TextStyle(fontWeight: FontWeight.bold)),
-                                  TextSpan(text: ' te ha invitado a ser administrador del $typeText '),
-                                  TextSpan(text: invitation.name, style: const TextStyle(fontWeight: FontWeight.bold)),
+                                  TextSpan(
+                                    text: invitation.invitedBy,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text:
+                                        ' te ha invitado a ser administrador del $typeText ',
+                                  ),
+                                  TextSpan(
+                                    text: invitation.name,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
@@ -368,39 +609,86 @@ class _HomePageState extends State<HomePage>
                               children: [
                                 TextButton(
                                   onPressed: () async {
-                                    final success = invitation.isOrganizationInvitation
-                                        ? await _organizationService.rejectOrganizationInvitation(invitation.id)
-                                        : await _invitationService.rejectInvitation(invitation.id);
+                                    final success =
+                                        invitation.isOrganizationInvitation
+                                        ? await _organizationService
+                                              .rejectOrganizationInvitation(
+                                                invitation.id,
+                                              )
+                                        : await _invitationService
+                                              .rejectInvitation(invitation.id);
                                     if (success) {
-                                      setState(() => _pendingInvitations.removeWhere((i) => i.id == invitation.id));
-                                      if (_pendingInvitations.isEmpty && context.mounted) Navigator.pop(context);
+                                      setState(
+                                        () => _pendingInvitations.removeWhere(
+                                          (i) => i.id == invitation.id,
+                                        ),
+                                      );
+                                      if (_pendingInvitations.isEmpty &&
+                                          context.mounted) {
+                                        Navigator.pop(context);
+                                      }
                                       if (context.mounted) {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(content: Text(AppLocalizations.of(context)!.invitationRejected)),
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              AppLocalizations.of(
+                                                context,
+                                              )!.invitationRejected,
+                                            ),
+                                          ),
                                         );
                                       }
                                     }
                                   },
-                                  child: Text(AppLocalizations.of(context)!.reject),
+                                  child: Text(
+                                    AppLocalizations.of(context)!.reject,
+                                  ),
                                 ),
                                 const SizedBox(width: 8),
                                 ElevatedButton(
                                   onPressed: () async {
-                                    final success = invitation.isOrganizationInvitation
-                                        ? await _organizationService.acceptOrganizationInvitation(invitation.id)
-                                        : await _invitationService.acceptInvitation(invitation.id);
+                                    final success =
+                                        invitation.isOrganizationInvitation
+                                        ? await _organizationService
+                                              .acceptOrganizationInvitation(
+                                                invitation.id,
+                                              )
+                                        : await _invitationService
+                                              .acceptInvitation(invitation.id);
                                     if (success) {
-                                      setState(() => _pendingInvitations.removeWhere((i) => i.id == invitation.id));
-                                      if (_pendingInvitations.isEmpty && context.mounted) Navigator.pop(context);
+                                      setState(
+                                        () => _pendingInvitations.removeWhere(
+                                          (i) => i.id == invitation.id,
+                                        ),
+                                      );
+                                      if (_pendingInvitations.isEmpty &&
+                                          context.mounted) {
+                                        Navigator.pop(context);
+                                      }
                                       if (context.mounted) {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(content: Text(AppLocalizations.of(context)!.invitationAccepted)),
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              AppLocalizations.of(
+                                                context,
+                                              )!.invitationAccepted,
+                                            ),
+                                          ),
                                         );
                                       }
                                     }
                                   },
-                                  style: ElevatedButton.styleFrom(backgroundColor: Colors.blue, foregroundColor: Colors.white),
-                                  child: Text(AppLocalizations.of(context)!.accept),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.blue,
+                                    foregroundColor: Colors.white,
+                                  ),
+                                  child: Text(
+                                    AppLocalizations.of(context)!.accept,
+                                  ),
                                 ),
                               ],
                             ),
@@ -421,514 +709,133 @@ class _HomePageState extends State<HomePage>
     );
   }
 
-  void _showCategorySheet() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (_) => DraggableScrollableSheet(
-        initialChildSize: 0.6,
-        minChildSize: 0.4,
-        maxChildSize: 0.9,
-        expand: false,
-        builder: (_, controller) => Column(
-          children: [
-            const SizedBox(height: 12),
-            Container(width: 40, height: 4, decoration: BoxDecoration(color: Theme.of(context).colorScheme.outlineVariant, borderRadius: BorderRadius.circular(2))),
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text(AppLocalizations.of(context)!.filterByCategory, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-            ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: ListView.builder(
-                controller: controller,
-                itemCount: _categories.length,
-                itemBuilder: (_, i) {
-                  final cat = _categories[i];
-                  final isSelected = _selectedCategoryId == cat.id;
-                  return ListTile(
-                    leading: SvgPicture.asset(cat.icon, width: 24, height: 24,
-                        colorFilter: ColorFilter.mode(Colors.blue.shade700, BlendMode.srcIn)),
-                    title: Text(cat.name),
-                    trailing: isSelected
-                        ? Icon(Icons.check_circle, color: Colors.blue[700], size: 20)
-                        : null,
-                    onTap: () {
-                      setState(() => _selectedCategoryId = isSelected ? null : cat.id);
-                      Navigator.pop(context);
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _showCountrySheet() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (_) => DraggableScrollableSheet(
-        initialChildSize: 0.5,
-        minChildSize: 0.3,
-        maxChildSize: 0.85,
-        expand: false,
-        builder: (_, controller) => Column(
-          children: [
-            const SizedBox(height: 12),
-            Container(width: 40, height: 4, decoration: BoxDecoration(color: Theme.of(context).colorScheme.outlineVariant, borderRadius: BorderRadius.circular(2))),
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text(AppLocalizations.of(context)!.profileCountry, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-            ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: ListView.builder(
-                controller: controller,
-                itemCount: _countries.length,
-                itemBuilder: (_, i) {
-                  final country = _countries[i];
-                  final isSelected = _selectedCountryCode == country.code;
-                  return ListTile(
-                    leading: const Icon(Icons.public_outlined, size: 22, color: Colors.blueGrey),
-                    title: Text(country.name),
-                    trailing: isSelected
-                        ? Icon(Icons.check_circle, color: Colors.blue[700], size: 20)
-                        : null,
-                    onTap: () {
-                      setState(() => _selectedCountryCode = isSelected ? null : country.code);
-                      Navigator.pop(context);
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ─── Filters widget (shared, applied per-tab) ──────────────────────────────
-
-  Widget _buildFilters(AppLocalizations l10n) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      child: Row(
-        children: [
-          // Búsqueda
-          Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainerLowest,
-                borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-              ),
-              child: TextField(
-                controller: _searchController,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  hintText: l10n.searchProjects,
-                  hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                  prefixIcon: Icon(Icons.search, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                  suffixIcon: _searchController.text.isNotEmpty
-                      ? IconButton(
-                          icon: Icon(Icons.clear, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                          onPressed: () { _searchController.clear(); setState(() {}); },
-                        )
-                      : null,
-                  border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          // Botón categoría
-          _IconFilterButton(
-            icon: Icons.category_outlined,
-            isActive: _selectedCategoryId != null,
-            onTap: _showCategorySheet,
-            onClear: _selectedCategoryId != null ? () => setState(() => _selectedCategoryId = null) : null,
-          ),
-          const SizedBox(width: 6),
-          // Botón país
-          _IconFilterButton(
-            icon: Icons.public_outlined,
-            isActive: _selectedCountryCode != null,
-            onTap: _showCountrySheet,
-            onClear: _selectedCountryCode != null ? () => setState(() => _selectedCountryCode = null) : null,
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ─── Tab contents ──────────────────────────────────────────────────────────
-
-  Widget _buildMyProjectsTab() {
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final q = _searchController.text.toLowerCase();
-    List<Project> projects = _myProjects;
-    if (_selectedCategoryId != null) {
-      projects = projects.where((p) => p.topics.contains(_selectedCategoryId)).toList();
-    }
-    if (_selectedCountryCode != null) {
-      projects = projects.where((p) =>
-          _selectedCountryCode == 'global' ? p.isGlobal : p.countries.contains(_selectedCountryCode)).toList();
-    }
-    if (q.isNotEmpty) {
-      projects = projects.where((p) =>
-          p.name.toLowerCase().contains(q) ||
-          (p.description?.toLowerCase().contains(q) ?? false) ||
-          (p.organization?.toLowerCase().contains(q) ?? false)).toList();
-    }
 
-    return CustomScrollView(
-      slivers: [
-        SliverToBoxAdapter(child: _buildFilters(l10n)),
-        if (projects.isEmpty)
-          SliverFillRemaining(
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.folder_open, size: 64, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                  const SizedBox(height: 16),
-                  Text(l10n.noMyProjectsTitle, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 8),
-                  Text(l10n.noMyProjectsSubtitle, textAlign: TextAlign.center,
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                ],
-              ),
-            ),
-          )
-        else
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-            sliver: SliverGrid(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 16,
-                crossAxisSpacing: 16,
-                childAspectRatio: 0.8,
-              ),
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final project = projects[index];
-                  return RepaintBoundary(
-                    child: _ExploreProjectCard(
-                      project: project,
-                      offlineBadge: _offlineProjectIds.contains(project.id),
-                      draftBadge: project.isDraft,
-                      onTap: () async {
-                        final result = await Navigator.push(context, MaterialPageRoute(
-                          builder: (_) => ProjectDetailScreen(projectId: project.id),
-                        ));
-                        if (result == true && mounted) _loadData();
-                      },
-                      onLike: () => _handleToggleLike(project.id),
-                      onMap: () => Navigator.push(context, MaterialPageRoute(
-                        builder: (_) => MapScreen(
-                          projectId: project.id,
-                          projectName: project.name,
-                          isPrivate: project.isPrivate,
-                          isMember: project.isMember,
-                          isFinished: project.isFinished,
-                        ),
-                      )),
+    final section = widget.section;
+    final selection = HomeProjectSelection.from(
+      catalog: _allProjects,
+      participation: _signedIn ? _homeParticipation : [],
+    );
+    return StartupContentReady(
+      ready: !_isLoading,
+      imageUrls: _isOfflineMode
+          ? _myProjects.take(4).map((project) => project.coverImage ?? '')
+          : [
+              ...selection.continuing
+                  .take(2)
+                  .map((entry) => entry.project.coverImage ?? ''),
+              ...selection.discover.map((project) => project.coverImage ?? ''),
+            ],
+      child: Scaffold(
+        body: Provider<ExploreTopicContext?>.value(
+          value: ExploreTopicContext(
+            catalog: _exploreCatalog,
+            categories: _categories,
+            countries: _countries,
+          ),
+          child: Column(
+            children: [
+              BrandHeader(
+                actions: [
+                  if (_signedIn)
+                    IconButton(
+                      tooltip: l10n.pendingInvitations,
+                      onPressed: _showInvitationsDialog,
+                      icon: Badge(
+                        isLabelVisible: _pendingInvitations.isNotEmpty,
+                        label: Text('${_pendingInvitations.length}'),
+                        child: const Icon(AppIcons.notifications),
+                      ),
                     ),
-                  );
-                },
-                childCount: projects.length,
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _buildExploreTab() {
-    final l10n = AppLocalizations.of(context)!;
-    final q = _searchController.text.toLowerCase();
-    List<Project> displayProjects = _allProjects;
-
-    if (_selectedCategoryId != null) {
-      displayProjects = displayProjects.where((p) => p.topics.contains(_selectedCategoryId)).toList();
-    }
-    if (_selectedCountryCode != null) {
-      displayProjects = displayProjects.where((p) =>
-          _selectedCountryCode == 'global' ? p.isGlobal : p.countries.contains(_selectedCountryCode)).toList();
-    }
-    if (q.isNotEmpty) {
-      displayProjects = displayProjects.where((p) =>
-          p.name.toLowerCase().contains(q) ||
-          (p.description?.toLowerCase().contains(q) ?? false) ||
-          (p.organization?.toLowerCase().contains(q) ?? false)).toList();
-    }
-
-    return CustomScrollView(
-      cacheExtent: 600,
-      slivers: [
-        SliverToBoxAdapter(child: _buildFilters(l10n)),
-
-        // Grid de proyectos
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-          sliver: SliverGrid(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              mainAxisSpacing: 16,
-              crossAxisSpacing: 16,
-              childAspectRatio: 0.8,
-            ),
-            delegate: SliverChildBuilderDelegate(
-              (context, index) {
-                final project = displayProjects[index];
-                return RepaintBoundary(child: _ExploreProjectCard(
-                  project: project,
-                  offlineBadge: _offlineProjectIds.contains(project.id),
-                  onTap: () async {
-                    final result = await Navigator.push(context, MaterialPageRoute(
-                      builder: (_) => ProjectDetailScreen(projectId: project.id),
-                    ));
-                    if (result == true && mounted) _loadData();
-                  },
-                  onLike: () => _handleToggleLike(project.id),
-                  onMap: () => Navigator.push(context, MaterialPageRoute(
-                    builder: (_) => MapScreen(
-                      projectId: project.id,
-                      projectName: project.name,
-                      isFinished: project.isFinished,
-                    ),
-                  )),
-                ));
-              },
-              childCount: displayProjects.length,
-            ),
-          ),
-        ),
-
-        const SliverToBoxAdapter(child: SizedBox(height: 24)),
-      ],
-    );
-  }
-
-  Widget _buildDraftsTab() {
-    final l10n = AppLocalizations.of(context)!;
-    final q = _searchController.text.toLowerCase();
-    List<Project> drafts = _draftProjects;
-    if (_selectedCategoryId != null) {
-      drafts = drafts.where((p) => p.topics.contains(_selectedCategoryId)).toList();
-    }
-    if (_selectedCountryCode != null) {
-      drafts = drafts.where((p) =>
-          _selectedCountryCode == 'global' ? p.isGlobal : p.countries.contains(_selectedCountryCode)).toList();
-    }
-    if (q.isNotEmpty) {
-      drafts = drafts.where((p) =>
-          p.name.toLowerCase().contains(q) ||
-          (p.description?.toLowerCase().contains(q) ?? false)).toList();
-    }
-
-    return CustomScrollView(
-      slivers: [
-        SliverToBoxAdapter(child: _buildFilters(l10n)),
-        if (drafts.isEmpty)
-          SliverFillRemaining(
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.edit_note, size: 64, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                  const SizedBox(height: 16),
-                  Text(l10n.noDraftsTitle, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 8),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 40),
-                    child: Text(l10n.noDraftsSubtitle, textAlign: TextAlign.center,
-                        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                  IconButton(
+                    tooltip: l10n.navProfile,
+                    icon: const Icon(AppIcons.profile),
+                    onPressed: _openProfile,
                   ),
                 ],
               ),
-            ),
-          )
-        else
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-            sliver: SliverGrid(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 16,
-                crossAxisSpacing: 16,
-                childAspectRatio: 0.8,
-              ),
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final project = drafts[index];
-                  return RepaintBoundary(
-                    child: _ExploreProjectCard(
-                      project: project,
-                      offlineBadge: false,
-                      draftBadge: true,
-                      onTap: () => Navigator.push(context, MaterialPageRoute(
-                        builder: (_) => ProjectDetailScreen(projectId: project.id),
-                      )),
-                      onLike: () => _handleToggleLike(project.id),
-                      onMap: () => Navigator.push(context, MaterialPageRoute(
-                        builder: (_) => MapScreen(
-                          projectId: project.id,
-                          projectName: project.name,
-                          isFinished: project.isFinished,
-                        ),
-                      )),
-                      onContinueDraft: (project.isCreator || project.isAdmin)
-                          ? () async {
-                              final result = await Navigator.push(context, MaterialPageRoute(
-                                builder: (_) => CreateProjectScreen(projectId: project.id),
-                              ));
-                              if (result == true && mounted) _loadData();
-                            }
-                          : null,
-                    ),
-                  );
-                },
-                childCount: drafts.length,
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _draftPlaceholder() {
-    return Container(
-      color: Colors.orange.withValues(alpha: 0.12),
-      child: const Center(
-        child: Icon(Icons.edit_note, size: 40, color: Colors.orange),
-      ),
-    );
-  }
-
-  // ─── Build ─────────────────────────────────────────────────────────────────
-
-  @override
-  Widget build(BuildContext context) {
-    if (_hasConnectionError) {
-      return ConnectionErrorScreen(hasInternet: _hasInternet, onRetry: _loadData);
-    }
-
-    final l10n = AppLocalizations.of(context)!;
-
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        body: SafeArea(
-          child: Column(
-            children: [
-              // Offline banner
               if (_isOfflineMode)
                 MaterialBanner(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                  content: Text(l10n.offlineProjectsShown, style: const TextStyle(color: Colors.white)),
-                  backgroundColor: Colors.orange[700],
+                  content: Text(l10n.offlineProjectsShown),
+                  leading: const Icon(AppIcons.offline),
                   actions: [
-                    TextButton(
-                      onPressed: _loadData,
-                      child: Text(l10n.retry, style: const TextStyle(color: Colors.white)),
-                    ),
+                    TextButton(onPressed: _loadData, child: Text(l10n.retry)),
                   ],
                 ),
-
-              // Header
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.appTitle,
-                        style: TextStyle(
-                          fontSize: 36,
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                      ),
-                    ),
-                    // Notificaciones
-                    Stack(
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.notifications_outlined, size: 28),
-                          onPressed: _showInvitationsDialog,
-                        ),
-                        if (_pendingInvitations.isNotEmpty)
-                          Positioned(
-                            right: 8,
-                            top: 8,
-                            child: Container(
-                              padding: const EdgeInsets.all(4),
-                              decoration: const BoxDecoration(color: Colors.red, shape: BoxShape.circle),
-                              constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-                              child: Text(
-                                '${_pendingInvitations.length}',
-                                style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    // Crear proyecto
-                    IconButton(
-                      icon: const Icon(Icons.add_circle_outline, size: 28),
-                      onPressed: () async {
-                        final result = await Navigator.push(context, MaterialPageRoute(
-                          builder: (_) => const CreateProjectScreen(),
-                        ));
-                        if (result == true && mounted) _loadData();
-                      },
-                    ),
-                  ],
-                ),
-              ),
-
-              // TabBar
-              TabBar(
-                controller: _tabController,
-                labelColor: Colors.blue[700],
-                unselectedLabelColor: Theme.of(context).colorScheme.onSurfaceVariant,
-                indicatorColor: Colors.blue[700],
-                indicatorSize: TabBarIndicatorSize.tab,
-                labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-                unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.normal, fontSize: 13),
-                tabs: [
-                  Tab(text: l10n.myProjects),
-                  Tab(text: l10n.exploreProjects),
-                  Tab(text: l10n.drafts,
-                  ),
-                ],
-              ),
-
-              // Tab content
+              if (section == 2) _spaceHeader(),
               Expanded(
-                child: _isLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : TabBarView(
-                        controller: _tabController,
-                        children: [
-                          RefreshIndicator(onRefresh: _loadData, child: _buildMyProjectsTab()),
-                          RefreshIndicator(onRefresh: _loadData, child: _buildExploreTab()),
-                          RefreshIndicator(onRefresh: _loadData, child: _buildDraftsTab()),
-                        ],
-                      ),
+                child: IndexedStack(
+                  index: section == 0
+                      ? 0
+                      : section == 1
+                      ? 1
+                      : (_spaceManagement ? 4 : 3),
+                  children: [
+                    KeyedSubtree(
+                      key: ValueKey('home-$_presentation'),
+                      child: _projectContent(0),
+                    ),
+                    ExploreProjectsPanel(
+                      key: ValueKey('explore-$_presentation'),
+                      participation: _signedIn
+                          ? _homeParticipation.map((e) => e.project).toList()
+                          : const [],
+                      catalog: _exploreCatalog,
+                      categories: _categories,
+                      countries: _countries,
+                      contributedIds: _signedIn
+                          ? _homeParticipation
+                                .where((entry) => entry.observationCount > 0)
+                                .map((entry) => entry.project.id)
+                                .toSet()
+                          : const {},
+                      loading: _isLoading,
+                      error: _hasConnectionError,
+                      onRefresh: _loadData,
+                      onOpen: _openDashboardProject,
+                      onFavorite: (project) async {
+                        if (!_signedIn) {
+                          _openLogin();
+                          return null;
+                        }
+                        return _handleToggleLike(project.id);
+                      },
+                      onOrganizations: _openExploreOrganizations,
+                    ),
+                    const SizedBox.shrink(),
+                    if (_signedIn)
+                      PersonalActivityPanel(
+                        key: ValueKey(
+                          'activity-$_presentation-$_spaceManagement',
+                        ),
+                        activity: _activity,
+                        onExplore: () => widget.onNavigate?.call(1),
+                      )
+                    else
+                      _loginGate(),
+                    if (_signedIn)
+                      PersonalManagementPanel(
+                        key: ValueKey(
+                          'management-$_presentation-$_spaceManagement',
+                        ),
+                        projects: _isOfflineMode
+                            ? _myProjects
+                            : _managedProjects,
+                        drafts: _draftProjects,
+                        loading: _isLoading,
+                        hasError: _hasConnectionError,
+                        rolesKnown: !_isOfflineMode,
+                        onCreate: _createProject,
+                        onRefresh: _loadData,
+                        onOpen: _openDashboardProject,
+                        onOpenDraft: _openPersonalDraft,
+                      )
+                    else
+                      _loginGate(),
+                  ],
+                ),
               ),
             ],
           ),
@@ -936,337 +843,210 @@ class _HomePageState extends State<HomePage>
       ),
     );
   }
-}
 
-// ─── Explore project card (grid) ─────────────────────────────────────────────
-
-class _ExploreProjectCard extends StatelessWidget {
-  final Project project;
-  final bool offlineBadge;
-  final bool draftBadge;
-  final VoidCallback onTap;
-  final VoidCallback onLike;
-  final VoidCallback onMap;
-  final VoidCallback? onContinueDraft;
-
-  const _ExploreProjectCard({
-    required this.project,
-    required this.offlineBadge,
-    this.draftBadge = false,
-    required this.onTap,
-    required this.onLike,
-    required this.onMap,
-    this.onContinueDraft,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: GestureDetector(
-            onTap: onTap,
-            onLongPress: onMap,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Container(
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(12),
-                    image: project.coverImage != null
-                        ? DecorationImage(image: CachedNetworkImageProvider(project.coverImage!), fit: BoxFit.cover)
-                        : null,
-                  ),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Colors.transparent, Colors.black.withValues(alpha: 0.5)],
-                      ),
-                    ),
-                    alignment: Alignment.bottomLeft,
-                    padding: const EdgeInsets.all(12),
-                    child: Text(
-                      project.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        shadows: [Shadow(offset: Offset(0, 1), blurRadius: 3, color: Colors.black45)],
-                      ),
-                    ),
-                  ),
-                ),
-                // ── top-right badges (column) ──
-                Positioned(
-                  top: 6, right: 6,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      if (draftBadge)
-                        _Badge(icon: Icons.visibility_off, color: const Color(0xFFF59E0B)),
-                      if (project.isFinished)
-                        _Badge(icon: Icons.archive, color: const Color(0xFF64748B)),
-                      if (project.isPrivate)
-                        _Badge(icon: Icons.lock, color: const Color(0xFFDC2626)),
-                      if (project.fuzzy)
-                        _Badge(icon: Icons.location_on, color: Colors.black.withValues(alpha: 0.6)),
-                      if (project.isGlobal)
-                        _Badge(icon: Icons.public, color: Colors.black.withValues(alpha: 0.6)),
-                      if (offlineBadge)
-                        _Badge(icon: Icons.offline_pin, color: Colors.green),
-                    ].separated(const SizedBox(height: 4)),
-                  ),
-                ),
-                // ── top-left badges (row) ──
-                if (project.isCreator || project.isAdmin)
-                  Positioned(
-                    top: 6, left: 6,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (project.isCreator)
-                          _Badge(icon: Icons.workspace_premium, color: const Color(0xFFF59E0B), size: 19),
-                        if (project.isCreator && project.isAdmin) const SizedBox(width: 4),
-                        if (project.isAdmin)
-                          _Badge(icon: Icons.shield, color: const Color(0xFF3B82F6), size: 19),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 8, left: 4, right: 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  AnimatedLikeButton(
-                    isLiked: project.isLiked,
-                    likes: project.totalLikes,
-                    onPressed: onLike,
-                    iconSize: 16,
-                    textSize: 12,
-                  ),
-                  const SizedBox(width: 12),
-                  GestureDetector(
-                    onTap: onMap,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.location_on, size: 16,
-                            color: project.hasObservations ? Colors.green : Theme.of(context).colorScheme.onSurfaceVariant),
-                        const SizedBox(width: 4),
-                        Text('${project.contributions}',
-                            style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              if (onContinueDraft != null) ...[
-                const SizedBox(height: 6),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: onContinueDraft,
-                    icon: const Icon(Icons.edit, size: 13),
-                    label: Text(AppLocalizations.of(context)!.continueLabel, style: const TextStyle(fontSize: 11)),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      side: BorderSide(color: Colors.orange.shade300),
-                      foregroundColor: Colors.orange.shade700,
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// ─── Misc ─────────────────────────────────────────────────────────────────────
-
-class MapPage extends StatelessWidget {
-  const MapPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.map, size: 80, color: Colors.green),
-          const SizedBox(height: 16),
-          Text(AppLocalizations.of(context)!.mapTitle,
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          Text(AppLocalizations.of(context)!.mapInteractive),
-        ],
-      ),
-    );
-  }
-}
-
-class _IconFilterButton extends StatelessWidget {
-  final IconData icon;
-  final bool isActive;
-  final VoidCallback onTap;
-  final VoidCallback? onClear;
-
-  const _IconFilterButton({
-    required this.icon,
-    required this.isActive,
-    required this.onTap,
-    this.onClear,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isActive ? Colors.blue[700]! : Theme.of(context).colorScheme.onSurfaceVariant;
-    final bg = isActive
-        ? Colors.blue[700]!.withValues(alpha: 0.12)
-        : Theme.of(context).colorScheme.surfaceContainerLowest;
-    final border = isActive ? Colors.blue[700]! : Theme.of(context).colorScheme.outlineVariant;
-
-    return GestureDetector(
-      onTap: isActive && onClear != null ? onClear : onTap,
-      child: Container(
-        width: 42,
-        height: 42,
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: border),
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Icon(icon, size: 20, color: color),
-            if (isActive)
-              Positioned(
-                top: 6,
-                right: 6,
-                child: Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: Colors.blue[700],
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ─── Badge widget ─────────────────────────────────────────────────────────────
-
-class _Badge extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final double size;
-
-  const _Badge({required this.icon, required this.color, this.size = 16});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Icon(icon, size: size, color: Colors.white),
-    );
-  }
-}
-
-// ─── Extension: separated list ────────────────────────────────────────────────
-
-extension _WidgetListSeparated on List<Widget> {
-  List<Widget> separated(Widget separator) {
-    if (isEmpty) return this;
-    final result = <Widget>[];
-    for (int i = 0; i < length; i++) {
-      result.add(this[i]);
-      if (i < length - 1) result.add(separator);
+  Widget _projectContent(int section) {
+    if (_hasConnectionError) {
+      return ConnectionErrorScreen(
+        hasInternet: _hasInternet,
+        onRetry: _loadData,
+      );
     }
-    return result;
+    if (_isLoading) return const Center(child: CircularProgressIndicator());
+    return RefreshIndicator(onRefresh: _loadData, child: _buildDashboard());
   }
-}
 
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _FilterChip extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool isActive;
-  final VoidCallback onTap;
-  final VoidCallback? onClear;
-
-  const _FilterChip({
-    required this.icon,
-    required this.label,
-    required this.isActive,
-    required this.onTap,
-    this.onClear,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: isActive ? Colors.blue[700] : Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: isActive ? Colors.blue[700]! : Theme.of(context).colorScheme.outlineVariant),
+  void _openExploreOrganizations() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => Scaffold(
+          appBar: AppBar(
+            title: Text(AppLocalizations.of(context)!.navOrganizations),
+          ),
+          body: OrganizationsPage(embedded: true, onRequireLogin: _openLogin),
         ),
-        child: Row(
+      ),
+    );
+  }
+
+  Widget _spaceHeader() => PersonalSpaceHeader(
+    management: _spaceManagement,
+    onChanged: (value) {
+      setState(() => _spaceManagement = value);
+      _ensureActivity();
+    },
+  );
+
+  Future<void> _openPersonalDraft(Project project) async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CreateProjectScreen(projectId: project.id),
+      ),
+    );
+    if (result == true && mounted) {
+      _activity.invalidate();
+      _loadData();
+    }
+  }
+
+  Widget _loginGate() {
+    final l10n = AppLocalizations.of(context)!;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const ScreenInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 16, color: isActive ? Colors.white : Theme.of(context).colorScheme.onSurfaceVariant),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                label,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: isActive ? Colors.white : Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
+            Icon(
+              AppIcons.user,
+              size: 48,
+              color: Theme.of(context).colorScheme.primary,
             ),
-            if (onClear != null)
-              GestureDetector(
-                onTap: onClear,
-                child: Icon(Icons.close, size: 15,
-                    color: isActive ? Colors.white70 : Theme.of(context).colorScheme.onSurfaceVariant),
-              )
-            else
-              Icon(Icons.expand_more, size: 16,
-                  color: isActive ? Colors.white70 : Theme.of(context).colorScheme.onSurfaceVariant),
+            const SizedBox(height: 16),
+            Text(
+              l10n.spaceLoginTitle,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            Text(l10n.spaceLoginDescription, textAlign: TextAlign.center),
+            const SizedBox(height: 20),
+            FilledButton(onPressed: _openLogin, child: Text(l10n.loginTitle)),
           ],
         ),
       ),
+    );
+  }
+
+  String? _projectCategoryLabel(Project project) => _categories
+      .where((category) => project.topics.contains(category.id))
+      .firstOrNull
+      ?.name;
+
+  Future<void> _openDashboardProject(Project project) async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ProjectDetailScreen(
+          projectId: project.id,
+          originSection: widget.section,
+        ),
+      ),
+    );
+    if (result == true && mounted) _loadData();
+  }
+
+  Future<void> _startHomeObservation(Project project) async {
+    if (_startingHomeProject != null) return;
+    if (!_signedIn) {
+      _openLogin();
+      return;
+    }
+    setState(() => _startingHomeProject = project.id);
+    try {
+      // Refresh only the selected project's metadata before using the existing
+      // map/form entry, so private access and finished state remain enforced.
+      final current = await ObservationService().getProject(project.id);
+      if (!mounted) return;
+      if (current == null) throw StateError('Project unavailable');
+      final l10n = AppLocalizations.of(context)!;
+      if (current.isFinished ||
+          current.isDraft ||
+          current.fieldFormId == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              current.isFinished ? l10n.badgeFinished : l10n.mapNoFieldForm,
+            ),
+          ),
+        );
+        return;
+      }
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => MapScreen(
+            projectId: current.id,
+            projectName: current.name,
+            isPrivate: current.isPrivate,
+            isMember: current.isMember,
+            isFinished: current.isFinished,
+            postObservationMessage: current.postObservationMessage,
+            showPostMessage: current.showPostMessage,
+            startWithObservation: true,
+          ),
+        ),
+      );
+      if (mounted) {
+        _activity.invalidate();
+        _loadData();
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.projectLoadError),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _startingHomeProject = null);
+    }
+  }
+
+  Widget _buildDashboard() {
+    final selection = HomeProjectSelection.from(
+      catalog: _allProjects,
+      participation: _signedIn ? _homeParticipation : [],
+    );
+    final categories = {
+      ..._homeCatalog.topicLabels,
+      for (final category in _categories) category.id: category.name,
+    };
+    return HomeProjectsView(
+      scrollController: _homeScroll,
+      selection: selection,
+      categories: categories,
+      projectCategories: _homeCatalog.categoryLabels(categories),
+      onOpen: _openDashboardProject,
+      onAddObservation: _startHomeObservation,
+      startingProjectId: _startingHomeProject,
+      onExplore: () => widget.onNavigate?.call(1),
+      onAllContinuing: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => Scaffold(
+            appBar: AppBar(
+              title: Text(AppLocalizations.of(context)!.homeContinueTitle),
+            ),
+            body: ListView.builder(
+              padding: const ScreenInsets.all(20),
+              itemCount: selection.continuing.length,
+              itemBuilder: (_, index) {
+                final entry = selection.continuing[index];
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: HomeDiscoveryItem(
+                    project: entry.project,
+                    category: _projectCategoryLabel(entry.project),
+                    topics: {
+                      for (final id in entry.project.topics)
+                        for (final category in _categories)
+                          if (category.id == id) id: category.name,
+                    },
+                    onOpen: () => _openDashboardProject(entry.project),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+      onRetry: _loadData,
+      participationUnavailable: _signedIn && _homeParticipationError,
+      showGettingStarted:
+          _homeHistoryKnown && !_homeHasHistory && _homeGuide?.hidden == false,
+      onHideGettingStarted: _hideHomeGuide,
     );
   }
 }

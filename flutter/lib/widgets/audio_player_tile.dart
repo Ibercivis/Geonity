@@ -1,3 +1,4 @@
+import '../theme/app_icons.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 
@@ -93,7 +94,7 @@ class _AudioPlayerTileState extends State<AudioPlayerTile> {
       child: Row(
         children: [
           IconButton(
-            icon: Icon(isPlaying ? Icons.pause_circle_filled : Icons.play_circle_fill),
+            icon: Icon(isPlaying ? AppIcons.pause : AppIcons.play),
             iconSize: 36,
             color: colorScheme.primary,
             onPressed: _togglePlay,

@@ -1,3 +1,4 @@
+import '../theme/app_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../models/organization.dart';
@@ -22,12 +23,11 @@ class OrganizationCard extends StatelessWidget {
         final result = await Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => OrganizationDetailScreen(
-              organizationId: organization.id,
-            ),
+            builder: (context) =>
+                OrganizationDetailScreen(organizationId: organization.id),
           ),
         );
-        
+
         // Si se eliminó la organización, llamar al callback
         if (result == true && onDeleted != null) {
           onDeleted!();
@@ -36,15 +36,10 @@ class OrganizationCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.15),
-              spreadRadius: 1,
-              blurRadius: 10,
-              offset: const Offset(0, 3),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.outlineVariant,
+          ),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -53,20 +48,26 @@ class OrganizationCard extends StatelessWidget {
             Stack(
               children: [
                 Container(
-                  width: 100,
-                  height: 100,
+                  width: 72,
+                  height: 72,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: Theme.of(context).colorScheme.surfaceContainerLow,
                     image: organization.logo != null
                         ? DecorationImage(
-                            image: CachedNetworkImageProvider(organization.logo!),
+                            image: CachedNetworkImageProvider(
+                              organization.logo!,
+                            ),
                             fit: BoxFit.cover,
                           )
                         : null,
                   ),
                   child: organization.logo == null
-                      ? Icon(Icons.business, size: 40, color: Theme.of(context).colorScheme.onSurfaceVariant)
+                      ? Icon(
+                          AppIcons.organizations,
+                          size: 40,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        )
                       : null,
                 ),
                 // Badge de rol si existe
@@ -80,17 +81,17 @@ class OrganizationCard extends StatelessWidget {
                         color: userRole == 'creator'
                             ? Colors.purple
                             : userRole == 'administrator'
-                                ? Colors.blue
-                                : Colors.green,
+                            ? Colors.blue
+                            : Colors.green,
                         shape: BoxShape.circle,
                         border: Border.all(color: Colors.white, width: 2),
                       ),
                       child: Icon(
                         userRole == 'creator'
-                            ? Icons.star
+                            ? AppIcons.featured
                             : userRole == 'administrator'
-                                ? Icons.admin_panel_settings
-                                : Icons.person,
+                            ? AppIcons.admin
+                            : AppIcons.user,
                         size: 14,
                         color: Colors.white,
                       ),

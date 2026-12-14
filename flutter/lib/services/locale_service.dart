@@ -16,10 +16,12 @@ class LocaleService extends ChangeNotifier {
       ui.PlatformDispatcher.instance.locale.languageCode;
 
   Locale? get locale => _locale;
+  late final Future<void> ready;
 
   LocaleService() {
-    _loadLocale();
+    ready = _loadLocale();
   }
+  Future<void> reload() => _loadLocale();
 
   Future<void> _loadLocale() async {
     final prefs = await SharedPreferences.getInstance();

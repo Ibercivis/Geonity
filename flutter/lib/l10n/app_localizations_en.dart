@@ -9,6 +9,13 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get telegramCommunity => 'Telegram community';
+
+  @override
+  String get telegramCommunityError =>
+      'Could not open Telegram. Please try again.';
+
+  @override
   String get cancel => 'Cancel';
 
   @override
@@ -1416,4 +1423,1108 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get registerTermsRequired => 'You must accept the terms to register';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navExplore => 'Explore';
+
+  @override
+  String get navManage => 'Manage';
+
+  @override
+  String get homeHeroTitle => 'Citizen science\nfor a more sustainable planet';
+
+  @override
+  String get homeHeroSubtitle =>
+      'Discover, take part and make a real impact through your observations.';
+
+  @override
+  String get homeSearchPlaceholder => 'Search projects on Geonity';
+
+  @override
+  String get homeContinueTitle => 'Keep contributing';
+
+  @override
+  String get homeContinueSubtitle => 'Projects you have already taken part in';
+
+  @override
+  String get homeDiscoverTitle => 'Discover projects';
+
+  @override
+  String get homeDiscoverSubtitle =>
+      'Explore citizen science projects and join the community';
+
+  @override
+  String get homeSeeAllProjects => 'See all projects';
+
+  @override
+  String get homeEmptyContinue =>
+      'You haven\'t taken part in any project yet. Explore and pick your first one!';
+
+  @override
+  String get homeExploreCta => 'Explore projects';
+
+  @override
+  String get exploreTitle => 'Explore projects';
+
+  @override
+  String get exploreSubtitle =>
+      'Discover active citizen science projects and find where to take part.';
+
+  @override
+  String get manageTitle => 'Manage your projects';
+
+  @override
+  String get manageSubtitle =>
+      'Create, edit and oversee your citizen science projects.';
+
+  @override
+  String get homeManageTitle => 'Manage your projects';
+
+  @override
+  String get exploreProtected => 'Protected';
+
+  @override
+  String get exploreClearFilters => 'Clear filters';
+
+  @override
+  String get loginWithGoogle => 'Login with Google';
+
+  @override
+  String get orgPageTitle => 'Organizations';
+
+  @override
+  String get orgPageSubtitle =>
+      'Discover the organisations behind citizen science projects.';
+
+  @override
+  String get orgAllTitle => 'All organizations';
+
+  @override
+  String get orgAllSubtitle =>
+      'Explore every organization that is part of Geonity';
+
+  @override
+  String get projectLike => 'Like this project';
+
+  @override
+  String get projectUnlike => 'Unlike this project';
+
+  @override
+  String get discoverProjectCta => 'Explore project';
+
+  @override
+  String get mySpace => 'My space';
+
+  @override
+  String get spaceParticipation => 'Participation';
+
+  @override
+  String get spaceManagement => 'Management';
+
+  @override
+  String get spaceMyObservations => 'My observations';
+
+  @override
+  String get spaceParticipating => 'Projects I participate in';
+
+  @override
+  String get spaceLiked => 'Projects I like';
+
+  @override
+  String get spaceSeeAll => 'See all';
+
+  @override
+  String get spaceSeeAllObservations => 'See all';
+
+  @override
+  String get spaceNoObservations => 'You haven\'t made any observations yet.';
+
+  @override
+  String get spaceNoParticipation =>
+      'You haven\'t joined any projects yet. Discover one that interests you.';
+
+  @override
+  String get spaceNoFavorites =>
+      'You don\'t have favorites yet. Like projects from Explore.';
+
+  @override
+  String get spaceLoginTitle => 'Your activity on Geonity';
+
+  @override
+  String get spaceLoginDescription =>
+      'Sign in to see your observations, participate and create your own projects.';
+
+  @override
+  String get spaceCreateFirst => 'Create my first project';
+
+  @override
+  String get spaceCreated => 'Created by me';
+
+  @override
+  String get spaceManaged => 'Managed';
+
+  @override
+  String get spaceLoadMore => 'Load more';
+
+  @override
+  String get spaceProjectTab => 'Projects';
+
+  @override
+  String get homeParticipationHeading =>
+      'Participate, observe and contribute to scientific knowledge';
+
+  @override
+  String get homeCollaboratedSubtitle =>
+      'Projects you have already contributed to';
+
+  @override
+  String get homeAddObservation => 'Add observation';
+
+  @override
+  String get homeNoDiscoverProjects =>
+      'There are no active projects to discover right now.';
+
+  @override
+  String get homeParticipationUnavailable =>
+      'We couldn\'t load your activity. You can still discover projects.';
+
+  @override
+  String homeObservationCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count observations',
+      one: '1 observation',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exploreParticipated => 'You have participated';
+
+  @override
+  String exploreLikesCount(int count) {
+    return '$count likes';
+  }
+
+  @override
+  String get exploreRemoveFavorite => 'Remove from favorites';
+
+  @override
+  String get exploreAddFavorite => 'Save to favorites';
+
+  @override
+  String get exploreFavoriteError => 'Could not update favorite.';
+
+  @override
+  String get exploreActive => 'Active';
+
+  @override
+  String get exploreAll => 'All';
+
+  @override
+  String get exploreRecommended => 'Recommended';
+
+  @override
+  String get exploreRelevance => 'Relevance';
+
+  @override
+  String get exploreNewest => 'Newest';
+
+  @override
+  String get exploreOldest => 'Oldest';
+
+  @override
+  String get exploreMostObservations => 'Most observations';
+
+  @override
+  String get exploreNameOrder => 'Name A–Z';
+
+  @override
+  String get exploreWhere => 'Where to participate';
+
+  @override
+  String get exploreAnywhere => 'Anywhere';
+
+  @override
+  String get exploreGlobalProjects => 'Global projects';
+
+  @override
+  String get exploreSpecificCountry => 'A specific country';
+
+  @override
+  String get exploreIncludeGlobal => 'Also include global projects';
+
+  @override
+  String get exploreApply => 'Apply';
+
+  @override
+  String get exploreFilters => 'Filters';
+
+  @override
+  String get exploreStatus => 'Status';
+
+  @override
+  String get exploreSort => 'Sort';
+
+  @override
+  String get exploreSearchHint => 'Search projects, topics, organizations...';
+
+  @override
+  String get exploreIncompleteCatalog =>
+      'The server returned part of the catalog. Global search and filters require a complete catalog. You can load more projects.';
+
+  @override
+  String get exploreDiscover => 'Discover projects';
+
+  @override
+  String get exploreForDiscovery => 'You might be interested';
+
+  @override
+  String get exploreNew => 'New';
+
+  @override
+  String get exploreNoDiscovery => 'No projects available in this selection.';
+
+  @override
+  String get exploreAllProjects => 'All projects';
+
+  @override
+  String get exploreCatalogSubtitle => 'Find a project to participate in';
+
+  @override
+  String exploreResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exploreLoadedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count projects loaded',
+      one: '1 project loaded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exploreNoResults =>
+      'No matching projects. Try another search or change the filters.';
+
+  @override
+  String get exploreLoading => 'Loading...';
+
+  @override
+  String get exploreThemes => 'Topics';
+
+  @override
+  String get exploreSearchCompact => 'Search projects, topics...';
+
+  @override
+  String get spaceParticipatedSummary => 'Projects contributed to';
+
+  @override
+  String spaceSavedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count saved projects',
+      one: '1 saved project',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceNewProject => 'New project';
+
+  @override
+  String get spaceSearchManaged => 'Search my projects...';
+
+  @override
+  String get spacePublished => 'Published';
+
+  @override
+  String get spaceNoManagedMatches => 'No projects match your search.';
+
+  @override
+  String spaceProjectReference(int id) {
+    return 'Project $id';
+  }
+
+  @override
+  String get spaceNoObservationDate => 'Date unavailable';
+
+  @override
+  String get projectStatusActive => 'Active';
+
+  @override
+  String get projectOptions => 'Project options';
+
+  @override
+  String get projectReadMore => 'Show more';
+
+  @override
+  String get projectReadLess => 'Show less';
+
+  @override
+  String get projectOrganizations => 'Responsible organization';
+
+  @override
+  String get projectAllOrganizations => 'All organizations';
+
+  @override
+  String get projectMapTitle => 'Participate from the project map';
+
+  @override
+  String get projectMapDescription =>
+      'Explore the observations and add a new contribution.';
+
+  @override
+  String get projectMapButton => 'View map and participate';
+
+  @override
+  String get projectClosedTitle => 'Project completed';
+
+  @override
+  String get projectClosedDescription =>
+      'This project no longer accepts new observations. You can still explore the contributions already made.';
+
+  @override
+  String get projectClosedButton => 'View observations';
+
+  @override
+  String get projectOfflineDownload => 'Download for offline use';
+
+  @override
+  String get projectEditAction => 'Edit project';
+
+  @override
+  String get projectInviteAction => 'Invite administrators';
+
+  @override
+  String get projectDataDownload => 'Download project data';
+
+  @override
+  String projectDeleteNamed(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String get projectDeleteConsequences =>
+      'This action cannot be undone. The project and its observations will be deleted.';
+
+  @override
+  String get projectPrivateAccessDescription =>
+      'Enter the project password to access its map and participate.';
+
+  @override
+  String get projectCachedStatus => 'Saved offline';
+
+  @override
+  String get projectCachedDescription =>
+      'Connect to check the project\'s current status and permissions.';
+
+  @override
+  String get projectDraftDescription =>
+      'This project is a draft and is not yet open for participation.';
+
+  @override
+  String get projectShareAction => 'Share project';
+
+  @override
+  String get projectDeleteAction => 'Delete project';
+
+  @override
+  String get editorStart => 'Let’s create your project';
+
+  @override
+  String get editorIntro =>
+      'Start with a name. Then complete the information, configure the form and publish when ready.';
+
+  @override
+  String get editorStepName => 'Give your project a name';
+
+  @override
+  String get editorStepConfigure => 'Complete its setup';
+
+  @override
+  String get editorStepPublish => 'Review and publish';
+
+  @override
+  String get editorDraftNotice =>
+      'Your project starts as a draft. It will not be publicly visible.';
+
+  @override
+  String get editorCreate => 'Create draft and continue';
+
+  @override
+  String get editorLocalNotice =>
+      'This draft is saved on this device only. Syncing new drafts needs a server update to ensure only you and your administrators can access them.';
+
+  @override
+  String get editorResume => 'Continue a local draft';
+
+  @override
+  String get editorLocal => 'Saved on this device';
+
+  @override
+  String get editorSaving => 'Saving…';
+
+  @override
+  String get editorChanged => 'Unsaved changes';
+
+  @override
+  String get editorSynced => 'Synced with Geonity';
+
+  @override
+  String get editorError =>
+      'Could not save. Your changes are kept so you can retry.';
+
+  @override
+  String get editorInfo => 'Project information';
+
+  @override
+  String get editorInfoHint => 'Name, description, cover and topics';
+
+  @override
+  String get editorForm => 'Observation form';
+
+  @override
+  String get editorFormHint => 'Questions and answer types';
+
+  @override
+  String get editorSettings => 'Settings';
+
+  @override
+  String get editorSettingsHint => 'Privacy, participation and confirmation';
+
+  @override
+  String get editorMap => 'Project map';
+
+  @override
+  String get editorMapHint => 'Map view and basic settings';
+
+  @override
+  String get editorLanguages => 'Languages and translations';
+
+  @override
+  String get editorReview => 'Review and publish';
+
+  @override
+  String get editorReviewHint =>
+      'Check publication requirements. Open each section to complete it.';
+
+  @override
+  String get editorReady => 'Complete';
+
+  @override
+  String get editorMissing => 'Incomplete: open this section to finish it';
+
+  @override
+  String get editorPublish => 'Publish project';
+
+  @override
+  String get editorPublishQuestion => 'Publish project?';
+
+  @override
+  String get editorKeepEditing => 'Keep editing';
+
+  @override
+  String get editorBackendPublish =>
+      'Safe publication needs a server update. It still requires more than ten observations and does not separate test records. Your draft is kept; this screen will not publish or delete observations.';
+
+  @override
+  String get editorConsequences =>
+      'Publishing will delete test observations only and lock the form structure.';
+
+  @override
+  String get editorTest => 'Test project';
+
+  @override
+  String get editorTestingBlocked =>
+      'Observation testing needs server-side data isolation and permissions. It is not available yet. You can configure the draft and view its map without adding test records.';
+
+  @override
+  String get editorStructureLocked =>
+      'The form is protected because the project has been published. You can view questions but cannot change their structure.';
+
+  @override
+  String get editorLegacyObservations =>
+      'This draft has observations from the previous system. Its form is preserved until the server can distinguish test records from real observations.';
+
+  @override
+  String get editorAddQuestion => 'Add question';
+
+  @override
+  String get editorEditQuestion => 'Edit question';
+
+  @override
+  String get editorQuestion => 'Question';
+
+  @override
+  String get editorHelp => 'Help (optional)';
+
+  @override
+  String get editorRequired => 'Required question';
+
+  @override
+  String get editorOptional => 'Optional';
+
+  @override
+  String get editorMandatory => 'Required';
+
+  @override
+  String get editorText => 'Text';
+
+  @override
+  String get editorNumber => 'Number';
+
+  @override
+  String get editorDate => 'Date';
+
+  @override
+  String get editorImage => 'Image';
+
+  @override
+  String get editorAudio => 'Audio';
+
+  @override
+  String get editorSingle => 'Single choice';
+
+  @override
+  String get editorMultiple => 'Multiple choice';
+
+  @override
+  String get editorQr => 'QR / Barcode';
+
+  @override
+  String get editorQuestionInvalid =>
+      'Enter a question. Choice fields need options with text and unique values.';
+
+  @override
+  String get editorReorder =>
+      'Long press a question to move it, or use its menu.';
+
+  @override
+  String get editorDuplicate => 'Duplicate';
+
+  @override
+  String get editorMoveUp => 'Move up';
+
+  @override
+  String get editorMoveDown => 'Move down';
+
+  @override
+  String get editorOptions => 'Answer options';
+
+  @override
+  String get editorAddOption => 'Add option';
+
+  @override
+  String get editorOptionValue => 'Stored value';
+
+  @override
+  String get editorOptionLabel => 'Option text';
+
+  @override
+  String get editorAllowOther => 'Allow another answer';
+
+  @override
+  String get editorAdvanced => 'Advanced settings';
+
+  @override
+  String get editorMapDesktop =>
+      'Scientific representations can be prepared as local drafts on the web. They are not yet published on the server or displayed in the app.';
+
+  @override
+  String get editorDefaultMap =>
+      'Default general map. Advanced visualization is not required for publication.';
+
+  @override
+  String get editorViewMap => 'View map';
+
+  @override
+  String get editorMapPending =>
+      'The map becomes available after the draft is synced with Geonity.';
+
+  @override
+  String get editorTranslationsHint =>
+      'One language is enough to publish. Manage advanced translations on the desktop website; this editor preserves them without completing or activating pending translations.';
+
+  @override
+  String get editorPrimaryLanguage => 'Local draft primary language';
+
+  @override
+  String get editorRawUnavailable =>
+      'The server returns a translated text instead of the original language map. It is kept unchanged to protect translations.';
+
+  @override
+  String get editorConflict =>
+      'Geonity has a newer version. Your local changes are kept; review both versions before continuing.';
+
+  @override
+  String get editorNoPermission =>
+      'Editing permission could not be confirmed. No changes will be sent to the project.';
+
+  @override
+  String get editorCoverRemoveBlocked =>
+      'The server supports replacing a cover, but not removing a saved cover yet.';
+
+  @override
+  String get editorOrgRemoveBlocked =>
+      'The server cannot remove the last organization yet. You can replace it with another organization you can access.';
+
+  @override
+  String get editorDescription => 'Description';
+
+  @override
+  String get editorEditDescription => 'Edit description';
+
+  @override
+  String get editorSaveExit => 'Save and exit';
+
+  @override
+  String get editorNameInvalid => 'Enter a name between 1 and 200 characters.';
+
+  @override
+  String get editorLocalOnly => 'Local draft';
+
+  @override
+  String get editorUnknownTranslations =>
+      'This API does not provide a complete translation list.';
+
+  @override
+  String get editorPasswordPending =>
+      'The password is not stored on this device. Enter it again before syncing.';
+
+  @override
+  String get editorReload => 'Reload and keep a local copy';
+
+  @override
+  String get editorReloadHint =>
+      'Your pending changes will be kept as another local draft. The current Geonity version will then open. The server project will not be modified.';
+
+  @override
+  String get uxCreatedProjects => 'Projects created';
+
+  @override
+  String get uxSpaceHint => 'View and manage your observations and projects';
+
+  @override
+  String get uxAccount => 'Account';
+
+  @override
+  String get uxAccountSettings => 'Account settings';
+
+  @override
+  String get uxAccountHint => 'Access, language, appearance and privacy';
+
+  @override
+  String get uxCommunity => 'Community';
+
+  @override
+  String get uxCommunityHint => 'Join the Geonity community';
+
+  @override
+  String get uxBaseMap => 'Base map';
+
+  @override
+  String get uxBaseMapLocal =>
+      'The base map is saved only on this device and does not configure scientific representations.';
+
+  @override
+  String get uxSatellite => 'Satellite';
+
+  @override
+  String get uxStreetMap => 'Map';
+
+  @override
+  String get uxDraft => 'Draft';
+
+  @override
+  String get uxLocalDetails => 'Sync and testing information';
+
+  @override
+  String get uxTestingUnavailable => 'Testing is not available yet';
+
+  @override
+  String get uxChangeCover => 'Change image';
+
+  @override
+  String get uxRemoveCover => 'Remove image';
+
+  @override
+  String get uxRemoveCoverQuestion => 'Remove this draft cover?';
+
+  @override
+  String get uxCoverError =>
+      'This image cannot be read. The file may be incomplete or unsupported. Select it again to save a valid cover.';
+
+  @override
+  String get uxSelectTopics => 'Select topics';
+
+  @override
+  String get uxPrivacyParticipation => 'Privacy and participation';
+
+  @override
+  String get uxGlobalHint => 'Participation from any country';
+
+  @override
+  String get uxDefaultConfirmation =>
+      'Default message · Optional customization';
+
+  @override
+  String get uxPublicMapHint => 'View the map subject to project permissions';
+
+  @override
+  String get uxSelectedOrganizations => 'Selected organizations';
+
+  @override
+  String get uxAddOrganization => 'Add organization';
+
+  @override
+  String get uxOrganizationHint =>
+      'Associate organizations supporting your project. This section is optional.';
+
+  @override
+  String get uxOrganizationSearch => 'Search my organizations…';
+
+  @override
+  String get uxOrganizationEmpty =>
+      'No organizations are available with your current permissions. You can continue without one. Advanced management is on the website.';
+
+  @override
+  String get uxMissingCover => 'Add a cover image.';
+
+  @override
+  String get uxMissingDescription => 'The description is empty.';
+
+  @override
+  String get uxMissingTopics => 'Select at least one topic.';
+
+  @override
+  String get uxMissingQuestion => 'Add at least one valid question.';
+
+  @override
+  String get uxQuestionText => 'The question text is missing.';
+
+  @override
+  String get uxQuestionOptions =>
+      'Configure options with text and unique non-empty values.';
+
+  @override
+  String get uxCountryMissing =>
+      'Select at least one country or enable Global.';
+
+  @override
+  String get uxPasswordMissing =>
+      'Enter the password to save private settings.';
+
+  @override
+  String get uxServerDependencies => 'Server dependency';
+
+  @override
+  String get uxDefaultMapReady => 'Default map · Advanced settings optional';
+
+  @override
+  String get uxCoverPickerBusy => 'Preparing image…';
+
+  @override
+  String get uxDiscardCoverChange =>
+      'The selected replacement will be discarded and the server cover will be kept.';
+
+  @override
+  String get uxPrivateDataHint => 'Prevents public downloads of the data';
+
+  @override
+  String get uxCustomConfirmation => 'Custom message';
+
+  @override
+  String get uxObservationCountUnavailable => 'Observations unavailable';
+
+  @override
+  String get editorDeleteLocalDraft => 'Delete local draft';
+
+  @override
+  String editorDeleteLocalDraftHint(String name) {
+    return '“$name” will be deleted from this device. This cannot be undone. Projects and observations on the server are not affected.';
+  }
+
+  @override
+  String get editorCopyProjectLink => 'Copy link';
+
+  @override
+  String get editorLinkCopied => 'Link copied';
+
+  @override
+  String get editorManageAdmins => 'Administrators';
+
+  @override
+  String get editorShareLocalUnavailable =>
+      'Sharing is unavailable: this draft is only on your device.';
+
+  @override
+  String get editorShareProjectLink => 'Share link';
+
+  @override
+  String get editorServerDraft => 'Draft · On the server';
+
+  @override
+  String get observationLocationManual => 'Manual location';
+
+  @override
+  String get observationGpsSearching => 'Searching for GPS…';
+
+  @override
+  String get observationGpsStale => 'Location out of date';
+
+  @override
+  String get observationGpsUnavailable => 'GPS unavailable';
+
+  @override
+  String get observationGpsUnknown => 'GPS accuracy unavailable';
+
+  @override
+  String observationGpsAccuracy(int meters) {
+    return 'GPS accuracy: ±$meters m';
+  }
+
+  @override
+  String get observationGpsGood => 'Good';
+
+  @override
+  String get observationGpsFair => 'Fair';
+
+  @override
+  String get observationGpsLow => 'Low';
+
+  @override
+  String get observationGpsDisclaimer =>
+      'Accuracy is a device estimate, not a guarantee of the exact position.';
+
+  @override
+  String get observationAdjustLocation => 'Adjust location';
+
+  @override
+  String get observationRecenter => 'Use my GPS location';
+
+  @override
+  String get observationMapStyle => 'Change base map';
+
+  @override
+  String get observationAdjustHint =>
+      'Tap the map to choose a point. Use the GPS button to return to your current location.';
+
+  @override
+  String get observationUseLocation => 'Use this location';
+
+  @override
+  String get observationExpandMap => 'Expand and adjust location';
+
+  @override
+  String get observationManualHint =>
+      'Manually selected point. GPS will not move this location.';
+
+  @override
+  String get observationGpsLive =>
+      'Your location may change while the GPS signal settles. Wait for suitable accuracy and, when you are satisfied, open the map and tap “Use this location” to fix the point.';
+
+  @override
+  String get observationLocationReview =>
+      'Review the point before submitting. Expand the map to adjust it.';
+
+  @override
+  String get observationReplaceImage => 'Replace image';
+
+  @override
+  String get splashStartupError =>
+      'Startup could not be completed. You can try again without deleting your data.';
+
+  @override
+  String get observationLocationConfirmed => 'Location confirmed';
+
+  @override
+  String get observationLocationManualConfirmed => 'Location selected manually';
+
+  @override
+  String observationConfirmedAccuracy(int meters) {
+    return 'Location confirmed · Estimated accuracy ±$meters m';
+  }
+
+  @override
+  String get observationConfirmedHint =>
+      'Location confirmed. The point will stay fixed until you choose to change it.';
+
+  @override
+  String get observationConfirmationHint =>
+      'Confirming fixes this point even if GPS changes. Tap the map or recover your current position.';
+
+  @override
+  String get orgMineTitle => 'My organizations';
+
+  @override
+  String get orgAllShort => 'All';
+
+  @override
+  String get orgSearchHint => 'Search organizations…';
+
+  @override
+  String get orgTypesAll => 'All types';
+
+  @override
+  String get orgNoResults => 'No organizations match these filters.';
+
+  @override
+  String get orgDescriptionRequired => 'Enter a description.';
+
+  @override
+  String get orgTypeRequired => 'Select at least one valid type.';
+
+  @override
+  String get orgCountriesRequired => 'Select at least one country.';
+
+  @override
+  String get orgContactName => 'Contact name';
+
+  @override
+  String get orgPrivateContactUnavailable =>
+      'This information will not be saved until private storage is available.';
+
+  @override
+  String get orgContactPublic => 'Shown on the public profile.';
+
+  @override
+  String get orgGlobalHelp =>
+      'On: countries are optional. Off: select at least one country.';
+
+  @override
+  String get orgInvalidUrl =>
+      'Enter a valid URL starting with https:// or http://.';
+
+  @override
+  String get orgInvalidEmail => 'Enter a valid email address.';
+
+  @override
+  String get orgImageDiscard => 'Discard selected image';
+
+  @override
+  String get orgTypesUnavailable => 'Types have not loaded. Retry';
+
+  @override
+  String orgMemberCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Members',
+      one: 'Member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orgContactTitle => 'Contact';
+
+  @override
+  String get orgWebsiteLabel => 'Website';
+
+  @override
+  String get orgEmailLabel => 'Email';
+
+  @override
+  String get orgProjectsEmpty =>
+      'This organisation does not have any associated projects yet.';
+
+  @override
+  String homePersonalObservationCount(int count) {
+    return 'Your observations: $count';
+  }
+
+  @override
+  String get onboardingTitle1 => 'Citizen science starts with you';
+
+  @override
+  String get onboardingTitle2 => 'Explore projects';
+
+  @override
+  String get onboardingTitle3 => 'Record your observations';
+
+  @override
+  String get onboardingTitle4 => 'Create your own projects';
+
+  @override
+  String get onboardingBody1 =>
+      'Discover how you can contribute to scientific knowledge from anywhere.';
+
+  @override
+  String get onboardingBody2 =>
+      'Find citizen science initiatives, discover what they study and choose where to participate.';
+
+  @override
+  String get onboardingBody3 =>
+      'Share photos, data and locations using simple forms created by each project.';
+
+  @override
+  String get onboardingBody4 =>
+      'Design forms, invite others to participate and gather observations for your own research.';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingStart => 'Start exploring';
+
+  @override
+  String onboardingStep(int step) {
+    return 'Step $step of 4';
+  }
+
+  @override
+  String get onboardingSaveError => 'Could not save. Please try again.';
+
+  @override
+  String get onboardingReadError =>
+      'Could not load your welcome preferences. Please try again.';
+
+  @override
+  String get homeGuideTitle => 'What you can do in Geonity';
+
+  @override
+  String get homeGuideHide => 'Hide';
+
+  @override
+  String get homeGuideExplore => 'Explore';
+
+  @override
+  String get homeGuideExploreBody => 'Discover citizen science projects.';
+
+  @override
+  String get homeGuideParticipate => 'Participate';
+
+  @override
+  String get homeGuideParticipateBody =>
+      'Share your observations and contribute to research.';
+
+  @override
+  String get homeGuideCreate => 'Create projects';
+
+  @override
+  String get homeGuideCreateBody =>
+      'Design your own initiatives and gather observations.';
+
+  @override
+  String get homeGuideSaveError =>
+      'The guide is hidden, but your choice could not be saved.';
 }

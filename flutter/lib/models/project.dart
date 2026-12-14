@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import '../utils/multilingual_utils.dart';
 import '../config/app_config.dart';
+
 class Project {
   final int id;
   final String name;
@@ -67,11 +68,37 @@ class Project {
 
   static String _getBaseUrl() => AppConfig.baseUrl;
 
+  Project copyWith({bool? isLiked, int? totalLikes}) => Project(
+    id: id,
+    name: name,
+    description: description,
+    coverImage: coverImage,
+    organization: organization,
+    totalLikes: totalLikes ?? this.totalLikes,
+    contributions: contributions,
+    isLiked: isLiked ?? this.isLiked,
+    topics: topics,
+    isCreator: isCreator,
+    isAdmin: isAdmin,
+    hasObservations: hasObservations,
+    postObservationMessage: postObservationMessage,
+    showPostMessage: showPostMessage,
+    fuzzy: fuzzy,
+    fuzzyResolution: fuzzyResolution,
+    fieldFormId: fieldFormId,
+    isGlobal: isGlobal,
+    countries: countries,
+    isPrivate: isPrivate,
+    isMember: isMember,
+    isFinished: isFinished,
+    isDraft: isDraft,
+  );
+
   factory Project.fromJson(Map<String, dynamic> json) {
     String? coverImage;
     if (json['cover'] != null) {
       String? imagePath;
-      
+
       // Manejar diferentes formatos de cover
       if (json['cover'] is String) {
         // Si cover es String directamente
@@ -83,14 +110,16 @@ class Project {
         // Si cover es una lista (formato antiguo)
         imagePath = json['cover'][0]['image'];
       }
-      
+
       if (imagePath != null && imagePath.isNotEmpty) {
         // Asegurar que siempre sea una URL completa
         if (imagePath.startsWith('http')) {
           coverImage = imagePath;
         } else {
           // Las imágenes vienen como /media/..., construir URL completa
-          final cleanPath = imagePath.startsWith('/') ? imagePath : '/$imagePath';
+          final cleanPath = imagePath.startsWith('/')
+              ? imagePath
+              : '/$imagePath';
           coverImage = '${_getBaseUrl()}$cleanPath';
         }
       }
@@ -114,11 +143,16 @@ class Project {
       name: localizedText(json['name']),
       description: localizedText(json['description']),
       coverImage: coverImage,
-      organization: json['organizations'] != null && json['organizations'].isNotEmpty
+      organization:
+          json['organizations'] != null && json['organizations'].isNotEmpty
           ? json['organizations'][0]['principalName']
           : null,
       totalLikes: json['total_likes'] ?? json['likes_count'] ?? 0,
-      contributions: json['contributions'] ?? json['observation_count'] ?? 0,
+      contributions:
+          json['contributions'] ??
+          json['observations_count'] ??
+          json['observation_count'] ??
+          0,
       isLiked: json['is_liked_by_user'] ?? false,
       topics: topics,
       isCreator: json['is_creator'] ?? false,
@@ -184,11 +218,7 @@ class Project {
         name: 'AmIAire',
         organization: 'Universidad de\nDeust...',
       ),
-      Project(
-        id: 22,
-        name: 'Huer',
-        organization: 'Sin org...',
-      ),
+      Project(id: 22, name: 'Huer', organization: 'Sin org...'),
     ];
   }
 }

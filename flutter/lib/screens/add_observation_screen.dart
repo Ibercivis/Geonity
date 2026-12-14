@@ -1,5 +1,11 @@
+import '../theme/screen_insets.dart';
+import '../widgets/read_only_value_field.dart';
+import '../utils/thumbnail_decode.dart';
+import '../theme/app_icons.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_widget_from_html/flutter_widget_from_html.dart' hide ImageSource;
+import 'package:flutter/services.dart';
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart'
+    hide ImageSource;
 import '../l10n/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';
 import '../utils/image_utils.dart';
@@ -10,7 +16,12 @@ import '../services/observation_service.dart';
 import '../services/offline_service.dart';
 import '../services/sync_service.dart';
 import '../widgets/audio_recorder_field.dart';
-import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' as mapbox;
+import 'dart:async';
+import '../services/observation_location_controller.dart';
+import '../widgets/observation_location_map.dart';
+import '../widgets/observation_question_card.dart';
+import '../theme/observation_surfaces.dart';
+import 'adjust_observation_location_screen.dart';
 import 'package:geolocator/geolocator.dart';
 import 'qr_scanner_screen.dart';
 
@@ -22,6 +33,14 @@ class AddObservationScreen extends StatefulWidget {
   final List<ObservationField> fields;
   final String? postObservationMessage;
   final bool showPostMessage;
+  final Position? initialPosition;
+  final bool showCoordinates;
+  final ObservationPositionSource? positionSource;
+  final ObservationMapBuilder? mapBuilder;
+  final ObservationService? observationService;
+  final OfflineService? offlineService;
+  final Future<bool> Function()? connectionCheck;
+  final Future<File?> Function(ImageSource source)? imagePicker;
 
   const AddObservationScreen({
     super.key,
@@ -32,305 +51,292 @@ class AddObservationScreen extends StatefulWidget {
     required this.fields,
     this.postObservationMessage,
     this.showPostMessage = true,
+    this.initialPosition,
+    this.showCoordinates = true,
+    this.positionSource,
+    this.mapBuilder,
+    this.observationService,
+    this.offlineService,
+    this.connectionCheck,
+    this.imagePicker,
   });
 
   @override
   State<AddObservationScreen> createState() => _AddObservationScreenState();
 }
 
-class _AddObservationScreenState extends State<AddObservationScreen> {
+class _AddObservationScreenState extends State<AddObservationScreen>
+    with WidgetsBindingObserver {
   final _formKey = GlobalKey<FormState>();
-  final _observationService = ObservationService();
-  final _offlineService = OfflineService();
+  late final _observationService =
+      widget.observationService ?? ObservationService();
+  late final _offlineService = widget.offlineService ?? OfflineService();
   final Map<String, dynamic> _formData = {};
   final Map<String, List<File>> _imageData = {};
   final Map<String, File> _audioData = {};
   bool _isSubmitting = false;
-  mapbox.MapboxMap? _miniMapController;
-  final ScrollController _scrollController = ScrollController();
-  bool _isMapTouched = false;
+  bool _pickingImage = false;
+  final ScrollController _scrollController = ScrollController(
+    keepScrollOffset: false,
+  );
+  late final ObservationLocationController _location;
   bool _isSatelliteView = false;
-
-  // Coordenadas editables
-  late double _currentLatitude;
-  late double _currentLongitude;
-  mapbox.CircleAnnotationManager? _markerManager;
-  mapbox.CircleAnnotation? _currentMarker;
+  bool _expanded = false;
 
   @override
   void initState() {
     super.initState();
-    _currentLatitude = widget.latitude;
-    _currentLongitude = widget.longitude;
+    _location = ObservationLocationController(
+      selection: ObservationLocationSelection(
+        widget.latitude,
+        widget.longitude,
+        fix: widget.initialPosition,
+      ),
+      source: widget.positionSource,
+    );
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(_location.start());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && !_expanded) {
+      unawaited(_location.start());
+    } else {
+      unawaited(_location.pause());
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _location.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _expandMap({bool proposeGps = false}) async {
+    if (_expanded || _isSubmitting) return;
+    FocusScope.of(context).unfocus();
+    _expanded = true;
+    await _location.pause();
+    if (!mounted) return;
+    final selection = await Navigator.push<ObservationLocationSelection>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AdjustObservationLocationScreen(
+          initial: _location.selection,
+          positionSource: widget.positionSource,
+          mapBuilder: widget.mapBuilder,
+          satellite: _isSatelliteView,
+          showCoordinates: widget.showCoordinates,
+          proposeGps: proposeGps,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    _expanded = false;
+    if (selection != null) _location.useSelection(selection);
+    unawaited(_location.start());
   }
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
+    final l = AppLocalizations.of(context)!;
+    final background = ObservationSurfaces.background(context);
     return Scaffold(
+      backgroundColor: background,
       appBar: AppBar(
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.close),
-          onPressed: () => Navigator.pop(context),
+        backgroundColor: background,
+        foregroundColor: colors.onSurface,
+        systemOverlayStyle: Theme.of(context).brightness == Brightness.dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
+        titleTextStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
+          color: colors.onSurface,
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
         ),
-        title: Text(
-          l10n.addObservationTitle,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        leading: IconButton(
+          tooltip: l.close,
+          icon: const Icon(AppIcons.close),
+          onPressed: _isSubmitting ? null : () => Navigator.pop(context),
+        ),
+        title: Text(l.addObservationTitle),
+      ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const ScreenInsets.fromLTRB(16, 8, 16, 12),
+          child: FilledButton.icon(
+            onPressed: _isSubmitting || _pickingImage
+                ? null
+                : _submitObservation,
+            icon: _isSubmitting
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(AppIcons.send, size: 22),
+            label: Text(l.addObservationSubmit, textAlign: TextAlign.center),
+            style: FilledButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
+            ),
+          ),
         ),
       ),
-      body: SafeArea(child: Column(
-        children: [
-          // Mini mapa - fijo arriba
-          Container(
-            height: 250,
-            margin: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: colorScheme.outlineVariant),
-            ),
-            clipBehavior: Clip.hardEdge,
-            child: Stack(
-              children: [
-                mapbox.MapWidget(
-                  cameraOptions: mapbox.CameraOptions(
-                    center: mapbox.Point(
-                      coordinates: mapbox.Position(widget.longitude, widget.latitude),
-                    ),
-                    zoom: 15.0,
-                  ),
-                  styleUri: _isSatelliteView
-                      ? mapbox.MapboxStyles.SATELLITE_STREETS
-                      : (Theme.of(context).brightness == Brightness.dark
-                          ? mapbox.MapboxStyles.DARK
-                          : mapbox.MapboxStyles.MAPBOX_STREETS),
-                  onMapCreated: (mapboxMap) {
-                    _miniMapController = mapboxMap;
-                    // Añadir marcador circular rojo
-                    mapboxMap.annotations.createCircleAnnotationManager().then((manager) {
-                      _markerManager = manager;
-                      _updateMarker();
-                    });
-                  },
-                  onTapListener: (mapbox.MapContentGestureContext context) {
-                    // Obtener las coordenadas del tap
-                    final coordinate = context.point;
-                    setState(() {
-                      _currentLatitude = coordinate.coordinates.lat.toDouble();
-                      _currentLongitude = coordinate.coordinates.lng.toDouble();
-                    });
-                    _updateMarker();
-                  },
-                ),
-                // Botón para centrar en la ubicación
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: Material(
-                    color: colorScheme.surface,
-                    borderRadius: BorderRadius.circular(8),
-                    elevation: 2,
-                    child: InkWell(
-                      onTap: () async {
-                        // Obtener ubicación GPS actual
-                        try {
-                          final position = await Geolocator.getCurrentPosition();
-                          setState(() {
-                            _currentLatitude = position.latitude;
-                            _currentLongitude = position.longitude;
-                          });
-                          _updateMarker();
-                          
-                          // Centrar mapa en nueva ubicación
-                          if (_miniMapController != null) {
-                            _miniMapController!.flyTo(
-                              mapbox.CameraOptions(
-                                center: mapbox.Point(
-                                  coordinates: mapbox.Position(_currentLongitude, _currentLatitude),
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: AbsorbPointer(
+          absorbing: _isSubmitting || _pickingImage,
+          child: Form(
+            key: _formKey,
+            child: SingleChildScrollView(
+              controller: _scrollController,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const ScreenInsets.fromLTRB(16, 8, 16, 16),
+              // Keep all fields mounted: scrolling and route changes must retain responses.
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    decoration: ObservationSurfaces.card(context),
+                    padding: const EdgeInsets.all(8),
+                    child: Column(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: SizedBox(
+                            height: 220,
+                            child: Stack(
+                              children: [
+                                Positioned.fill(
+                                  child:
+                                      widget.mapBuilder?.call(
+                                        context,
+                                        _location,
+                                        _isSatelliteView,
+                                      ) ??
+                                      ObservationSelectionMap(
+                                        location: _location,
+                                        satellite: _isSatelliteView,
+                                      ),
                                 ),
-                                zoom: 15.0,
-                              ),
-                              mapbox.MapAnimationOptions(duration: 500),
-                            );
-                          }
-                        } catch (e) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(AppLocalizations.of(context)!.addObservationLocationError(e.toString()))),
-                            );
-                          }
-                        }
-                      },
-                      borderRadius: BorderRadius.circular(8),
-                      child: const Padding(
-                        padding: EdgeInsets.all(8),
-                        child: Icon(Icons.my_location, size: 20, color: Colors.blue),
-                      ),
-                    ),
-                  ),
-                ),
-                // Botón para cambiar entre callejero y ortoimagen
-                Positioned(
-                  top: 52,
-                  right: 8,
-                  child: Material(
-                    color: colorScheme.surface,
-                    borderRadius: BorderRadius.circular(8),
-                    elevation: 2,
-                    child: InkWell(
-                      onTap: () async {
-                        final newSatellite = !_isSatelliteView;
-                        setState(() => _isSatelliteView = newSatellite);
-                        if (_miniMapController == null) return;
-                        final isDark = Theme.of(context).brightness == Brightness.dark;
-                        final styleUri = newSatellite
-                            ? mapbox.MapboxStyles.SATELLITE_STREETS
-                            : (isDark ? mapbox.MapboxStyles.DARK : mapbox.MapboxStyles.MAPBOX_STREETS);
-                        await _miniMapController!.loadStyleURI(styleUri);
-                        // Los annotation managers se pierden al cambiar de estilo: recrear marcador
-                        _currentMarker = null;
-                        final manager = await _miniMapController!.annotations.createCircleAnnotationManager();
-                        _markerManager = manager;
-                        await _updateMarker();
-                      },
-                      borderRadius: BorderRadius.circular(8),
-                      child: Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: Icon(
-                          _isSatelliteView ? Icons.map : Icons.satellite,
-                          size: 20,
-                          color: Colors.blue,
+                                Positioned(
+                                  top: 10,
+                                  left: 10,
+                                  right: 68,
+                                  child: ObservationAccuracyBadge(
+                                    controller: _location,
+                                  ),
+                                ),
+                                Positioned(
+                                  top: 10,
+                                  right: 10,
+                                  child: Column(
+                                    children: [
+                                      ObservationMapControl(
+                                        icon: AppIcons.expandMap,
+                                        label: l.observationExpandMap,
+                                        onPressed: _expandMap,
+                                      ),
+                                      const SizedBox(height: 8),
+                                      ObservationMapControl(
+                                        icon: AppIcons.locate,
+                                        label: l.observationRecenter,
+                                        onPressed: () => _location.confirmed
+                                            ? unawaited(
+                                                _expandMap(proposeGps: true),
+                                              )
+                                            : unawaited(_location.recenter()),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      ObservationMapControl(
+                                        icon: AppIcons.space,
+                                        label: l.observationMapStyle,
+                                        onPressed: () => setState(
+                                          () => _isSatelliteView =
+                                              !_isSatelliteView,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  bottom: 8,
-                  right: 8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: colorScheme.surface,
-                      borderRadius: BorderRadius.circular(4),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          blurRadius: 4,
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(8, 10, 8, 4),
+                          child: ListenableBuilder(
+                            listenable: _location,
+                            builder: (context, _) => Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(
+                                  AppIcons.info,
+                                  size: 17,
+                                  color: colors.onSurfaceVariant,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    _location.confirmed
+                                        ? l.observationConfirmedHint
+                                        : _location.manual
+                                        ? l.observationManualHint
+                                        : _location.fresh
+                                        ? l.observationGpsLive
+                                        : l.observationLocationReview,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      height: 1.4,
+                                      color: colors.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ],
                     ),
-                    child: Text(
-                      '${_currentLatitude.toStringAsFixed(5)}, ${_currentLongitude.toStringAsFixed(5)}',
-                      style: const TextStyle(fontSize: 10),
-                    ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Divider(),
-          ),
-          // Formulario - scrollable
-          Expanded(
-            child: Form(
-              key: _formKey,
-              // SingleChildScrollView en lugar de ListView: un ListView destruye
-              // el estado de los hijos fuera de pantalla al hacer scroll y se
-              // perdían las selecciones de los MCHOICE y los textos escritos.
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-            // Campos dinámicos del formulario
-            ...widget.fields.map((field) => _buildFieldWidget(field)),
-
-            const SizedBox(height: 32),
-
-            // Botón de envío
-            ElevatedButton(
-              onPressed: _isSubmitting ? null : _submitObservation,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blue[700],
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: _isSubmitting
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Text(
-                      l10n.addObservationSubmit,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  const SizedBox(height: 14),
+                  for (final field in widget.fields)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: _buildFieldWidget(field),
                     ),
-            ),
-                  ],
-                ),
+                ],
               ),
             ),
           ),
-        ],
-      )),
-    );
-  }
-
-  Widget _buildFieldWidget(ObservationField field) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  field.label,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-              ),
-              if (field.required)
-                const Text(
-                  ' *',
-                  style: TextStyle(color: Colors.red, fontSize: 14),
-                ),
-            ],
-          ),
-          if (field.helpText != null && field.helpText!.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(
-              field.helpText!,
-              style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
-            ),
-
-          ],
-          const SizedBox(height: 8),
-          _buildInputWidget(field),
-        ],
+        ),
       ),
     );
   }
+
+  Widget _buildFieldWidget(ObservationField field) => ObservationQuestionCard(
+    key: ValueKey('observation-question-${field.id}'),
+    field: field,
+    child: _buildInputWidget(field),
+  );
 
   Widget _buildInputWidget(ObservationField field) {
     final colorScheme = Theme.of(context).colorScheme;
     // Normalizar el tipo de campo a minúsculas para comparación
     final fieldType = field.fieldType.toUpperCase();
-    
+
     switch (fieldType) {
       case 'TEXT':
       case 'TEXTAREA':
@@ -340,14 +346,19 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
           initialValue: _formData[field.id.toString()]?.toString(),
           textCapitalization: TextCapitalization.sentences,
           decoration: InputDecoration(
-            hintText: AppLocalizations.of(context)!.fieldEnter(field.label.toLowerCase()),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
+            hintText: AppLocalizations.of(
+              context,
+            )!.fieldEnter(field.label.toLowerCase()),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 12,
             ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           ),
           validator: field.required
-              ? (value) => value == null || value.isEmpty ? AppLocalizations.of(context)!.fieldRequired : null
+              ? (value) => value == null || value.isEmpty
+                    ? AppLocalizations.of(context)!.fieldRequired
+                    : null
               : null,
           onChanged: (value) => _formData[field.id.toString()] = value,
           onSaved: (value) => _formData[field.id.toString()] = value ?? '',
@@ -359,50 +370,57 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
           keyboardType: TextInputType.number,
           initialValue: _formData[field.id.toString()]?.toString(),
           decoration: InputDecoration(
-            hintText: AppLocalizations.of(context)!.fieldEnter(field.label.toLowerCase()),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
+            hintText: AppLocalizations.of(
+              context,
+            )!.fieldEnter(field.label.toLowerCase()),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 12,
             ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           ),
           validator: field.required
-              ? (value) => value == null || value.isEmpty ? AppLocalizations.of(context)!.fieldRequired : null
+              ? (value) => value == null || value.isEmpty
+                    ? AppLocalizations.of(context)!.fieldRequired
+                    : null
               : null,
           onChanged: (value) => _formData[field.id.toString()] = value,
           onSaved: (value) => _formData[field.id.toString()] = value ?? '',
         );
 
       case 'DATE':
-        return TextFormField(
-          readOnly: true,
+        return ReadOnlyValueField(
           decoration: InputDecoration(
             hintText: AppLocalizations.of(context)!.fieldSelectDate,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 12,
             ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            suffixIcon: const Icon(Icons.calendar_today),
+            suffixIcon: const Icon(AppIcons.calendar),
           ),
-          controller: TextEditingController(
-            text: _formData[field.id.toString()]?.toString() ?? '',
-          ),
+          value: _formData[field.id.toString()]?.toString() ?? '',
           onTap: () async {
             final date = await showDatePicker(
+              switchToInputEntryModeIcon: const Icon(AppIcons.edit),
+              switchToCalendarEntryModeIcon: const Icon(AppIcons.calendar),
               context: context,
               initialDate: DateTime.now(),
               firstDate: DateTime(2000),
               lastDate: DateTime(2100),
             );
-            if (date != null) {
+            if (mounted && date != null) {
               setState(() {
                 // Formato ISO 8601 (YYYY-MM-DD) requerido por Django
-                _formData[field.id.toString()] = 
+                _formData[field.id.toString()] =
                     '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
               });
             }
           },
           validator: field.required
-              ? (value) => value == null || value.isEmpty ? AppLocalizations.of(context)!.fieldRequired : null
+              ? (value) => value == null || value.isEmpty
+                    ? AppLocalizations.of(context)!.fieldRequired
+                    : null
               : null,
         );
 
@@ -415,7 +433,11 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
               _formData[field.id.toString()] = value;
             });
           },
-          title: Text(_formData[field.id.toString()] == true ? AppLocalizations.of(context)!.boolYes : AppLocalizations.of(context)!.boolNo),
+          title: Text(
+            _formData[field.id.toString()] == true
+                ? AppLocalizations.of(context)!.boolYes
+                : AppLocalizations.of(context)!.boolNo,
+          ),
           contentPadding: EdgeInsets.zero,
         );
 
@@ -424,13 +446,17 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
           return TextFormField(
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
-              hintText: AppLocalizations.of(context)!.fieldEnter(field.label.toLowerCase()),
+              hintText: AppLocalizations.of(
+                context,
+              )!.fieldEnter(field.label.toLowerCase()),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
             ),
             validator: field.required
-                ? (value) => value == null || value.isEmpty ? AppLocalizations.of(context)!.fieldRequired : null
+                ? (value) => value == null || value.isEmpty
+                      ? AppLocalizations.of(context)!.fieldRequired
+                      : null
                 : null,
             onSaved: (value) => _formData[field.id.toString()] = value ?? '',
           );
@@ -442,11 +468,23 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               DropdownButtonFormField<String>(
+                isExpanded: true,
+                itemHeight: null,
+                icon: const Icon(AppIcons.expand),
                 decoration: InputDecoration(
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 12,
+                  ),
                 ),
-                hint: Text(AppLocalizations.of(context)!.fieldSelect(field.label.toLowerCase())),
+                hint: Text(
+                  AppLocalizations.of(
+                    context,
+                  )!.fieldSelect(field.label.toLowerCase()),
+                ),
                 value: isOther ? '__other__' : (_formData[key] as String?),
                 items: [
                   ...List.generate(field.choices!.length, (i) {
@@ -455,14 +493,19 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
                     return DropdownMenuItem(value: value, child: Text(label));
                   }),
                   if (field.allowOther)
-                    DropdownMenuItem(value: '__other__', child: Text(AppLocalizations.of(context)!.other)),
+                    DropdownMenuItem(
+                      value: '__other__',
+                      child: Text(AppLocalizations.of(context)!.other),
+                    ),
                 ],
                 validator: field.required
                     ? (value) {
-                        if (value == null) return AppLocalizations.of(context)!.fieldRequired;
+                        if (value == null)
+                          return AppLocalizations.of(context)!.fieldRequired;
                         if (value == '__other__') {
                           final text = _formData[key];
-                          if (text == null || (text as String).isEmpty) return AppLocalizations.of(context)!.fieldRequired;
+                          if (text == null || (text as String).isEmpty)
+                            return AppLocalizations.of(context)!.fieldRequired;
                         }
                         return null;
                       }
@@ -485,12 +528,19 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
                   textCapitalization: TextCapitalization.sentences,
                   decoration: InputDecoration(
                     hintText: AppLocalizations.of(context)!.specify,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
                   ),
                   onChanged: (text) => _formData[key] = text,
                   validator: field.required
-                      ? (value) => value == null || value.isEmpty ? AppLocalizations.of(context)!.fieldRequired : null
+                      ? (value) => value == null || value.isEmpty
+                            ? AppLocalizations.of(context)!.fieldRequired
+                            : null
                       : null,
                 ),
               ],
@@ -500,8 +550,10 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
 
       case 'MCHOICE':
         if (field.choices == null || field.choices!.isEmpty) {
-          return Text(AppLocalizations.of(context)!.noOptionsDefined,
-              style: TextStyle(color: colorScheme.onSurfaceVariant));
+          return Text(
+            AppLocalizations.of(context)!.noOptionsDefined,
+            style: TextStyle(color: colorScheme.onSurfaceVariant),
+          );
         }
         {
           final key = field.id.toString();
@@ -510,23 +562,31 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
           // vive mientras el widget esté montado.
           return FormField<List<String>>(
             initialValue:
-                (_formData['${key}_selected'] as List?)?.cast<String>() ?? const [],
+                (_formData['${key}_selected'] as List?)?.cast<String>() ??
+                const [],
             validator: field.required
-                ? (value) => (value == null || value.where((v) => v != '__other__').isEmpty)
-                    ? AppLocalizations.of(context)!.selectAtLeastOneOption
-                    : null
+                ? (value) =>
+                      (value == null ||
+                          value.where((v) => v != '__other__').isEmpty)
+                      ? AppLocalizations.of(context)!.selectAtLeastOneOption
+                      : null
                 : null,
             onSaved: (value) {
-              if (value == null) { _formData[key] = []; return; }
+              if (value == null) {
+                _formData[key] = [];
+                return;
+              }
               final result = value.where((v) => v != '__other__').toList();
               if (value.contains('__other__')) {
                 final otherText = _formData['${key}_other_text'] as String?;
-                if (otherText != null && otherText.isNotEmpty) result.add(otherText);
+                if (otherText != null && otherText.isNotEmpty)
+                  result.add(otherText);
               }
               _formData[key] = result;
             },
             builder: (formState) {
-              final isOtherChecked = formState.value?.contains('__other__') ?? false;
+              final isOtherChecked =
+                  formState.value?.contains('__other__') ?? false;
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -537,8 +597,12 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
                       title: Text(label),
                       value: formState.value?.contains(value) ?? false,
                       onChanged: (checked) {
-                        final current = List<String>.from(formState.value ?? []);
-                        checked == true ? current.add(value) : current.remove(value);
+                        final current = List<String>.from(
+                          formState.value ?? [],
+                        );
+                        checked == true
+                            ? current.add(value)
+                            : current.remove(value);
                         _formData['${key}_selected'] = current;
                         formState.didChange(current);
                       },
@@ -551,7 +615,9 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
                       title: Text(AppLocalizations.of(context)!.other),
                       value: isOtherChecked,
                       onChanged: (checked) {
-                        final current = List<String>.from(formState.value ?? []);
+                        final current = List<String>.from(
+                          formState.value ?? [],
+                        );
                         if (checked == true) {
                           current.add('__other__');
                         } else {
@@ -569,24 +635,35 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
                       Padding(
                         padding: const EdgeInsets.only(left: 16, bottom: 8),
                         child: TextFormField(
-                          initialValue: _formData['${key}_other_text'] as String?,
+                          initialValue:
+                              _formData['${key}_other_text'] as String?,
                           textCapitalization: TextCapitalization.sentences,
                           decoration: InputDecoration(
                             hintText: AppLocalizations.of(context)!.specify,
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 12,
+                            ),
                           ),
-                          onChanged: (text) => setState(() => _formData['${key}_other_text'] = text),
-                          validator: (value) =>
-                              value == null || value.isEmpty ? AppLocalizations.of(context)!.fieldRequired : null,
+                          onChanged: (text) => setState(
+                            () => _formData['${key}_other_text'] = text,
+                          ),
+                          validator: (value) => value == null || value.isEmpty
+                              ? AppLocalizations.of(context)!.fieldRequired
+                              : null,
                         ),
                       ),
                   ],
                   if (formState.hasError)
                     Padding(
                       padding: const EdgeInsets.only(top: 4, left: 4),
-                      child: Text(formState.errorText!,
-                          style: const TextStyle(color: Colors.red, fontSize: 12)),
+                      child: Text(
+                        formState.errorText!,
+                        style: const TextStyle(color: Colors.red, fontSize: 12),
+                      ),
                     ),
                 ],
               );
@@ -599,8 +676,8 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
           initialValue: _audioData[field.id.toString()],
           validator: field.required
               ? (value) => value == null
-                  ? AppLocalizations.of(context)!.fieldRequired
-                  : null
+                    ? AppLocalizations.of(context)!.fieldRequired
+                    : null
               : null,
           builder: (formState) {
             return Column(
@@ -623,8 +700,10 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
                 if (formState.hasError)
                   Padding(
                     padding: const EdgeInsets.only(top: 4, left: 4),
-                    child: Text(formState.errorText!,
-                        style: const TextStyle(color: Colors.red, fontSize: 12)),
+                    child: Text(
+                      formState.errorText!,
+                      style: const TextStyle(color: Colors.red, fontSize: 12),
+                    ),
                   ),
               ],
             );
@@ -633,51 +712,13 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
 
       case 'IMG':
       case 'IMAGE':
-        return Column(
-          children: [
-            if (_imageData[field.id.toString()]?.isNotEmpty == true)
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: _imageData[field.id.toString()]!
-                    .map((file) => Stack(
-                          children: [
-                            Image.file(
-                              file,
-                              width: 100,
-                              height: 100,
-                              fit: BoxFit.cover,
-                            ),
-                            Positioned(
-                              top: 0,
-                              right: 0,
-                              child: IconButton(
-                                icon: const Icon(Icons.close, color: Colors.white),
-                                style: IconButton.styleFrom(
-                                  backgroundColor: Colors.red,
-                                  padding: const EdgeInsets.all(4),
-                                ),
-                                onPressed: () {
-                                  setState(() {
-                                    _imageData[field.id.toString()]!.remove(file);
-                                  });
-                                },
-                              ),
-                            ),
-                          ],
-                        ))
-                    .toList(),
-              ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: () => _pickImage(field.id.toString()),
-              icon: const Icon(Icons.add_photo_alternate),
-              label: Text(AppLocalizations.of(context)!.fieldAddImage),
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-              ),
-            ),
-          ],
+        return FormField<List<File>>(
+          initialValue: _imageData[field.id.toString()] ?? const [],
+          validator: (value) =>
+              field.required && (value == null || value.isEmpty)
+              ? AppLocalizations.of(context)!.fieldRequired
+              : null,
+          builder: (state) => _buildImages(field, state),
         );
 
       case 'QR':
@@ -685,16 +726,18 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TextFormField(
-              readOnly: true,
+            ReadOnlyValueField(
               decoration: InputDecoration(
                 hintText: AppLocalizations.of(context)!.fieldScanCode,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
+                ),
                 suffixIcon: IconButton(
-                  icon: const Icon(Icons.qr_code_scanner),
+                  icon: const Icon(AppIcons.scan),
                   onPressed: () async {
                     final result = await Navigator.push(
                       context,
@@ -702,7 +745,7 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
                         builder: (context) => const QRScannerScreen(),
                       ),
                     );
-                    if (result != null) {
+                    if (mounted && result != null) {
                       setState(() {
                         _formData[field.id.toString()] = result;
                       });
@@ -710,11 +753,11 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
                   },
                 ),
               ),
-              controller: TextEditingController(
-                text: _formData[field.id.toString()]?.toString() ?? '',
-              ),
+              value: _formData[field.id.toString()]?.toString() ?? '',
               validator: field.required
-                  ? (value) => value == null || value.isEmpty ? AppLocalizations.of(context)!.fieldRequired : null
+                  ? (value) => value == null || value.isEmpty
+                        ? AppLocalizations.of(context)!.fieldRequired
+                        : null
                   : null,
             ),
           ],
@@ -724,82 +767,211 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
         return TextFormField(
           textCapitalization: TextCapitalization.sentences,
           decoration: InputDecoration(
-            hintText: AppLocalizations.of(context)!.fieldEnter(field.label.toLowerCase()),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
+            hintText: AppLocalizations.of(
+              context,
+            )!.fieldEnter(field.label.toLowerCase()),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
           ),
           validator: field.required
-              ? (value) => value == null || value.isEmpty ? AppLocalizations.of(context)!.fieldRequired : null
+              ? (value) => value == null || value.isEmpty
+                    ? AppLocalizations.of(context)!.fieldRequired
+                    : null
               : null,
           onSaved: (value) => _formData[field.id.toString()] = value ?? '',
         );
     }
   }
 
-  Future<void> _updateMarker() async {
-    if (_markerManager == null) return;
-    
-    // Eliminar marcador anterior si existe
-    if (_currentMarker != null) {
-      await _markerManager!.delete(_currentMarker!);
-    }
-    
-    // Crear nuevo marcador circular en la posición actual
-    _currentMarker = await _markerManager!.create(
-      mapbox.CircleAnnotationOptions(
-        geometry: mapbox.Point(
-          coordinates: mapbox.Position(_currentLongitude, _currentLatitude),
+  Widget _buildImages(
+    ObservationField field,
+    FormFieldState<List<File>> state,
+  ) {
+    final colors = Theme.of(context).colorScheme;
+    final l = AppLocalizations.of(context)!;
+    final files = _imageData[field.id.toString()] ?? <File>[];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (files.isNotEmpty) ...[
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final file in files)
+                SizedBox(
+                  width: 128,
+                  child: Column(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.file(
+                          file,
+                          cacheWidth: thumbnailDecodeWidth(context, 128),
+                          width: 128,
+                          height: 100,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => SizedBox(
+                            height: 100,
+                            child: Center(
+                              child: Icon(
+                                AppIcons.brokenImage,
+                                color: colors.error,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          IconButton(
+                            tooltip: l.observationReplaceImage,
+                            icon: const Icon(AppIcons.edit, size: 20),
+                            onPressed: () async {
+                              await _pickImage(
+                                field.id.toString(),
+                                replacing: file,
+                              );
+                              if (mounted)
+                                state.didChange(
+                                  List.of(
+                                    _imageData[field.id.toString()] ?? [],
+                                  ),
+                                );
+                            },
+                          ),
+                          IconButton(
+                            tooltip: l.delete,
+                            icon: const Icon(AppIcons.delete, size: 20),
+                            onPressed: () {
+                              setState(
+                                () => _imageData[field.id.toString()]!.remove(
+                                  file,
+                                ),
+                              );
+                              state.didChange(
+                                List.of(_imageData[field.id.toString()]!),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+        ],
+        OutlinedButton.icon(
+          onPressed: () async {
+            await _pickImage(field.id.toString());
+            if (mounted)
+              state.didChange(List.of(_imageData[field.id.toString()] ?? []));
+          },
+          icon: const Icon(AppIcons.addPhoto, size: 23),
+          label: Text(l.fieldAddImage),
+          style: OutlinedButton.styleFrom(
+            backgroundColor: colors.primaryContainer.withValues(alpha: .45),
+            side: BorderSide(color: colors.primary.withValues(alpha: .35)),
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(13),
+            ),
+          ),
         ),
-        circleColor: Colors.red.value,
-        circleRadius: 10.0,
-        circleStrokeColor: Colors.white.value,
-        circleStrokeWidth: 2.0,
-      ),
+        if (state.hasError)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              state.errorText!,
+              style: TextStyle(color: colors.error, fontSize: 12),
+            ),
+          ),
+      ],
     );
   }
 
-  Future<void> _pickImage(String fieldId) async {
-    // Mostrar diálogo para elegir entre cámara y galería
-    final source = await showDialog<ImageSource>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.imagePickerTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.camera_alt, color: Colors.blue),
-              title: Text(AppLocalizations.of(context)!.imagePickerTakePhoto),
-              onTap: () => Navigator.pop(context, ImageSource.camera),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_library, color: Colors.blue),
-              title: Text(AppLocalizations.of(context)!.imagePickerChooseGallery),
-              onTap: () => Navigator.pop(context, ImageSource.gallery),
-            ),
-          ],
+  Future<void> _pickImage(String fieldId, {File? replacing}) async {
+    if (_pickingImage || _isSubmitting) return;
+    setState(() => _pickingImage = true);
+    try {
+      // Mostrar diálogo para elegir entre cámara y galería
+      final source = await showDialog<ImageSource>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(AppLocalizations.of(context)!.imagePickerTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(AppIcons.camera, color: Colors.blue),
+                title: Text(AppLocalizations.of(context)!.imagePickerTakePhoto),
+                onTap: () => Navigator.pop(context, ImageSource.camera),
+              ),
+              ListTile(
+                leading: const Icon(AppIcons.gallery, color: Colors.blue),
+                title: Text(
+                  AppLocalizations.of(context)!.imagePickerChooseGallery,
+                ),
+                onTap: () => Navigator.pop(context, ImageSource.gallery),
+              ),
+            ],
+          ),
         ),
-      ),
-    );
+      );
 
-    if (source == null) return;
+      if (!mounted || source == null) return;
 
-    final picker = ImagePicker();
-    final pickedFile = await picker.pickImage(source: source);
+      final pickedFile = widget.imagePicker != null
+          ? await widget.imagePicker!(source)
+          : await ImagePicker()
+                .pickImage(source: source)
+                .then((image) => image == null ? null : File(image.path));
 
-    if (pickedFile != null) {
-      final compressed = await compressImageIfNeeded(File(pickedFile.path));
-      setState(() {
-        _imageData[fieldId] = [...(_imageData[fieldId] ?? []), compressed];
-      });
+      if (mounted && pickedFile != null) {
+        final compressed = await compressImageIfNeeded(pickedFile);
+        if (!mounted) return;
+        setState(() {
+          final files = List<File>.of(_imageData[fieldId] ?? []);
+          final index = replacing == null ? -1 : files.indexOf(replacing);
+          if (index >= 0) {
+            files[index] = compressed;
+          } else {
+            files.add(compressed);
+          }
+          _imageData[fieldId] = files;
+        });
+      }
+    } catch (_) {
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!.observationImageLoadError,
+            ),
+          ),
+        );
+    } finally {
+      if (mounted) setState(() => _pickingImage = false);
     }
   }
 
-  Future<void> _showPostObservationDialog() async {
-    final message = widget.postObservationMessage;
-    debugPrint('[PostDialog] showPostMessage=${widget.showPostMessage} message=${message?.substring(0, message.length.clamp(0, 80))}');
-    if (!widget.showPostMessage || message == null || message.isEmpty || !mounted) return;
+  Future<void> _showPostObservationDialog({bool synced = true}) async {
+    if (!widget.showPostMessage || !mounted) return;
+    final customMessage = widget.postObservationMessage;
+    final hasMessage =
+        customMessage != null &&
+        customMessage
+            .replaceAll(RegExp(r'<[^>]*>|&nbsp;'), '')
+            .trim()
+            .isNotEmpty;
+    final l10n = AppLocalizations.of(context)!;
+    final message = !synced
+        ? l10n.offlineObservationSaved
+        : hasMessage
+        ? customMessage
+        : l10n.observationCreated;
 
     await showDialog<void>(
       context: context,
@@ -816,21 +988,34 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
   }
 
   Future<void> _submitObservation() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_isSubmitting || _pickingImage) return;
+    final errors = _formKey.currentState!.validateGranularly();
+    if (errors.isNotEmpty) {
+      await Scrollable.ensureVisible(
+        errors.first.context,
+        duration: const Duration(milliseconds: 250),
+        alignment: .15,
+      );
+      return;
+    }
 
     _formKey.currentState!.save();
+    // Freeze one exact pair BEFORE connectivity, media or any other await.
+    final location = _location.confirmedSelection ?? _location.selection;
 
     setState(() => _isSubmitting = true);
 
     try {
-      final isOnline = await ConnectionHelper.hasInternetConnection();
+      final isOnline =
+          await (widget.connectionCheck?.call() ??
+              ConnectionHelper.hasInternetConnection());
 
       if (isOnline) {
         // ── Online: submit directly ──────────────────────────────────────────
         final success = await _observationService.createObservation(
           fieldFormId: widget.fieldFormId,
-          latitude: _currentLatitude,
-          longitude: _currentLongitude,
+          latitude: location.latitude,
+          longitude: location.longitude,
           data: _formData,
           images: _imageData,
           audios: _audioData,
@@ -849,7 +1034,9 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(AppLocalizations.of(context)!.observationCreateError),
+                content: Text(
+                  AppLocalizations.of(context)!.observationCreateError,
+                ),
                 backgroundColor: Colors.red,
               ),
             );
@@ -860,8 +1047,8 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
         await _offlineService.enqueueObservation(
           fieldFormId: widget.fieldFormId,
           projectId: widget.projectId,
-          latitude: _currentLatitude,
-          longitude: _currentLongitude,
+          latitude: location.latitude,
+          longitude: location.longitude,
           data: _formData,
           images: _imageData,
           audios: _audioData,
@@ -871,12 +1058,14 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(AppLocalizations.of(context)!.offlineObservationSaved),
+              content: Text(
+                AppLocalizations.of(context)!.offlineObservationSaved,
+              ),
               backgroundColor: Colors.orange,
               duration: const Duration(seconds: 4),
             ),
           );
-          await _showPostObservationDialog();
+          await _showPostObservationDialog(synced: false);
           if (mounted) Navigator.pop(context, true);
         }
       }
@@ -884,7 +1073,10 @@ class _AddObservationScreenState extends State<AddObservationScreen> {
       debugPrint('Error submitting observation: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.observationCreateError),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     } finally {

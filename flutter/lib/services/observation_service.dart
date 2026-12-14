@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import '../config/app_config.dart';
 import '../models/observation.dart';
+import '../models/observation_page.dart';
 import '../models/observation_field.dart';
 import '../models/project.dart';
 import 'auth_service.dart';
@@ -11,48 +12,106 @@ import '../utils/multilingual_utils.dart';
 
 class ObservationService {
   final _authService = AuthService();
+  final http.Client? client;
+  bool lastUploadUnauthorized = false;
+  ObservationService({this.client});
+  Future<http.Response> _get(Uri uri, {Map<String, String>? headers}) =>
+      client == null
+      ? http.get(uri, headers: headers)
+      : client!.get(uri, headers: headers);
 
-  Future<List<Observation>> getObservations(int fieldFormId) async {
-    debugPrint('Getting observations for field_form $fieldFormId');
+  Future<List<Observation>> _observationList(Uri base) async {
+    final headers = await _authService.getHeaders();
+    final initialSession = headers['Authorization'];
+    final visited = <Uri>{};
+    final result = <int, Observation>{};
+    Uri? next = base;
+    while (next != null) {
+      if (next.origin != base.origin ||
+          next.path != base.path ||
+          next.userInfo.isNotEmpty ||
+          !visited.add(next)) {
+        throw const FormatException('Untrusted observation pagination');
+      }
+      final current = await _authService.getToken();
+      if ((current == null ? null : 'Token $current') != initialSession) {
+        throw StateError('Observation session changed');
+      }
+      final response = await _get(
+        next,
+        headers: headers,
+      ).timeout(const Duration(seconds: 15));
+      if (response.statusCode == 401) {
+        throw const HttpException('Observation session expired');
+      }
+      if (response.statusCode != 200)
+        throw HttpException('Observations: ${response.statusCode}');
+      final text = utf8.decode(response.bodyBytes);
+      final page = text.length < 128 * 1024
+          ? parseObservationBatch(text)
+          : await compute(
+              parseObservationBatch,
+              text,
+              debugLabel: 'observation-page',
+            );
+      for (final observation in page.items) {
+        result[observation.id] = observation;
+      }
+      next = page.next == null ? null : base.resolve(page.next!);
+    }
+    final current = await _authService.getToken();
+    if ((current == null ? null : 'Token $current') != initialSession)
+      throw StateError('Observation session changed');
+    return result.values.toList();
+  }
 
-    final response = await http.get(
-      Uri.parse('${AppConfig.apiUrl}/field_form/$fieldFormId/observations/'),
+  Future<ObservationPage> getMyObservationPage({String? nextUrl}) async {
+    final base = Uri.parse('${AppConfig.apiUrl}/observation/mine/');
+    final uri = nextUrl == null
+        ? base.replace(queryParameters: {'page_size': '10'})
+        : base.resolve(nextUrl);
+    if (uri.origin != base.origin || uri.path != base.path) {
+      throw const FormatException('Invalid observation pagination URL');
+    }
+    if (!await _authService.isLoggedIn()) {
+      throw StateError('Authentication required');
+    }
+    final response = await _get(
+      uri,
       headers: await _authService.getHeaders(),
     ).timeout(const Duration(seconds: 15));
-
-    debugPrint('Observations response status: ${response.statusCode}');
-
-    if (response.statusCode == 200) {
-      final decoded = json.decode(utf8.decode(response.bodyBytes));
-
-      List<dynamic> data;
-      if (decoded is List) {
-        data = decoded;
-      } else if (decoded is Map && decoded['results'] != null) {
-        data = decoded['results'] as List;
-      } else {
-        throw Exception('Unexpected response format');
-      }
-
-      return data.map((json) => Observation.fromJson(json)).toList();
-    } else {
-      throw Exception('Failed to load observations: ${response.statusCode}');
+    if (response.statusCode == 401) {
+      await _authService.handleUnauthorized();
+      throw StateError('Session expired');
     }
+    if (response.statusCode != 200) {
+      throw HttpException('Observations: ${response.statusCode}');
+    }
+    return ObservationPage.fromJson(
+      jsonDecode(utf8.decode(response.bodyBytes)),
+    );
   }
+
+  Future<List<Observation>> getObservations(int fieldFormId) =>
+      _observationList(
+        Uri.parse('${AppConfig.apiUrl}/field_form/$fieldFormId/observations/'),
+      );
 
   Future<List<Map<String, dynamic>>> getMyObservations() async {
     try {
       final key = await _authService.getToken();
       if (key == null) return [];
 
-      final response = await http.get(
+      final response = await _get(
         Uri.parse('${AppConfig.apiUrl}/observation/mine/'),
         headers: await _authService.getHeaders(),
       ).timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
         final decoded = json.decode(utf8.decode(response.bodyBytes));
-        final List<dynamic> data = decoded is List ? decoded : (decoded['results'] ?? []);
+        final List<dynamic> data = decoded is List
+            ? decoded
+            : (decoded['results'] ?? []);
         return data.cast<Map<String, dynamic>>();
       }
       return [];
@@ -63,7 +122,7 @@ class ObservationService {
   }
 
   Future<Project?> getProject(int projectId) async {
-    final response = await http.get(
+    final response = await _get(
       Uri.parse('${AppConfig.apiUrl}/project/$projectId/'),
       headers: await _authService.getHeaders(),
     ).timeout(const Duration(seconds: 15));
@@ -71,19 +130,24 @@ class ObservationService {
     if (response.statusCode == 200) {
       final body = utf8.decode(response.bodyBytes);
       final data = json.decode(body) as Map<String, dynamic>;
-      debugPrint('[getProject] fuzzy=${data['fuzzy']}  fuzzy_resolution=${data['fuzzy_resolution']}  field_form=${data['field_form']}');
+      debugPrint(
+        '[getProject] fuzzy=${data['fuzzy']}  fuzzy_resolution=${data['fuzzy_resolution']}  field_form=${data['field_form']}',
+      );
       return Project.fromJson(data);
     }
     return null;
   }
 
   Future<String> getHexObservations(int fieldFormId, {int zoom = 11}) async {
-    debugPrint('Getting hex observations for field_form $fieldFormId at zoom $zoom');
+    debugPrint(
+      'Getting hex observations for field_form $fieldFormId at zoom $zoom',
+    );
 
-    final uri = Uri.parse('${AppConfig.apiUrl}/field_form/$fieldFormId/observations/hex/')
-        .replace(queryParameters: {'zoom': zoom.toString()});
+    final uri = Uri.parse(
+      '${AppConfig.apiUrl}/field_form/$fieldFormId/observations/hex/',
+    ).replace(queryParameters: {'zoom': zoom.toString()});
 
-    final response = await http.get(
+    final response = await _get(
       uri,
       headers: await _authService.getHeaders(),
     ).timeout(const Duration(seconds: 15));
@@ -93,12 +157,14 @@ class ObservationService {
     if (response.statusCode == 200) {
       return utf8.decode(response.bodyBytes);
     } else {
-      throw Exception('Failed to load hex observations: ${response.statusCode}');
+      throw Exception(
+        'Failed to load hex observations: ${response.statusCode}',
+      );
     }
   }
 
   Future<int?> getFieldFormIdFromProject(int projectId) async {
-    final response = await http.get(
+    final response = await _get(
       Uri.parse('${AppConfig.apiUrl}/project/$projectId/'),
       headers: await _authService.getHeaders(),
     ).timeout(const Duration(seconds: 15));
@@ -116,10 +182,12 @@ class ObservationService {
     final token = await _authService.getToken();
     if (token == null) throw Exception('No auth token available');
 
-    final response = await http.delete(
-      Uri.parse('${AppConfig.apiUrl}/observation/$observationId/'),
-      headers: await _authService.getHeaders(),
-    ).timeout(const Duration(seconds: 15));
+    final response = await http
+        .delete(
+          Uri.parse('${AppConfig.apiUrl}/observation/$observationId/'),
+          headers: await _authService.getHeaders(),
+        )
+        .timeout(const Duration(seconds: 15));
 
     return response.statusCode == 204 || response.statusCode == 200;
   }
@@ -127,12 +195,14 @@ class ObservationService {
   Future<List<ObservationField>> getFieldFormQuestions(int fieldFormId) async {
     final url = '${AppConfig.apiUrl}/field_forms/$fieldFormId/?raw=true';
     debugPrint('[getFieldFormQuestions] GET $url');
-    final response = await http.get(
+    final response = await _get(
       Uri.parse(url),
       headers: await _authService.getHeaders(),
     ).timeout(const Duration(seconds: 15));
 
-    debugPrint('[getFieldFormQuestions] status=${response.statusCode}  body=${response.body.length > 200 ? response.body.substring(0, 200) : response.body}');
+    debugPrint(
+      '[getFieldFormQuestions] status=${response.statusCode}  body=${response.body.length > 200 ? response.body.substring(0, 200) : response.body}',
+    );
 
     if (response.statusCode == 200) {
       final data = json.decode(utf8.decode(response.bodyBytes));
@@ -144,7 +214,9 @@ class ObservationService {
           final rawChoices = q['choices'] as List?;
           final choiceLabels = rawChoices?.map((e) {
             if (e is String) return e;
-            if (e is Map) return localizedText(e['label'] ?? e['value'] ?? e.toString());
+            if (e is Map) {
+              return localizedText(e['label'] ?? e['value'] ?? e.toString());
+            }
             return e.toString();
           }).toList();
           final choiceValues = rawChoices?.map((e) {
@@ -178,67 +250,42 @@ class ObservationService {
 
   /// Puntos ligeros para el mapa: GET /field_form/{id}/observations/map/
   /// Devuelve {id, lat, lon}[] sin datos de formulario.
-  Future<List<Observation>> getMapObservations(int fieldFormId) async {
-    debugPrint('[getMapObservations] GET /field_form/$fieldFormId/observations/map/');
-    final response = await http.get(
-      Uri.parse('${AppConfig.apiUrl}/field_form/$fieldFormId/observations/map/'),
-      headers: await _authService.getHeaders(),
-    ).timeout(const Duration(seconds: 15));
+  Future<List<Observation>> getMapObservations(int fieldFormId) =>
+      _observationList(
+        Uri.parse(
+          '${AppConfig.apiUrl}/field_form/$fieldFormId/observations/map/',
+        ),
+      );
 
-    if (response.statusCode == 200) {
-      final decoded = json.decode(utf8.decode(response.bodyBytes));
-      List<dynamic> data;
-      if (decoded is List) {
-        data = decoded;
-      } else if (decoded is Map && decoded['results'] != null) {
-        data = decoded['results'] as List;
-      } else {
-        throw Exception('Unexpected response format');
-      }
-      return data.map((j) => Observation.fromJson(j as Map<String, dynamic>)).toList();
-    } else {
-      throw Exception('Failed to load map observations: ${response.statusCode}');
-    }
-  }
-
-  /// Observaciones completas del usuario: GET /field_form/{id}/observations/mine/
-  Future<List<Observation>> getMyObservationsForFieldForm(int fieldFormId) async {
-    debugPrint('[getMyObservationsForFieldForm] GET /field_form/$fieldFormId/observations/mine/');
+  /// The mine endpoint is the only exact-point source requested in diffuse mode.
+  Future<List<Observation>> getMyObservationsForFieldForm(
+    int fieldFormId,
+  ) async {
     try {
-      final response = await http.get(
-        Uri.parse('${AppConfig.apiUrl}/field_form/$fieldFormId/observations/mine/'),
-        headers: await _authService.getHeaders(),
-      ).timeout(const Duration(seconds: 15));
-
-      if (response.statusCode == 200) {
-        final decoded = json.decode(utf8.decode(response.bodyBytes));
-        List<dynamic> data;
-        if (decoded is List) {
-          data = decoded;
-        } else if (decoded is Map && decoded['results'] != null) {
-          data = decoded['results'] as List;
-        } else {
-          return [];
-        }
-        return data.map((j) => Observation.fromJson(j as Map<String, dynamic>)).toList();
-      }
-    } catch (e) {
-      debugPrint('[getMyObservationsForFieldForm] error: $e');
+      return await _observationList(
+        Uri.parse(
+          '${AppConfig.apiUrl}/field_form/$fieldFormId/observations/mine/',
+        ),
+      );
+    } catch (error) {
+      debugPrint('Personal map observations unavailable: ${error.runtimeType}');
+      return [];
     }
-    return [];
   }
 
   /// Detalle completo de una observación: GET /observations/{id}/
   Future<Observation?> getObservationDetail(int observationId) async {
     debugPrint('[getObservationDetail] GET /observations/$observationId/');
     try {
-      final response = await http.get(
+      final response = await _get(
         Uri.parse('${AppConfig.apiUrl}/observations/$observationId/'),
         headers: await _authService.getHeaders(),
       ).timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
-        final data = json.decode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+        final data =
+            json.decode(utf8.decode(response.bodyBytes))
+                as Map<String, dynamic>;
         return Observation.fromJson(data);
       }
     } catch (e) {
@@ -254,11 +301,15 @@ class ObservationService {
     required Map<String, dynamic> data,
     Map<String, List<File>>? images,
     Map<String, File>? audios,
+    DateTime? timestamp,
+    String? expectedSessionToken,
   }) async {
+    lastUploadUnauthorized = false;
     try {
       final key = await _authService.getToken();
-      if (key == null) {
-        debugPrint('No auth token available');
+      if (key == null ||
+          (expectedSessionToken != null && key != expectedSessionToken)) {
+        debugPrint('Observation upload requires the original session');
         return false;
       }
 
@@ -268,18 +319,27 @@ class ObservationService {
       );
 
       request.headers.addAll(await _authService.getMultipartHeaders());
+      // Pin the authenticated request to the session checked above.
+      request.headers['Authorization'] = 'Token $key';
       request.headers['X-Api-Key'] = AppConfig.observationsApiKey;
 
       request.fields['field_form'] = fieldFormId.toString();
       request.fields['geoposition'] = 'POINT($longitude $latitude)';
-      request.fields['timestamp'] = DateTime.now().toUtc().toIso8601String();
+      request.fields['timestamp'] = (timestamp ?? DateTime.now())
+          .toUtc()
+          .toIso8601String();
 
       // Solo claves numéricas (ids de pregunta): _formData también contiene
       // claves de control de la UI (_selected, _is_other, _other_text) que no
       // forman parte del contrato con el backend.
       final dataList = data.entries
           .where((e) => RegExp(r'^\d+$').hasMatch(e.key))
-          .map((e) => {'key': e.key, 'value': e.value is List ? e.value : e.value.toString()})
+          .map(
+            (e) => {
+              'key': e.key,
+              'value': e.value is List ? e.value : e.value.toString(),
+            },
+          )
           .toList();
       request.fields['data'] = jsonEncode(dataList);
 
@@ -314,18 +374,39 @@ class ObservationService {
         }
       }
 
-      final streamedResponse = await request.send();
+      if (await _authService.getToken() != key) return false;
+      final streamedResponse = await (client == null
+          ? request.send()
+          : client!.send(request));
       final response = await http.Response.fromStream(streamedResponse);
 
       debugPrint('Create observation response: ${response.statusCode}');
-      if (response.statusCode != 201 && response.statusCode != 200) {
-        debugPrint('Response body (truncated): ${response.body.substring(0, response.body.length > 200 ? 200 : response.body.length)}');
-      }
+      lastUploadUnauthorized = response.statusCode == 401;
 
       return response.statusCode == 201 || response.statusCode == 200;
     } catch (e) {
-      debugPrint('Error creating observation: $e');
+      debugPrint('Observation upload failed: ${e.runtimeType}');
       return false;
     }
   }
+}
+
+class ObservationBatch {
+  final List<Observation> items;
+  final String? next;
+  const ObservationBatch(this.items, this.next);
+}
+
+ObservationBatch parseObservationBatch(String text) {
+  final decoded = jsonDecode(text);
+  final rows = decoded is List
+      ? decoded
+      : decoded is Map
+      ? decoded['results']
+      : null;
+  if (rows is! List) throw const FormatException('Invalid observation list');
+  return ObservationBatch([
+    for (final row in rows)
+      Observation.fromJson(Map<String, dynamic>.from(row as Map)),
+  ], decoded is Map ? decoded['next'] as String? : null);
 }

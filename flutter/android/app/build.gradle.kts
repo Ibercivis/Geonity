@@ -10,6 +10,12 @@ plugins {
 
 val keyPropertiesFile = rootProject.file("key.properties")
 val keyProperties = Properties()
+// Opt-in standalone onboarding review. Normal debug/profile/release stay intact.
+val onboardingReview = providers.gradleProperty("geonityOnboardingReview").orNull == "true"
+if (onboardingReview && !providers.gradleProperty("target").orNull.orEmpty()
+        .replace('\\', '/').endsWith("tool/onboarding_preview.dart")) {
+    throw GradleException("Onboarding review requires tool/onboarding_preview.dart")
+}
 if (keyPropertiesFile.exists()) {
     keyProperties.load(FileInputStream(keyPropertiesFile))
 }
@@ -57,6 +63,13 @@ android {
 
     buildTypes {
         debug {
+            applicationIdSuffix = if (onboardingReview) ".welcome" else ".dev"
+            versionNameSuffix = if (onboardingReview) "-welcome" else "-dev"
+        }
+        getByName("profile") {
+            // Keep audit/profile runs away from production and field-work data.
+            applicationIdSuffix = ".profile"
+            versionNameSuffix = "-profile"
         }
         release {
             val releaseConfig = signingConfigs.findByName("release")
@@ -65,6 +78,11 @@ android {
             isShrinkResources = false
         }
     }
+}
+
+if (onboardingReview) {
+    android.sourceSets.getByName("debug").manifest.srcFile(
+        rootProject.file("../tool/onboarding_review/AndroidManifest.xml"))
 }
 
 flutter {

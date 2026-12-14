@@ -1,3 +1,5 @@
+import '../theme/screen_insets.dart';
+import '../theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../l10n/app_localizations.dart';
@@ -16,7 +18,6 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
 
   bool _isTorchOn = false;
   bool _isProcessing = false;
-  String? _detectedCode;
 
   @override
   void dispose() {
@@ -26,7 +27,6 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
 
   void _showConfirmationDialog(String code, BarcodeType type) async {
     setState(() {
-      _detectedCode = code;
       _isProcessing = true;
     });
 
@@ -51,14 +51,13 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
               ),
               child: SelectableText(
                 code,
-                style: const TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 14,
-                ),
+                style: const TextStyle(fontFamily: 'monospace', fontSize: 14),
               ),
             ),
           ],
@@ -84,7 +83,6 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
     } else {
       // Usuario canceló, reanudar escaneo
       setState(() {
-        _detectedCode = null;
         _isProcessing = false;
       });
       await _controller.start();
@@ -100,7 +98,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
         foregroundColor: Colors.white,
         actions: [
           IconButton(
-            icon: Icon(_isTorchOn ? Icons.flash_on : Icons.flash_off),
+            icon: Icon(_isTorchOn ? AppIcons.flash : AppIcons.flashOff),
             onPressed: () {
               _controller.toggleTorch();
               setState(() {
@@ -109,7 +107,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.flip_camera_ios),
+            icon: const Icon(AppIcons.switchCamera),
             onPressed: () => _controller.switchCamera(),
           ),
         ],
@@ -121,14 +119,11 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
             controller: _controller,
             onDetect: (capture) {
               if (_isProcessing) return;
-              
+
               final List<Barcode> barcodes = capture.barcodes;
               for (final barcode in barcodes) {
                 if (barcode.rawValue != null && !_isProcessing) {
-                  _showConfirmationDialog(
-                    barcode.rawValue!,
-                    barcode.type,
-                  );
+                  _showConfirmationDialog(barcode.rawValue!, barcode.type);
                   break;
                 }
               }
@@ -137,10 +132,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
           // Overlay con guía visual
           Container(
             decoration: BoxDecoration(
-              border: Border.all(
-                color: Colors.transparent,
-                width: 0,
-              ),
+              border: Border.all(color: Colors.transparent, width: 0),
             ),
             child: CustomPaint(
               painter: ScannerOverlay(),
@@ -154,7 +146,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
             right: 0,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              margin: const EdgeInsets.symmetric(horizontal: 40),
+              margin: const ScreenInsets.symmetric(horizontal: 40),
               decoration: BoxDecoration(
                 color: Colors.black87,
                 borderRadius: BorderRadius.circular(12),

@@ -17,3 +17,8 @@ key.properties
 key.properties
 *.jks
 *.keystore
+
+# Required reproducible build bootstrap; local SDK/signing configuration stays ignored.
+!/gradlew
+!/gradlew.bat
+!gradle/wrapper/gradle-wrapper.jar

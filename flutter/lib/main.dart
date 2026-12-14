@@ -3,11 +3,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_quill/flutter_quill.dart' show FlutterQuillLocalizations;
+import 'package:flutter_quill/flutter_quill.dart'
+    show FlutterQuillLocalizations;
 import 'l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
-import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 import 'services/auth_service.dart';
 import 'services/locale_service.dart';
@@ -15,6 +15,14 @@ import 'services/offline_service.dart';
 import 'services/sync_service.dart';
 import 'services/theme_service.dart';
 import 'config/app_config.dart';
+import 'theme/app_theme.dart';
+import 'services/project_links.dart';
+import 'services/screen_routes.dart';
+import 'screens/project_detail_screen.dart';
+import 'screens/project_link_resume_screen.dart';
+import 'widgets/splash/startup_splash_gate.dart';
+import 'widgets/splash/startup_content_ready.dart';
+import 'widgets/welcome_flow.dart';
 
 /// Global navigator key used to push the login screen when a 401 is received
 /// from any service, regardless of where in the widget tree the call happened.
@@ -58,80 +66,14 @@ void main() async {
   );
 }
 
-const _kBrandBlue = Color(0xFF2B4CE0);
-
-ThemeData get _lightTheme {
-  final cs = ColorScheme.fromSeed(
-    seedColor: _kBrandBlue,
-    brightness: Brightness.light,
-  );
-  return ThemeData(
-    colorScheme: cs,
-    useMaterial3: true,
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: cs.surfaceContainerHighest,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: cs.outlineVariant),
-      ),
-    ),
-    cardTheme: CardThemeData(
-      color: cs.surfaceContainerLow,
-      elevation: 1,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-    ),
-    chipTheme: ChipThemeData(
-      backgroundColor: cs.surfaceContainerHighest,
-      selectedColor: cs.primaryContainer,
-      labelStyle: TextStyle(color: cs.onSurface),
-    ),
-    appBarTheme: AppBarTheme(
-      backgroundColor: cs.surface,
-      foregroundColor: cs.onSurface,
-      elevation: 0,
-    ),
-  );
-}
-
-ThemeData get _darkTheme {
-  final cs = ColorScheme.fromSeed(
-    seedColor: _kBrandBlue,
-    brightness: Brightness.dark,
-  );
-  return ThemeData(
-    colorScheme: cs,
-    useMaterial3: true,
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: cs.surfaceContainerHighest,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: cs.outlineVariant),
-      ),
-    ),
-    cardTheme: CardThemeData(
-      color: cs.surfaceContainerLow,
-      elevation: 1,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-    ),
-    chipTheme: ChipThemeData(
-      backgroundColor: cs.surfaceContainerHighest,
-      selectedColor: cs.primaryContainer,
-      labelStyle: TextStyle(color: cs.onSurface),
-    ),
-    appBarTheme: AppBarTheme(
-      backgroundColor: cs.surface,
-      foregroundColor: cs.onSurface,
-      elevation: 0,
-    ),
-  );
-}
-
 class GeonityApp extends StatefulWidget {
-  const GeonityApp({super.key});
+  final TransitionBuilder? builder;
+  final bool waitForInitialContent;
+  const GeonityApp({
+    super.key,
+    this.builder,
+    this.waitForInitialContent = true,
+  });
 
   @override
   State<GeonityApp> createState() => _GeonityAppState();
@@ -139,26 +81,48 @@ class GeonityApp extends StatefulWidget {
 
 class _GeonityAppState extends State<GeonityApp> {
   StreamSubscription<void>? _unauthorizedSub;
+  SyncService? _syncService;
+  bool _startupAttempted = false;
 
   @override
   void initState() {
     super.initState();
-    // Start sync service once the widget tree is fully built.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<SyncService>().start();
-    });
     // Redirect to login whenever any service receives a 401 (session expired).
-    _unauthorizedSub = AuthService.onUnauthorized.listen((_) {
+    _unauthorizedSub = AuthService.onUnauthorized.listen((_) async {
+      final projectId = ProjectLinks.activeProjectId;
+      if (projectId != null) await ProjectLinks.remember(projectId);
+      if (!mounted) return;
       appNavigatorKey.currentState?.pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
+        MaterialPageRoute(
+          builder: (_) =>
+              const StartupContentReady(ready: true, child: LoginScreen()),
+        ),
         (_) => false,
       );
     });
   }
 
+  Future<void> _initializeStartup() async {
+    final locale = context.read<LocaleService>();
+    final theme = context.read<ThemeService>();
+    final retry = _startupAttempted;
+    _startupAttempted = true;
+    await Future.wait([
+      retry ? locale.reload() : locale.ready,
+      retry ? theme.reload() : theme.ready,
+    ]);
+  }
+
+  void _startBackgroundServices() {
+    if (!mounted || _syncService != null) return;
+    _syncService = context.read<SyncService>();
+    _syncService!.start();
+  }
+
   @override
   void dispose() {
     _unauthorizedSub?.cancel();
+    _syncService?.stop();
     super.dispose();
   }
 
@@ -168,7 +132,22 @@ class _GeonityAppState extends State<GeonityApp> {
     final themeService = Provider.of<ThemeService>(context);
 
     return MaterialApp(
+      builder: (context, child) => StartupSplashGate(
+        initialize: _initializeStartup,
+        waitForInitialContent: widget.waitForInitialContent,
+        onReady: _startBackgroundServices,
+        androidCentered:
+            !kIsWeb && defaultTargetPlatform == TargetPlatform.android,
+        child: WelcomeFlow(
+          navigatorKey: appNavigatorKey,
+          child:
+              widget.builder?.call(context, child) ??
+              child ??
+              const SizedBox.shrink(),
+        ),
+      ),
       navigatorKey: appNavigatorKey,
+      navigatorObservers: [screenRouteObserver],
       title: 'Geonity',
       locale: localeService.locale,
       localizationsDelegates: const [
@@ -184,51 +163,74 @@ class _GeonityAppState extends State<GeonityApp> {
         Locale('pt'),
         Locale('it'),
       ],
-      theme: _lightTheme,
-      darkTheme: _darkTheme,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
       themeMode: themeService.themeMode,
-      home: const AuthCheck(),
+      onGenerateInitialRoutes: (initialRoute) {
+        final id = ProjectLinks.projectId(initialRoute);
+        return [
+          MaterialPageRoute<void>(
+            settings: const RouteSettings(name: '/'),
+            builder: (_) => const AuthCheck(),
+          ),
+          if (id != null) _projectRoute(id),
+        ];
+      },
+      onGenerateRoute: (settings) {
+        final id = ProjectLinks.projectId(settings.name);
+        return id == null ? null : _projectRoute(id);
+      },
+      onUnknownRoute: (_) =>
+          MaterialPageRoute<void>(builder: (_) => const AuthCheck()),
     );
   }
+
+  Route<void> _projectRoute(int id) => MaterialPageRoute<void>(
+    settings: RouteSettings(name: '/projects/$id'),
+    builder: (_) => AuthCheck(
+      projectId: id,
+      child: ProjectDetailScreen(projectId: id),
+    ),
+  );
 }
 
+/// Keep app content unmounted until the local session check completes.
+/// A project link is retained for the existing login/consent resume flow.
 class AuthCheck extends StatefulWidget {
-  const AuthCheck({super.key});
+  final Widget child;
+  final int? projectId;
+  const AuthCheck({
+    super.key,
+    this.child = const ProjectLinkResumeScreen(),
+    this.projectId,
+  });
 
   @override
   State<AuthCheck> createState() => _AuthCheckState();
 }
 
 class _AuthCheckState extends State<AuthCheck> {
-  final _authService = AuthService();
-  bool _isChecking = true;
-  bool _isLoggedIn = false;
+  late final Future<bool> _session = _checkSession();
 
-  @override
-  void initState() {
-    super.initState();
-    _checkAuth();
-  }
-
-  Future<void> _checkAuth() async {
-    final loggedIn = await _authService.isLoggedIn();
-    if (!mounted) return;
-    setState(() {
-      _isLoggedIn = loggedIn;
-      _isChecking = false;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_isChecking) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+  Future<bool> _checkSession() async {
+    final signedIn = await AuthService().isLoggedIn();
+    if (!signedIn && widget.projectId != null) {
+      await ProjectLinks.remember(widget.projectId!);
     }
-
-    return _isLoggedIn ? const HomeScreen() : const LoginScreen();
+    return signedIn;
   }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<bool>(
+    future: _session,
+    builder: (context, session) {
+      if (session.connectionState != ConnectionState.done) {
+        return const SizedBox.expand();
+      }
+      if (session.data != true) {
+        return const StartupContentReady(ready: true, child: LoginScreen());
+      }
+      return widget.child;
+    },
+  );
 }

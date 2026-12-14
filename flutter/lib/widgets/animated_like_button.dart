@@ -1,3 +1,4 @@
+import '../theme/app_icons.dart';
 import 'package:flutter/material.dart';
 
 /// M7: Extracted from home_screen.dart.
@@ -42,13 +43,17 @@ class _AnimatedLikeButtonState extends State<AnimatedLikeButton>
     );
     _scaleAnimation = TweenSequence<double>([
       TweenSequenceItem(
-        tween: Tween<double>(begin: 1.0, end: 1.3)
-            .chain(CurveTween(curve: Curves.easeOut)),
+        tween: Tween<double>(
+          begin: 1.0,
+          end: 1.3,
+        ).chain(CurveTween(curve: Curves.easeOut)),
         weight: 50,
       ),
       TweenSequenceItem(
-        tween: Tween<double>(begin: 1.3, end: 1.0)
-            .chain(CurveTween(curve: Curves.elasticOut)),
+        tween: Tween<double>(
+          begin: 1.3,
+          end: 1.0,
+        ).chain(CurveTween(curve: Curves.elasticOut)),
         weight: 50,
       ),
     ]).animate(_controller);
@@ -70,27 +75,35 @@ class _AnimatedLikeButtonState extends State<AnimatedLikeButton>
     final colorScheme = Theme.of(context).colorScheme;
     return GestureDetector(
       onTap: _handleTap,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ScaleTransition(
-            scale: _scaleAnimation,
-            child: Icon(
-              widget.isLiked ? Icons.favorite : Icons.favorite_border,
-              size: widget.iconSize,
-              color: widget.iconColor ?? (widget.isLiked ? Colors.red : colorScheme.onSurfaceVariant),
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        height: 48,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ScaleTransition(
+              scale: _scaleAnimation,
+              child: Icon(
+                widget.isLiked ? AppIcons.favoriteSelected : AppIcons.favorite,
+                size: widget.iconSize,
+                color:
+                    widget.iconColor ??
+                    (widget.isLiked
+                        ? colorScheme.primary
+                        : colorScheme.onSurfaceVariant),
+              ),
             ),
-          ),
-          const SizedBox(width: 4),
-          Text(
-            '${widget.likes}',
-            style: TextStyle(
-              fontSize: widget.textSize,
-              color: widget.textColor ?? colorScheme.onSurfaceVariant,
-              fontWeight: widget.fontWeight,
+            const SizedBox(width: 4),
+            Text(
+              '${widget.likes}',
+              style: TextStyle(
+                fontSize: widget.textSize,
+                color: widget.textColor ?? colorScheme.onSurfaceVariant,
+                fontWeight: widget.fontWeight,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

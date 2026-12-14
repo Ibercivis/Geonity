@@ -34,15 +34,13 @@ dependencies:
     sdk: flutter
   intl: ^0.20.2
 
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.8
   
   # HTTP client for API calls
   http: ^1.2.0
   
   # Local storage
   shared_preferences: ^2.2.2
+  crypto: ^3.0.7
   
   # Share functionality
   share_plus: ^10.1.2
@@ -50,8 +48,6 @@ dependencies:
   # State management
   provider: ^6.1.1
   
-  # Navigation
-  go_router: ^13.0.0
   
   # Geolocation
   geolocator: ^11.0.0
@@ -93,8 +89,6 @@ dependencies:
   flutter_widget_from_html: ^0.15.2
 
 
-  # SVG rendering
-  flutter_svg: ^2.0.10+1
 
   # Google Sign-In
   google_sign_in: ^6.2.1
@@ -103,6 +97,7 @@ dependencies:
   vsc_quill_delta_to_html: ^1.0.5
   package_info_plus: ^9.0.1
   url_launcher: ^6.3.2
+  phosphor_icons: 3.0.1
 
 dependency_overrides:
   # record 5.1.2 arrastra record_linux 0.7.2 que no implementa la platform_interface 1.6+.
@@ -142,6 +137,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/onboarding/
     - assets/icons/
     - assets/google_logo.png
     - assets/changelog/

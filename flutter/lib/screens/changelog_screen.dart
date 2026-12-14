@@ -1,3 +1,4 @@
+import '../theme/screen_insets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -24,7 +25,8 @@ class _ChangelogScreenState extends State<ChangelogScreen> {
   Future<String> _loadChangelog() async {
     if (kDebugMode) {
       final info = await PackageInfo.fromPlatform();
-      final path = 'assets/changelog/debug/debug_${info.version}+${info.buildNumber}.md';
+      final path =
+          'assets/changelog/debug/debug_${info.version}+${info.buildNumber}.md';
       try {
         return await rootBundle.loadString(path);
       } catch (_) {
@@ -38,7 +40,9 @@ class _ChangelogScreenState extends State<ChangelogScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(kDebugMode ? 'Changelog (debug)' : l10n.whatsNew)),
+      appBar: AppBar(
+        title: Text(kDebugMode ? 'Changelog (debug)' : l10n.whatsNew),
+      ),
       body: FutureBuilder<String>(
         future: _content,
         builder: (context, snap) {
@@ -50,14 +54,15 @@ class _ChangelogScreenState extends State<ChangelogScreen> {
           }
           return Markdown(
             data: snap.data!,
-            padding: const EdgeInsets.all(16),
-            styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
-              h2: Theme.of(context).textTheme.titleMedium?.copyWith(
+            padding: const ScreenInsets.all(16),
+            styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context))
+                .copyWith(
+                  h2: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: Theme.of(context).colorScheme.primary,
                   ),
-              p: Theme.of(context).textTheme.bodyMedium,
-            ),
+                  p: Theme.of(context).textTheme.bodyMedium,
+                ),
           );
         },
       ),

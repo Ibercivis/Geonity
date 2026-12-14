@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import '../theme/app_icons.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_quill_delta_from_html/flutter_quill_delta_from_html.dart';
 import 'package:vsc_quill_delta_to_html/vsc_quill_delta_to_html.dart';
@@ -8,11 +11,13 @@ import 'package:vsc_quill_delta_to_html/vsc_quill_delta_to_html.dart';
 class HtmlRichEditor extends StatefulWidget {
   final String? initialValue;
   final double minHeight;
+  final ValueChanged<String>? onChanged;
 
   const HtmlRichEditor({
     super.key,
     this.initialValue,
     this.minHeight = 220,
+    this.onChanged,
   });
 
   @override
@@ -23,11 +28,25 @@ class HtmlRichEditorState extends State<HtmlRichEditor> {
   late final QuillController _controller;
   final _focusNode = FocusNode();
   final _scrollController = ScrollController();
+  late String _lastNotifiedHtml;
+  late final StreamSubscription<DocChange> _contentChanges;
 
   @override
   void initState() {
     super.initState();
     _controller = _buildController(widget.initialValue);
+    _lastNotifiedHtml = getHtml();
+    // QuillController also notifies for cursor/selection/toolbar changes.
+    // Only document changes require converting the full Delta back to HTML.
+    _contentChanges = _controller.changes.listen((_) => _notifyChange());
+  }
+
+  void _notifyChange() {
+    if (widget.onChanged == null) return;
+    final html = getHtml();
+    if (html == _lastNotifiedHtml) return;
+    _lastNotifiedHtml = html;
+    widget.onChanged?.call(html);
   }
 
   static QuillController _buildController(String? html) {
@@ -47,6 +66,7 @@ class HtmlRichEditorState extends State<HtmlRichEditor> {
 
   @override
   void dispose() {
+    unawaited(_contentChanges.cancel());
     _controller.dispose();
     _focusNode.dispose();
     _scrollController.dispose();
@@ -84,6 +104,32 @@ class HtmlRichEditorState extends State<HtmlRichEditor> {
           child: QuillSimpleToolbar(
             controller: _controller,
             config: QuillSimpleToolbarConfig(
+              buttonOptions: const QuillSimpleToolbarButtonOptions(
+                bold: QuillToolbarToggleStyleButtonOptions(
+                  iconData: AppIcons.bold,
+                ),
+                italic: QuillToolbarToggleStyleButtonOptions(
+                  iconData: AppIcons.italic,
+                ),
+                listBullets: QuillToolbarToggleStyleButtonOptions(
+                  iconData: AppIcons.list,
+                ),
+                listNumbers: QuillToolbarToggleStyleButtonOptions(
+                  iconData: AppIcons.listNumbers,
+                ),
+                undoHistory: QuillToolbarHistoryButtonOptions(
+                  iconData: AppIcons.undo,
+                ),
+                redoHistory: QuillToolbarHistoryButtonOptions(
+                  iconData: AppIcons.redo,
+                ),
+                linkStyle: QuillToolbarLinkStyleButtonOptions(
+                  iconData: AppIcons.link,
+                ),
+                linkStyle2: QuillToolbarLinkStyleButton2Options(
+                  iconData: AppIcons.link,
+                ),
+              ),
               showBoldButton: true,
               showItalicButton: true,
               showUnderLineButton: false,

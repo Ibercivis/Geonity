@@ -1,3 +1,5 @@
+import '../theme/screen_insets.dart';
+import '../theme/app_icons.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -10,14 +12,21 @@ import '../services/organization_service.dart';
 import '../utils/multilingual_utils.dart';
 import '../config/app_config.dart';
 import '../widgets/html_rich_editor.dart';
+import '../theme/observation_surfaces.dart';
 
 class CreateOrganizationScreen extends StatefulWidget {
   final int? organizationId;
+  final OrganizationService? organizationService;
 
-  const CreateOrganizationScreen({super.key, this.organizationId});
+  const CreateOrganizationScreen({
+    super.key,
+    this.organizationId,
+    this.organizationService,
+  });
 
   @override
-  State<CreateOrganizationScreen> createState() => _CreateOrganizationScreenState();
+  State<CreateOrganizationScreen> createState() =>
+      _CreateOrganizationScreenState();
 }
 
 class _CreateOrganizationScreenState extends State<CreateOrganizationScreen> {
@@ -27,13 +36,14 @@ class _CreateOrganizationScreenState extends State<CreateOrganizationScreen> {
   final _contactNameController = TextEditingController();
   final _contactMailController = TextEditingController();
   final _editorKey = GlobalKey<HtmlRichEditorState>();
-  final _organizationService = OrganizationService();
+  late final _organizationService =
+      widget.organizationService ?? OrganizationService();
 
   File? _logoImage;
   File? _coverImage;
   String? _existingLogoUrl;
   String? _existingCoverUrl;
-  String? _initialDescription; // HTML loaded from server
+  String _descriptionHtml = '';
 
   List<Map<String, dynamic>> _organizationTypes = [];
   List<int> _selectedTypeIds = [];
@@ -43,6 +53,8 @@ class _CreateOrganizationScreenState extends State<CreateOrganizationScreen> {
 
   bool _isSubmitting = false;
   bool _isLoadingData = false;
+  bool _loadFailed = false;
+  Map<String, String> _serverErrors = {};
 
   // Preserves other-language translations from the server
   Map<String, dynamic> _descriptionTranslations = {};
@@ -71,10 +83,19 @@ class _CreateOrganizationScreenState extends State<CreateOrganizationScreen> {
   }
 
   Future<void> _loadOrganizationData() async {
-    setState(() => _isLoadingData = true);
+    setState(() {
+      _isLoadingData = true;
+      _loadFailed = false;
+    });
     try {
-      final data = await _organizationService.getOrganizationDetailRaw(widget.organizationId!);
-      if (data == null || !mounted) return;
+      final data = await _organizationService.getOrganizationDetailRaw(
+        widget.organizationId!,
+      );
+      if (!mounted) return;
+      if (data == null) {
+        setState(() => _loadFailed = true);
+        return;
+      }
 
       // Parse existing description translations (raw map)
       final rawDesc = data['description'];
@@ -100,19 +121,25 @@ class _CreateOrganizationScreenState extends State<CreateOrganizationScreen> {
       String? logoUrl;
       final logoRaw = data['logo'];
       if (logoRaw is String && logoRaw.isNotEmpty) {
-        logoUrl = logoRaw.startsWith('http') ? logoRaw : '${AppConfig.baseUrl}$logoRaw';
+        logoUrl = logoRaw.startsWith('http')
+            ? logoRaw
+            : '${AppConfig.baseUrl}$logoRaw';
       } else if (logoRaw is List && logoRaw.isNotEmpty) {
         final img = logoRaw[0]['image'] as String?;
-        if (img != null) logoUrl = img.startsWith('http') ? img : '${AppConfig.baseUrl}$img';
+        if (img != null)
+          logoUrl = img.startsWith('http') ? img : '${AppConfig.baseUrl}$img';
       }
 
       String? coverUrl;
       final coverRaw = data['cover'];
       if (coverRaw is String && coverRaw.isNotEmpty) {
-        coverUrl = coverRaw.startsWith('http') ? coverRaw : '${AppConfig.baseUrl}$coverRaw';
+        coverUrl = coverRaw.startsWith('http')
+            ? coverRaw
+            : '${AppConfig.baseUrl}$coverRaw';
       } else if (coverRaw is List && coverRaw.isNotEmpty) {
         final img = coverRaw[0]['image'] as String?;
-        if (img != null) coverUrl = img.startsWith('http') ? img : '${AppConfig.baseUrl}$img';
+        if (img != null)
+          coverUrl = img.startsWith('http') ? img : '${AppConfig.baseUrl}$img';
       }
 
       // Type IDs
@@ -133,8 +160,10 @@ class _CreateOrganizationScreenState extends State<CreateOrganizationScreen> {
       }
 
       setState(() {
-        _nameController.text = localizedText(data['principalName'] ?? data['name'] ?? '');
-        _initialDescription = descHtml;
+        _nameController.text = localizedText(
+          data['principalName'] ?? data['name'] ?? '',
+        );
+        _descriptionHtml = descHtml;
         _urlController.text = data['url'] ?? '';
         _contactNameController.text = data['contactName'] ?? '';
         _contactMailController.text = data['contactMail'] ?? '';
@@ -145,14 +174,15 @@ class _CreateOrganizationScreenState extends State<CreateOrganizationScreen> {
         _selectedCountryCodes = countries;
       });
     } catch (e) {
-      debugPrint('Error loading organization data: $e');
+      if (mounted) setState(() => _loadFailed = true);
+      debugPrint('Organization data unavailable: ${e.runtimeType}');
     } finally {
       if (mounted) setState(() => _isLoadingData = false);
     }
   }
 
   Future<String?> _buildDescription() async {
-    final html = _editorKey.currentState?.getHtml() ?? '';
+    final html = _descriptionHtml;
     if (html.isEmpty) return null;
     final map = Map<String, dynamic>.from(_descriptionTranslations);
     map['default'] = html;
@@ -168,13 +198,15 @@ class _CreateOrganizationScreenState extends State<CreateOrganizationScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.camera_alt, color: Colors.blue),
+              leading: const Icon(AppIcons.camera, color: Colors.blue),
               title: Text(AppLocalizations.of(context)!.imagePickerTakePhoto),
               onTap: () => Navigator.pop(context, ImageSource.camera),
             ),
             ListTile(
-              leading: const Icon(Icons.photo_library, color: Colors.blue),
-              title: Text(AppLocalizations.of(context)!.imagePickerChooseGallery),
+              leading: const Icon(AppIcons.gallery, color: Colors.blue),
+              title: Text(
+                AppLocalizations.of(context)!.imagePickerChooseGallery,
+              ),
               onTap: () => Navigator.pop(context, ImageSource.gallery),
             ),
           ],
@@ -182,11 +214,12 @@ class _CreateOrganizationScreenState extends State<CreateOrganizationScreen> {
       ),
     );
 
-    if (source != null) {
+    if (source != null && mounted) {
       final picker = ImagePicker();
       final pickedFile = await picker.pickImage(source: source);
       if (pickedFile != null) {
         final compressed = await compressImageIfNeeded(File(pickedFile.path));
+        if (!mounted) return;
         setState(() {
           if (isLogo) {
             _logoImage = compressed;
@@ -216,7 +249,10 @@ class _CreateOrganizationScreenState extends State<CreateOrganizationScreen> {
                     itemBuilder: (context, index) {
                       final type = _organizationTypes[index];
                       final id = type['id'] as int;
-                      final label = type['type']?.toString() ?? type['name']?.toString() ?? id.toString();
+                      final label =
+                          type['type']?.toString() ??
+                          type['name']?.toString() ??
+                          id.toString();
                       return CheckboxListTile(
                         title: Text(label),
                         value: tempSelected.contains(id),
@@ -241,7 +277,10 @@ class _CreateOrganizationScreenState extends State<CreateOrganizationScreen> {
             ),
             ElevatedButton(
               onPressed: () {
-                setState(() => _selectedTypeIds = tempSelected);
+                setState(() {
+                  _selectedTypeIds = tempSelected;
+                  _serverErrors.remove('type');
+                });
                 Navigator.pop(context);
               },
               child: Text(AppLocalizations.of(context)!.accept),
@@ -253,7 +292,17 @@ class _CreateOrganizationScreenState extends State<CreateOrganizationScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_isSubmitting || _loadFailed) return;
+    _serverErrors.clear();
+    final errors = _formKey.currentState!.validateGranularly();
+    if (errors.isNotEmpty) {
+      await Scrollable.ensureVisible(
+        errors.first.context,
+        alignment: .15,
+        duration: const Duration(milliseconds: 220),
+      );
+      return;
+    }
 
     setState(() => _isSubmitting = true);
 
@@ -267,7 +316,7 @@ class _CreateOrganizationScreenState extends State<CreateOrganizationScreen> {
           principalName: _nameController.text.trim(),
           description: description,
           url: _urlController.text.trim(),
-          contactName: _contactNameController.text.trim(),
+          contactName: null,
           contactMail: _contactMailController.text.trim(),
           typeIds: _selectedTypeIds,
           isGlobal: _isGlobal,
@@ -280,7 +329,7 @@ class _CreateOrganizationScreenState extends State<CreateOrganizationScreen> {
           principalName: _nameController.text.trim(),
           description: description,
           url: _urlController.text.trim(),
-          contactName: _contactNameController.text.trim(),
+          contactName: null,
           contactMail: _contactMailController.text.trim(),
           typeIds: _selectedTypeIds,
           isGlobal: _isGlobal,
@@ -293,345 +342,484 @@ class _CreateOrganizationScreenState extends State<CreateOrganizationScreen> {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
       if (success) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(_isEditMode ? l10n.organizationUpdated : l10n.organizationCreated),
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              _isEditMode ? l10n.organizationUpdated : l10n.organizationCreated,
+            ),
+          ),
+        );
         Navigator.pop(context, true);
       } else {
+        setState(
+          () => _serverErrors = Map.of(_organizationService.lastFieldErrors),
+        );
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          final invalid = _formKey.currentState?.validateGranularly();
+          if (invalid?.isNotEmpty == true)
+            Scrollable.ensureVisible(
+              invalid!.first.context,
+              alignment: .15,
+              duration: const Duration(milliseconds: 220),
+            );
+        });
         final serverMsg = _organizationService.lastError;
-        final fallback = _isEditMode ? l10n.organizationUpdateError : l10n.organizationCreateError;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(serverMsg ?? fallback),
-          duration: const Duration(seconds: 5),
-        ));
+        final fallback = _isEditMode
+            ? l10n.organizationUpdateError
+            : l10n.organizationCreateError;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(serverMsg ?? fallback),
+            duration: const Duration(seconds: 5),
+          ),
+        );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error: $e')));
       }
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
   }
 
+  String? _descriptionError(String? value) {
+    if (_serverErrors['description'] != null)
+      return _serverErrors['description'];
+    final text = (value ?? '')
+        .replaceAll(
+          RegExp(r'<[^>]*>|&nbsp;|&#160;|&#xA0;|[\u200B-\u200D\uFEFF]'),
+          ' ',
+        )
+        .trim();
+    return text.isEmpty
+        ? AppLocalizations.of(context)!.orgDescriptionRequired
+        : null;
+  }
+
+  Widget _imageArea(bool logo) {
+    final l = AppLocalizations.of(context)!;
+    final file = logo ? _logoImage : _coverImage;
+    final url = logo ? _existingLogoUrl : _existingCoverUrl;
+    final colors = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          logo ? l.organizationProfileImage : l.organizationCoverImage,
+          style: const TextStyle(fontSize: 12),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 92,
+          width: logo ? 104 : double.infinity,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Material(
+                  color: colors.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(16),
+                  child: InkWell(
+                    onTap: _isSubmitting ? null : () => _pickImage(logo),
+                    borderRadius: BorderRadius.circular(16),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Padding(
+                        padding: EdgeInsets.all(logo ? 8 : 0),
+                        child: file != null
+                            ? Image.file(
+                                file,
+                                fit: logo ? BoxFit.contain : BoxFit.cover,
+                              )
+                            : url != null
+                            ? CachedNetworkImage(
+                                imageUrl: url,
+                                fit: logo ? BoxFit.contain : BoxFit.cover,
+                                errorWidget: (_, _, _) => Icon(
+                                  logo
+                                      ? AppIcons.organizations
+                                      : AppIcons.image,
+                                ),
+                              )
+                            : Icon(
+                                logo ? AppIcons.organizations : AppIcons.image,
+                                color: colors.onSurfaceVariant,
+                                size: 32,
+                              ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                right: 0,
+                bottom: 0,
+                child: IconButton.filled(
+                  tooltip: l.imagePickerChooseGallery,
+                  onPressed: _isSubmitting ? null : () => _pickImage(logo),
+                  icon: const Icon(AppIcons.edit, size: 18),
+                ),
+              ),
+              if (file != null)
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  child: IconButton.filledTonal(
+                    tooltip: l.orgImageDiscard,
+                    onPressed: _isSubmitting
+                        ? null
+                        : () => setState(() {
+                            if (logo) {
+                              _logoImage = null;
+                            } else {
+                              _coverImage = null;
+                            }
+                          }),
+                    icon: const Icon(AppIcons.close, size: 18),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l = AppLocalizations.of(context)!;
+    final validTypeIds = _organizationTypes
+        .map((type) => type['id'])
+        .whereType<int>()
+        .toSet();
     return Scaffold(
+      backgroundColor: ObservationSurfaces.background(context),
       appBar: AppBar(
-        elevation: 0,
-        title: Text(_isEditMode ? l10n.editOrganizationTitle : l10n.createOrganizationTitle),
+        title: Text(
+          _isEditMode ? l.editOrganizationTitle : l.createOrganizationTitle,
+        ),
       ),
       body: _isLoadingData
           ? const Center(child: CircularProgressIndicator())
-          : SafeArea(
-              child: Column(
-                children: [
-                  Expanded(
-                    child: Form(
-                      key: _formKey,
-                      child: ListView(
-                        padding: const EdgeInsets.all(16),
+          : _loadFailed
+          ? Center(
+              child: TextButton(
+                onPressed: _loadOrganizationData,
+                child: Text(l.retry),
+              ),
+            )
+          : Column(
+              children: [
+                Expanded(
+                  child: Form(
+                    key: _formKey,
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                    child: SingleChildScrollView(
+                      padding: const ScreenInsets.all(16),
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // ── Imágenes ────────────────────────────────────
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // Logo
-                              Column(
-                                children: [
-                                  Text(l10n.profileImageLabel, style: const TextStyle(fontSize: 14)),
-                                  const SizedBox(height: 8),
-                                  GestureDetector(
-                                    onTap: () => _pickImage(true),
-                                    child: Stack(
-                                      children: [
-                                        _logoImage != null
-                                            ? ClipOval(
-                                                child: Image.file(_logoImage!, width: 100, height: 100, fit: BoxFit.cover),
-                                              )
-                                            : _existingLogoUrl != null
-                                                ? ClipOval(
-                                                    child: CachedNetworkImage(
-                                                      imageUrl: _existingLogoUrl!,
-                                                      width: 100,
-                                                      height: 100,
-                                                      fit: BoxFit.cover,
-                                                      errorWidget: (_, __, ___) => _logoPlaceholder(context),
-                                                    ),
-                                                  )
-                                                : _logoPlaceholder(context),
-                                        Positioned(
-                                          bottom: 0,
-                                          right: 0,
-                                          child: Container(
-                                            width: 28,
-                                            height: 28,
-                                            decoration: const BoxDecoration(color: Colors.blue, shape: BoxShape.circle),
-                                            child: const Icon(Icons.add, color: Colors.white, size: 16),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
+                              _imageArea(true),
                               const SizedBox(width: 16),
-                              // Cover
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(l10n.coverImageLabel, style: const TextStyle(fontSize: 14)),
-                                    const SizedBox(height: 8),
-                                    GestureDetector(
-                                      onTap: () => _pickImage(false),
-                                      child: Stack(
-                                        children: [
-                                          ClipRRect(
-                                            borderRadius: BorderRadius.circular(10),
-                                            child: _coverImage != null
-                                                ? Image.file(_coverImage!, width: double.infinity, height: 100, fit: BoxFit.cover)
-                                                : _existingCoverUrl != null
-                                                    ? CachedNetworkImage(
-                                                        imageUrl: _existingCoverUrl!,
-                                                        width: double.infinity,
-                                                        height: 100,
-                                                        fit: BoxFit.cover,
-                                                        errorWidget: (_, __, ___) => _coverPlaceholder(context),
-                                                      )
-                                                    : _coverPlaceholder(context),
-                                          ),
-                                          Positioned(
-                                            bottom: 6,
-                                            right: 6,
-                                            child: Container(
-                                              width: 28,
-                                              height: 28,
-                                              decoration: const BoxDecoration(color: Colors.blue, shape: BoxShape.circle),
-                                              child: const Icon(Icons.add, color: Colors.white, size: 16),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                              Expanded(child: _imageArea(false)),
                             ],
                           ),
-                          const SizedBox(height: 24),
-
-                          // ── Nombre ──────────────────────────────────────
+                          const SizedBox(height: 18),
                           TextFormField(
                             controller: _nameController,
+                            onChanged: (_) =>
+                                _serverErrors.remove('principalName'),
                             maxLength: 50,
                             textCapitalization: TextCapitalization.words,
                             decoration: InputDecoration(
-                              labelText: l10n.organizationNameLabel,
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                              labelText: '${l.organizationNameLabel} *',
+                              hintText: l.organizationNameHint,
                             ),
-                            onChanged: (_) => setState(() {}),
-                            validator: (v) => (v == null || v.trim().isEmpty)
-                                ? l10n.organizationNameRequired
-                                : null,
+                            validator: (value) =>
+                                _serverErrors['principalName'] ??
+                                (value == null || value.trim().isEmpty
+                                    ? l.organizationNameRequired
+                                    : null),
+                          ),
+                          const SizedBox(height: 12),
+                          FormField<String>(
+                            initialValue: _descriptionHtml,
+                            validator: _descriptionError,
+                            builder: (field) => Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  '${l.organizationBiographyLabel} *',
+                                  style: Theme.of(context).textTheme.titleSmall,
+                                ),
+                                const SizedBox(height: 8),
+                                HtmlRichEditor(
+                                  key: _editorKey,
+                                  initialValue: _descriptionHtml,
+                                  minHeight: 92,
+                                  onChanged: (value) {
+                                    _descriptionHtml = value;
+                                    _serverErrors.remove('description');
+                                    field.didChange(value);
+                                  },
+                                ),
+                                if (field.hasError)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 6),
+                                    child: Text(
+                                      field.errorText!,
+                                      style: TextStyle(
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.error,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
                           const SizedBox(height: 16),
-
-                          // ── Descripción ─────────────────────────────────
-                          Text(l10n.organizationBiographyLabel,
-                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-                          const SizedBox(height: 8),
-                          HtmlRichEditor(
-                            key: _editorKey,
-                            initialValue: _initialDescription,
-                          ),
-                          const SizedBox(height: 16),
-
-                          // ── URL ─────────────────────────────────────────
                           TextFormField(
                             controller: _urlController,
+                            onChanged: (_) => _serverErrors.remove('url'),
                             maxLength: 50,
                             keyboardType: TextInputType.url,
                             decoration: InputDecoration(
                               labelText: 'URL',
-                              hintText: 'https://miorganizacion.org',
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                              hintText: 'https://',
+                              helperText: l.orgContactPublic,
+                              prefixIcon: const Icon(AppIcons.link),
                             ),
+                            validator: (value) {
+                              if (_serverErrors['url'] != null)
+                                return _serverErrors['url'];
+                              if (value == null || value.trim().isEmpty)
+                                return null;
+                              final uri = Uri.tryParse(value.trim());
+                              return uri == null ||
+                                      !['http', 'https'].contains(uri.scheme) ||
+                                      uri.host.isEmpty
+                                  ? l.orgInvalidUrl
+                                  : null;
+                            },
                           ),
-                          const SizedBox(height: 16),
-
-                          // ── Contacto ────────────────────────────────────
-                          TextFormField(
-                            controller: _contactNameController,
-                            maxLength: 50,
-                            textCapitalization: TextCapitalization.words,
-                            decoration: InputDecoration(
-                              labelText: 'Nombre de contacto',
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-
+                          const SizedBox(height: 10),
                           TextFormField(
                             controller: _contactMailController,
+                            onChanged: (_) =>
+                                _serverErrors.remove('contactMail'),
                             maxLength: 50,
                             keyboardType: TextInputType.emailAddress,
                             decoration: InputDecoration(
-                              labelText: 'Email de contacto',
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                              labelText: l.emailFieldLabel,
+                              helperText: l.orgContactPublic,
+                              prefixIcon: const Icon(AppIcons.email),
                             ),
-                            validator: (v) {
-                              if (v != null && v.isNotEmpty && !v.contains('@')) {
-                                return 'Introduce un email válido';
-                              }
-                              return null;
-                            },
+                            validator: (value) =>
+                                _serverErrors['contactMail'] ??
+                                (value == null ||
+                                        value.trim().isEmpty ||
+                                        RegExp(
+                                          r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
+                                        ).hasMatch(value.trim())
+                                    ? null
+                                    : l.orgInvalidEmail),
+                          ),
+                          const SizedBox(height: 10),
+                          TextFormField(
+                            controller: _contactNameController,
+                            enabled: false,
+                            decoration: InputDecoration(
+                              labelText: l.orgContactName,
+                              helperText: l.orgPrivateContactUnavailable,
+                              helperMaxLines: 3,
+                              prefixIcon: const Icon(AppIcons.privateProject),
+                            ),
                           ),
                           const SizedBox(height: 16),
-
-                          // ── Tipo de organización ─────────────────────────
-                          Text(AppLocalizations.of(context)!.organizationType, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-                          const SizedBox(height: 8),
-                          OutlinedButton.icon(
-                            onPressed: _organizationTypes.isEmpty ? null : _showTypesDialog,
-                            icon: const Icon(Icons.add),
-                            label: Text(_organizationTypes.isEmpty
-                                ? 'Cargando tipos...'
-                                : 'Seleccionar tipos'),
-                          ),
-                          if (_selectedTypeIds.isNotEmpty) ...[
-                            const SizedBox(height: 8),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 4,
-                              children: _selectedTypeIds.map((id) {
-                                final type = _organizationTypes.firstWhere(
-                                  (t) => t['id'] == id,
-                                  orElse: () => {'id': id, 'type': id.toString()},
-                                );
-                                final label = type['type']?.toString() ?? type['name']?.toString() ?? id.toString();
-                                return Chip(
-                                  label: Text(label),
-                                  deleteIcon: const Icon(Icons.close, size: 16),
-                                  onDeleted: () => setState(() => _selectedTypeIds.remove(id)),
-                                );
-                              }).toList(),
+                          FormField<List<int>>(
+                            validator: (_) =>
+                                _serverErrors['type'] ??
+                                (_selectedTypeIds.isEmpty ||
+                                        !_selectedTypeIds.every(
+                                          validTypeIds.contains,
+                                        )
+                                    ? l.orgTypeRequired
+                                    : null),
+                            builder: (field) => Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  '${l.organizationType} *',
+                                  style: Theme.of(context).textTheme.titleSmall,
+                                ),
+                                const SizedBox(height: 8),
+                                OutlinedButton.icon(
+                                  onPressed: _organizationTypes.isEmpty
+                                      ? _loadTypes
+                                      : _showTypesDialog,
+                                  icon: Icon(
+                                    _organizationTypes.isEmpty
+                                        ? AppIcons.refresh
+                                        : AppIcons.add,
+                                    size: 18,
+                                  ),
+                                  label: Text(
+                                    _organizationTypes.isEmpty
+                                        ? l.orgTypesUnavailable
+                                        : l.organizationType,
+                                  ),
+                                ),
+                                if (_selectedTypeIds.isNotEmpty)
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 4,
+                                    children: [
+                                      for (final id in _selectedTypeIds)
+                                        InputChip(
+                                          label: Text(
+                                            _organizationTypes
+                                                    .where(
+                                                      (type) =>
+                                                          type['id'] == id,
+                                                    )
+                                                    .map(
+                                                      (type) => localizedText(
+                                                        type['type'] ??
+                                                            type['name'],
+                                                      ),
+                                                    )
+                                                    .firstOrNull ??
+                                                '$id',
+                                          ),
+                                          onDeleted: () => setState(
+                                            () => _selectedTypeIds.remove(id),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                if (field.hasError)
+                                  Text(
+                                    field.errorText!,
+                                    style: TextStyle(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.error,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                              ],
                             ),
-                          ],
-                          const SizedBox(height: 8),
-
-                          const Divider(height: 24),
-
-                          // ── Cobertura geográfica ─────────────────────────
+                          ),
+                          const Divider(height: 28),
                           SwitchListTile(
-                            title: Text(AppLocalizations.of(context)!.globalLabel),
-                            value: _isGlobal,
-                            onChanged: (v) => setState(() {
-                              _isGlobal = v;
-                              if (v) _selectedCountryCodes.clear();
-                            }),
-                            activeColor: Colors.blue,
                             contentPadding: EdgeInsets.zero,
+                            title: Text(l.globalLabel),
+                            subtitle: Text(l.orgGlobalHelp),
+                            value: _isGlobal,
+                            onChanged: (value) => setState(() {
+                              _isGlobal = value;
+                              if (value) _selectedCountryCodes.clear();
+                            }),
                           ),
-                          if (!_isGlobal) ...[
-                            const SizedBox(height: 4),
-                            OutlinedButton.icon(
-                              onPressed: () {
-                                showCountryPicker(
-                                  context: context,
-                                  showPhoneCode: false,
-                                  onSelect: (Country country) {
-                                    if (!_selectedCountryCodes.contains(country.countryCode)) {
-                                      setState(() => _selectedCountryCodes.add(country.countryCode));
-                                    }
-                                  },
-                                );
-                              },
-                              icon: const Icon(Icons.add_location_alt_outlined),
-                              label: Text(AppLocalizations.of(context)!.addCountry),
-                            ),
-                            if (_selectedCountryCodes.isNotEmpty) ...[
-                              const SizedBox(height: 8),
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 4,
-                                children: _selectedCountryCodes.map((code) {
-                                  final country = CountryParser.parseCountryCode(code);
-                                  return Chip(
-                                    avatar: Text(country.flagEmoji, style: const TextStyle(fontSize: 16)),
-                                    label: Text(country.name),
-                                    deleteIcon: const Icon(Icons.close, size: 16),
-                                    onDeleted: () => setState(() => _selectedCountryCodes.remove(code)),
-                                  );
-                                }).toList(),
+                          if (!_isGlobal)
+                            FormField<List<String>>(
+                              validator: (_) =>
+                                  _serverErrors['countries'] ??
+                                  (_selectedCountryCodes.isEmpty
+                                      ? l.orgCountriesRequired
+                                      : null),
+                              builder: (field) => Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  OutlinedButton.icon(
+                                    onPressed: () => showCountryPicker(
+                                      context: context,
+                                      showPhoneCode: false,
+                                      onSelect: (country) => setState(() {
+                                        if (!_selectedCountryCodes.contains(
+                                          country.countryCode,
+                                        ))
+                                          _selectedCountryCodes.add(
+                                            country.countryCode,
+                                          );
+                                      }),
+                                    ),
+                                    icon: const Icon(AppIcons.addLocation),
+                                    label: Text(l.addCountry),
+                                  ),
+                                  Wrap(
+                                    spacing: 8,
+                                    children: [
+                                      for (final code in _selectedCountryCodes)
+                                        InputChip(
+                                          label: Text(
+                                            CountryParser.parseCountryCode(
+                                              code,
+                                            ).name,
+                                          ),
+                                          onDeleted: () => setState(
+                                            () => _selectedCountryCodes.remove(
+                                              code,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                  if (field.hasError)
+                                    Text(
+                                      field.errorText!,
+                                      style: TextStyle(
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.error,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                ],
                               ),
-                            ],
-                            const SizedBox(height: 8),
-                          ],
+                            ),
                         ],
                       ),
                     ),
                   ),
-
-                  // ── Footer ───────────────────────────────────────────
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surface,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
-                          blurRadius: 10,
-                          offset: const Offset(0, -2),
-                        ),
-                      ],
-                    ),
+                ),
+                SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const ScreenInsets.fromLTRB(16, 10, 16, 12),
                     child: SizedBox(
                       width: double.infinity,
-                      height: 50,
-                      child: ElevatedButton(
+                      child: FilledButton(
                         onPressed: _isSubmitting ? null : _submit,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.blue,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-                        ),
                         child: _isSubmitting
                             ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               )
                             : Text(
-                                _isEditMode ? l10n.profileSaveChanges : l10n.createOrganizationTitle,
-                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                                _isEditMode
+                                    ? l.save
+                                    : l.createOrganizationTitle,
                               ),
                       ),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
     );
   }
-
-  Widget _logoPlaceholder(BuildContext context) => Container(
-        width: 100,
-        height: 100,
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerHighest,
-          shape: BoxShape.circle,
-        ),
-        child: Icon(Icons.business, size: 48, color: Theme.of(context).colorScheme.onSurfaceVariant),
-      );
-
-  Widget _coverPlaceholder(BuildContext context) => Container(
-        width: double.infinity,
-        height: 100,
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Icon(Icons.image, size: 48, color: Theme.of(context).colorScheme.onSurfaceVariant),
-      );
 }

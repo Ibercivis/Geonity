@@ -1,3 +1,4 @@
+import '../theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import '../l10n/app_localizations.dart';
@@ -7,11 +8,7 @@ class MarkdownEditor extends StatefulWidget {
   final TextEditingController controller;
   final String? hintText;
 
-  const MarkdownEditor({
-    super.key,
-    required this.controller,
-    this.hintText,
-  });
+  const MarkdownEditor({super.key, required this.controller, this.hintText});
 
   @override
   State<MarkdownEditor> createState() => _MarkdownEditorState();
@@ -28,9 +25,13 @@ class _MarkdownEditorState extends State<MarkdownEditor> {
       return;
     }
     final selected = sel.textInside(text);
-    final replacement = selected.isEmpty ? '$before$placeholder$after' : '$before$selected$after';
+    final replacement = selected.isEmpty
+        ? '$before$placeholder$after'
+        : '$before$selected$after';
     final newText = text.replaceRange(sel.start, sel.end, replacement);
-    final cursorPos = selected.isEmpty ? sel.start + before.length : sel.start + replacement.length;
+    final cursorPos = selected.isEmpty
+        ? sel.start + before.length
+        : sel.start + replacement.length;
     widget.controller.value = TextEditingValue(
       text: newText,
       selection: TextSelection.collapsed(offset: cursorPos),
@@ -41,7 +42,11 @@ class _MarkdownEditorState extends State<MarkdownEditor> {
     final text = widget.controller.text;
     final sel = widget.controller.selection;
     final offset = sel.isValid ? sel.baseOffset : text.length;
-    final newText = text.replaceRange(offset, sel.isValid ? sel.extentOffset : offset, insertion);
+    final newText = text.replaceRange(
+      offset,
+      sel.isValid ? sel.extentOffset : offset,
+      insertion,
+    );
     widget.controller.value = TextEditingValue(
       text: newText,
       selection: TextSelection.collapsed(offset: offset + insertion.length),
@@ -88,8 +93,14 @@ class _MarkdownEditorState extends State<MarkdownEditor> {
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.insert)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.insert),
+          ),
         ],
       ),
     );
@@ -114,8 +125,18 @@ class _MarkdownEditorState extends State<MarkdownEditor> {
           ),
           child: Row(
             children: [
-              _tab(context, l10n.editTab, !_isPreview, () => setState(() => _isPreview = false)),
-              _tab(context, l10n.previewTab, _isPreview, () => setState(() => _isPreview = true)),
+              _tab(
+                context,
+                l10n.editTab,
+                !_isPreview,
+                () => setState(() => _isPreview = false),
+              ),
+              _tab(
+                context,
+                l10n.previewTab,
+                _isPreview,
+                () => setState(() => _isPreview = true),
+              ),
             ],
           ),
         ),
@@ -129,17 +150,29 @@ class _MarkdownEditorState extends State<MarkdownEditor> {
     );
   }
 
-  Widget _tab(BuildContext context, String label, bool active, VoidCallback onTap) {
+  Widget _tab(
+    BuildContext context,
+    String label,
+    bool active,
+    VoidCallback onTap,
+  ) {
     return Expanded(
       child: GestureDetector(
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: active ? Theme.of(context).colorScheme.surface : Colors.transparent,
+            color: active
+                ? Theme.of(context).colorScheme.surface
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
             boxShadow: active
-                ? [BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 4)]
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.08),
+                      blurRadius: 4,
+                    ),
+                  ]
                 : null,
           ),
           child: Text(
@@ -165,7 +198,9 @@ class _MarkdownEditorState extends State<MarkdownEditor> {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surfaceContainerLowest,
-            border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+            border: Border.all(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(8),
               topRight: Radius.circular(8),
@@ -174,22 +209,24 @@ class _MarkdownEditorState extends State<MarkdownEditor> {
           child: Row(
             children: [
               _ToolbarButton(
-                label: 'B', bold: true,
+                label: 'B',
+                bold: true,
                 tooltip: l10n.tooltipBold,
                 onPressed: () => _wrapSelection('**', '**', 'texto'),
               ),
               _ToolbarButton(
-                label: 'I', italic: true,
+                label: 'I',
+                italic: true,
                 tooltip: l10n.tooltipItalic,
                 onPressed: () => _wrapSelection('*', '*', 'texto'),
               ),
               _ToolbarButton(
-                icon: Icons.link,
+                icon: AppIcons.link,
                 tooltip: l10n.tooltipLink,
                 onPressed: _insertLink,
               ),
               _ToolbarButton(
-                icon: Icons.format_list_bulleted,
+                icon: AppIcons.list,
                 tooltip: l10n.tooltipList,
                 onPressed: _insertBullet,
               ),
@@ -201,9 +238,15 @@ class _MarkdownEditorState extends State<MarkdownEditor> {
           constraints: const BoxConstraints(minHeight: 160),
           decoration: BoxDecoration(
             border: Border(
-              left: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-              right: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-              bottom: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+              left: BorderSide(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
+              right: BorderSide(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
+              bottom: BorderSide(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
             ),
             borderRadius: const BorderRadius.only(
               bottomLeft: Radius.circular(8),
@@ -234,7 +277,9 @@ class _MarkdownEditorState extends State<MarkdownEditor> {
         height: 160,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.outlineVariant,
+          ),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Text(
@@ -286,7 +331,11 @@ class _ToolbarButton extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           child: icon != null
-              ? Icon(icon, size: 18, color: Theme.of(context).colorScheme.onSurface)
+              ? Icon(
+                  icon,
+                  size: 18,
+                  color: Theme.of(context).colorScheme.onSurface,
+                )
               : Text(
                   label!,
                   style: TextStyle(

@@ -5,15 +5,17 @@ class ThemeService extends ChangeNotifier {
   ThemeMode _themeMode = ThemeMode.system;
 
   ThemeMode get themeMode => _themeMode;
+  late final Future<void> ready;
 
   ThemeService() {
-    _loadThemeMode();
+    ready = _loadThemeMode();
   }
+  Future<void> reload() => _loadThemeMode();
 
   Future<void> _loadThemeMode() async {
     final prefs = await SharedPreferences.getInstance();
     final themeModeString = prefs.getString('theme_mode');
-    
+
     if (themeModeString != null) {
       switch (themeModeString) {
         case 'light':
@@ -34,7 +36,7 @@ class ThemeService extends ChangeNotifier {
   Future<void> setThemeMode(String mode) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('theme_mode', mode);
-    
+
     switch (mode) {
       case 'light':
         _themeMode = ThemeMode.light;
@@ -57,7 +59,6 @@ class ThemeService extends ChangeNotifier {
       case ThemeMode.dark:
         return 'dark';
       case ThemeMode.system:
-      default:
         return 'system';
     }
   }

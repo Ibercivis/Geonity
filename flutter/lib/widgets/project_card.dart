@@ -1,3 +1,6 @@
+import '../theme/screen_insets.dart';
+import '../utils/thumbnail_decode.dart';
+import '../theme/app_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
@@ -5,164 +8,190 @@ import '../models/project.dart';
 import '../screens/project_detail_screen.dart';
 import '../services/offline_service.dart';
 
-String _stripHtml(String html) =>
-    html.replaceAll(RegExp(r'<[^>]*>'), '').replaceAll(RegExp(r'\s+'), ' ').trim();
-
 class ProjectCard extends StatefulWidget {
   final Project project;
   final EdgeInsets? margin;
   final VoidCallback? onProjectDeleted;
-
+  final bool compact;
   const ProjectCard({
     super.key,
     required this.project,
     this.margin,
     this.onProjectDeleted,
+    this.compact = false,
   });
-
   @override
   State<ProjectCard> createState() => _ProjectCardState();
 }
 
 class _ProjectCardState extends State<ProjectCard> {
   bool _isOffline = false;
-
   @override
   void initState() {
     super.initState();
-    OfflineService()
-        .isProjectOffline(widget.project.id)
-        .then((v) { if (mounted) setState(() => _isOffline = v); });
+    _refreshOffline();
+  }
+
+  Future<void> _refreshOffline() async {
+    try {
+      final offline = await OfflineService().isProjectOffline(
+        widget.project.id,
+      );
+      if (mounted) setState(() => _isOffline = offline);
+    } catch (error) {
+      // A storage failure must not prevent opening an otherwise usable project.
+      debugPrint('Offline project badge unavailable: $error');
+    }
+  }
+
+  Future<void> _open() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ProjectDetailScreen(projectId: widget.project.id),
+      ),
+    );
+    if (!mounted) return;
+    if (result == true) widget.onProjectDeleted?.call();
+    _refreshOffline();
   }
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final project = widget.project;
+    final description = project.description
+        ?.replaceAll(RegExp(r'<[^>]*>'), '')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
     return Card(
-      margin: widget.margin ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      color: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      margin:
+          widget.margin ??
+          const ScreenInsets.symmetric(horizontal: 16, vertical: 6),
       child: InkWell(
-        onTap: () async {
-          final result = await Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => ProjectDetailScreen(projectId: project.id),
-            ),
-          );
-          if (result == true && widget.onProjectDeleted != null) {
-            widget.onProjectDeleted!();
-          }
-          // Refresh offline badge after returning
-          final offline = await OfflineService().isProjectOffline(project.id);
-          if (mounted) setState(() => _isOffline = offline);
-        },
-        borderRadius: BorderRadius.circular(12),
+        onTap: _open,
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Imagen del proyecto
-              Stack(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: project.coverImage != null
-                        ? CachedNetworkImage(
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: SizedBox(
+                  width: 72,
+                  height: 72,
+                  child: ColoredBox(
+                    color: cs.surfaceContainerHighest,
+                    child: project.coverImage == null
+                        ? Icon(AppIcons.image, color: cs.onSurfaceVariant)
+                        : CachedNetworkImage(
+                            memCacheWidth: thumbnailDecodeWidth(context, 72),
                             imageUrl: project.coverImage!,
-                            width: 100,
-                            height: 100,
                             fit: BoxFit.cover,
-                            errorWidget: (context, url, error) => Container(
-                              width: 100,
-                              height: 100,
-                              color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                              child: const Icon(Icons.image, size: 40),
+                            errorWidget: (_, _, _) => Icon(
+                              AppIcons.image,
+                              color: cs.onSurfaceVariant,
                             ),
-                          )
-                        : Container(
-                            width: 100,
-                            height: 100,
-                            color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                            child: const Icon(Icons.image, size: 40),
                           ),
                   ),
-                  if (_isOffline)
-                    Positioned(
-                      top: 4,
-                      right: 4,
-                      child: Container(
-                        padding: const EdgeInsets.all(2),
-                        decoration: BoxDecoration(
-                          color: Colors.green,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: const Icon(Icons.offline_pin, size: 14, color: Colors.white),
-                      ),
-                    ),
-                ],
+                ),
               ),
               const SizedBox(width: 12),
-              // Info del proyecto
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       project.name,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleMedium?.copyWith(fontSize: 14),
                     ),
-                    const SizedBox(height: 8),
-                    if (project.description != null)
+                    if (project.isFinished)
                       Text(
-                        _stripHtml(project.description!),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                        AppLocalizations.of(context)!.badgeFinished,
                         style: TextStyle(
-                          fontSize: 13,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          fontSize: 12,
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    if (!widget.compact && description?.isNotEmpty == true)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          description!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: cs.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     const SizedBox(height: 8),
-                    Row(
+                    Wrap(
+                      spacing: 14,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Icon(Icons.people, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                        const SizedBox(width: 4),
-                        Text('${project.contributions}',
-                            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                        const SizedBox(width: 16),
-                        Icon(Icons.favorite, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                        const SizedBox(width: 4),
-                        Text('${project.totalLikes}',
-                            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                        const Spacer(),
-                        TextButton(
-                          onPressed: () async {
-                            final result = await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    ProjectDetailScreen(projectId: project.id),
-                              ),
-                            );
-                            if (result == true && widget.onProjectDeleted != null) {
-                              widget.onProjectDeleted!();
-                            }
-                          },
-                          child: Text(AppLocalizations.of(context)!.more),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              AppIcons.observations,
+                              size: 16,
+                              color: cs.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${project.contributions}',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
                         ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              project.isLiked
+                                  ? AppIcons.favoriteSelected
+                                  : AppIcons.favorite,
+                              size: 16,
+                              color: project.isLiked
+                                  ? Theme.of(context).colorScheme.primary
+                                  : Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${project.totalLikes}',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                        if (_isOffline)
+                          Tooltip(
+                            message: AppLocalizations.of(
+                              context,
+                            )!.projectAvailableOffline,
+                            child: Icon(
+                              AppIcons.offline,
+                              size: 16,
+                              color: cs.primary,
+                            ),
+                          ),
                       ],
                     ),
                   ],
                 ),
               ),
+              const SizedBox(width: 8),
+              Icon(AppIcons.next, color: cs.onSurfaceVariant, size: 20),
             ],
           ),
         ),

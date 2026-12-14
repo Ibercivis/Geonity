@@ -6,15 +6,18 @@ import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
+import 'pending_observation_store.dart';
+import 'observation_media_store.dart';
 
 import '../models/observation_field.dart';
 
-class OfflineService {
+class OfflineService implements PendingObservationStore {
   static final OfflineService _instance = OfflineService._internal();
   factory OfflineService() => _instance;
   OfflineService._internal();
 
   static Database? _db;
+  static Future<Database>? _openingDatabase;
   static const _dbName = 'geonity_offline.db';
   static const _dbVersion = 4;
 
@@ -27,8 +30,15 @@ class OfflineService {
 
   static Future<Database> get database async {
     if (kIsWeb) throw UnsupportedError('Offline DB not supported on web');
-    _db ??= await _initDb();
-    return _db!;
+    if (_db != null) return _db!;
+    return _openingDatabase ??= _initDb()
+        .then((db) {
+          _db = db;
+          return db;
+        })
+        .whenComplete(() {
+          _openingDatabase = null;
+        });
   }
 
   static Future<Database> _initDb() async {
@@ -66,9 +76,11 @@ class OfflineService {
         ''');
         // L1: Indexes for query performance
         await db.execute(
-            'CREATE INDEX idx_pending_project ON pending_observations(project_id)');
+          'CREATE INDEX idx_pending_project ON pending_observations(project_id)',
+        );
         await db.execute(
-            'CREATE INDEX idx_offline_project ON offline_projects(project_id)');
+          'CREATE INDEX idx_offline_project ON offline_projects(project_id)',
+        );
       },
       // H3: Run ALTER TABLE statements for each version step.
       onUpgrade: (db, oldVersion, newVersion) async {
@@ -76,9 +88,11 @@ class OfflineService {
         if (oldVersion < 2) {
           try {
             await db.execute(
-                'CREATE INDEX IF NOT EXISTS idx_pending_project ON pending_observations(project_id)');
+              'CREATE INDEX IF NOT EXISTS idx_pending_project ON pending_observations(project_id)',
+            );
             await db.execute(
-                'CREATE INDEX IF NOT EXISTS idx_offline_project ON offline_projects(project_id)');
+              'CREATE INDEX IF NOT EXISTS idx_offline_project ON offline_projects(project_id)',
+            );
           } catch (e) {
             debugPrint('DB upgrade v$oldVersion→$newVersion: $e');
           }
@@ -87,7 +101,8 @@ class OfflineService {
         if (oldVersion < 3) {
           try {
             await db.execute(
-                'ALTER TABLE offline_projects ADD COLUMN post_observation_message TEXT');
+              'ALTER TABLE offline_projects ADD COLUMN post_observation_message TEXT',
+            );
           } catch (e) {
             debugPrint('DB upgrade v$oldVersion→$newVersion: $e');
           }
@@ -96,7 +111,8 @@ class OfflineService {
         if (oldVersion < 4) {
           try {
             await db.execute(
-                "ALTER TABLE pending_observations ADD COLUMN audio_paths_json TEXT NOT NULL DEFAULT '{}'");
+              "ALTER TABLE pending_observations ADD COLUMN audio_paths_json TEXT NOT NULL DEFAULT '{}'",
+            );
           } catch (e) {
             debugPrint('DB upgrade v$oldVersion→$newVersion: $e');
           }
@@ -118,8 +134,10 @@ class OfflineService {
   }) async {
     if (kIsWeb) return;
     final db = await database;
-    final fieldsJson = jsonEncode(fields
-        .map((f) => {
+    final fieldsJson = jsonEncode(
+      fields
+          .map(
+            (f) => {
               'id': f.id,
               'projectId': f.projectId,
               'key': f.key,
@@ -131,23 +149,21 @@ class OfflineService {
               'order': f.order,
               'helpText': f.helpText,
               'allowOther': f.allowOther,
-            })
-        .toList());
-
-    await db.insert(
-      'offline_projects',
-      {
-        'project_id': projectId,
-        'name': name,
-        'description': description ?? '',
-        'cover_url': coverUrl ?? '',
-        'field_form_id': fieldFormId,
-        'fields_json': fieldsJson,
-        'downloaded_at': DateTime.now().toIso8601String(),
-        'post_observation_message': postObservationMessage ?? '',
-      },
-      conflictAlgorithm: ConflictAlgorithm.replace,
+            },
+          )
+          .toList(),
     );
+
+    await db.insert('offline_projects', {
+      'project_id': projectId,
+      'name': name,
+      'description': description ?? '',
+      'cover_url': coverUrl ?? '',
+      'field_form_id': fieldFormId,
+      'fields_json': fieldsJson,
+      'downloaded_at': DateTime.now().toIso8601String(),
+      'post_observation_message': postObservationMessage ?? '',
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<bool> isProjectOffline(int projectId) async {
@@ -179,34 +195,34 @@ class OfflineService {
     if (kIsWeb) return [];
     final project = await getOfflineProject(projectId);
     if (project == null) return [];
-    final List<dynamic> decoded =
-        jsonDecode(project['fields_json'] as String);
+    final List<dynamic> decoded = jsonDecode(project['fields_json'] as String);
     return decoded
-        .map((f) => ObservationField(
-              id: f['id'] as int,
-              projectId: f['projectId'] as int,
-              key: f['key'] as String,
-              label: f['label'] as String,
-              fieldType: f['fieldType'] as String,
-              required: f['required'] as bool,
-              choices: f['choices'] != null
-                  ? List<String>.from(f['choices'] as List)
-                  : null,
-              choiceValues: f['choiceValues'] != null
-                  ? List<String>.from(f['choiceValues'] as List)
-                  : null,
-              order: f['order'] as int,
-              helpText: f['helpText'] as String,
-              allowOther: f['allowOther'] as bool? ?? false,
-            ))
+        .map(
+          (f) => ObservationField(
+            id: f['id'] as int,
+            projectId: f['projectId'] as int,
+            key: f['key'] as String,
+            label: f['label'] as String,
+            fieldType: f['fieldType'] as String,
+            required: f['required'] as bool,
+            choices: f['choices'] != null
+                ? List<String>.from(f['choices'] as List)
+                : null,
+            choiceValues: f['choiceValues'] != null
+                ? List<String>.from(f['choiceValues'] as List)
+                : null,
+            order: f['order'] as int,
+            helpText: f['helpText'] as String,
+            allowOther: f['allowOther'] as bool? ?? false,
+          ),
+        )
         .toList();
   }
 
   Future<List<int>> getOfflineProjectIds() async {
     if (kIsWeb) return [];
     final db = await database;
-    final result =
-        await db.query('offline_projects', columns: ['project_id']);
+    final result = await db.query('offline_projects', columns: ['project_id']);
     return result.map((r) => r['project_id'] as int).toList();
   }
 
@@ -245,7 +261,7 @@ class OfflineService {
           [maxLng, maxLat],
           [minLng, maxLat],
           [minLng, minLat],
-        ]
+        ],
       ],
     };
 
@@ -288,48 +304,32 @@ class OfflineService {
 
   /// Copies image files to permanent app storage and returns the new paths.
   Future<List<String>> _copyImagesToPermanentStorage(
-      List<File> images, int projectId) async {
+    List<File> images,
+    int projectId,
+  ) async {
     final dir = await getApplicationDocumentsDirectory();
-    final destDir =
-        Directory('${dir.path}/offline_images/$projectId');
+    final destDir = Directory('${dir.path}/offline_images/$projectId');
     if (!await destDir.exists()) {
       await destDir.create(recursive: true);
     }
     final paths = <String>[];
     for (final image in images) {
-      // C5: Wrap each copy in try/catch to handle permission or missing-file errors.
-      try {
-        final filename =
-            '${DateTime.now().microsecondsSinceEpoch}_${p.basename(image.path)}';
-        final dest = File('${destDir.path}/$filename');
-        await image.copy(dest.path);
-        paths.add(dest.path);
-      } catch (e) {
-        debugPrint('Failed to copy image ${image.path}: $e');
-        // Skip this image but continue with others.
-      }
+      paths.add((await persistObservationMedia(image, destDir)).path);
     }
     return paths;
   }
 
   /// Copies one audio file per question to permanent app storage.
   Future<String?> _copyAudioToPermanentStorage(
-      File audio, int projectId) async {
+    File audio,
+    int projectId,
+  ) async {
     final dir = await getApplicationDocumentsDirectory();
     final destDir = Directory('${dir.path}/offline_audios/$projectId');
     if (!await destDir.exists()) {
       await destDir.create(recursive: true);
     }
-    try {
-      final filename =
-          '${DateTime.now().microsecondsSinceEpoch}_${p.basename(audio.path)}';
-      final dest = File('${destDir.path}/$filename');
-      await audio.copy(dest.path);
-      return dest.path;
-    } catch (e) {
-      debugPrint('Failed to copy audio ${audio.path}: $e');
-      return null;
-    }
+    return (await persistObservationMedia(audio, destDir)).path;
   }
 
   Future<int> enqueueObservation({
@@ -342,21 +342,30 @@ class OfflineService {
     Map<String, File>? audios,
   }) async {
     if (kIsWeb) return -1;
+    // Snapshot mutable form data before asynchronous file operations.
+    final encodedData = jsonEncode(data);
+    final imageSnapshot = {
+      for (final e in images?.entries ?? <MapEntry<String, List<File>>>[])
+        e.key: List<File>.of(e.value),
+    };
+    final audioSnapshot = Map<String, File>.of(audios ?? {});
     final db = await database;
 
     // Copy images to permanent storage so they survive cache clears
     final imagePathsMap = <String, List<String>>{};
     if (images != null) {
-      for (final entry in images.entries) {
-        imagePathsMap[entry.key] =
-            await _copyImagesToPermanentStorage(entry.value, projectId);
+      for (final entry in imageSnapshot.entries) {
+        imagePathsMap[entry.key] = await _copyImagesToPermanentStorage(
+          entry.value,
+          projectId,
+        );
       }
     }
 
     // Copy audios (1 per question) to permanent storage
     final audioPathsMap = <String, String>{};
     if (audios != null) {
-      for (final entry in audios.entries) {
+      for (final entry in audioSnapshot.entries) {
         final path = await _copyAudioToPermanentStorage(entry.value, projectId);
         if (path != null) audioPathsMap[entry.key] = path;
       }
@@ -367,7 +376,7 @@ class OfflineService {
       'project_id': projectId,
       'latitude': latitude,
       'longitude': longitude,
-      'data_json': jsonEncode(data),
+      'data_json': encodedData,
       'image_paths_json': jsonEncode(imagePathsMap),
       'audio_paths_json': jsonEncode(audioPathsMap),
       'created_at': DateTime.now().toIso8601String(),
@@ -386,11 +395,7 @@ class OfflineService {
   Future<void> removePendingObservation(int id) async {
     if (kIsWeb) return;
     final db = await database;
-    await db.delete(
-      'pending_observations',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    await db.delete('pending_observations', where: 'id = ?', whereArgs: [id]);
   }
 
   Future<void> incrementAttempts(int id) async {
@@ -405,8 +410,9 @@ class OfflineService {
   Future<int> getPendingCount() async {
     if (kIsWeb) return 0;
     final db = await database;
-    final result = await db
-        .rawQuery('SELECT COUNT(*) as count FROM pending_observations');
+    final result = await db.rawQuery(
+      'SELECT COUNT(*) as count FROM pending_observations',
+    );
     return (result.first['count'] as int?) ?? 0;
   }
 }

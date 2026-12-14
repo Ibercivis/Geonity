@@ -1,3 +1,5 @@
+import '../theme/screen_insets.dart';
+import '../theme/app_icons.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -51,10 +53,12 @@ class CreateProjectMessageScreen extends StatefulWidget {
   });
 
   @override
-  State<CreateProjectMessageScreen> createState() => _CreateProjectMessageScreenState();
+  State<CreateProjectMessageScreen> createState() =>
+      _CreateProjectMessageScreenState();
 }
 
-class _CreateProjectMessageScreenState extends State<CreateProjectMessageScreen> {
+class _CreateProjectMessageScreenState
+    extends State<CreateProjectMessageScreen> {
   final _editorKey = GlobalKey<HtmlRichEditorState>();
   late bool _showPostMessage;
 
@@ -71,7 +75,8 @@ class _CreateProjectMessageScreenState extends State<CreateProjectMessageScreen>
     final html = _editorKey.currentState?.getHtml() ?? '';
     final isEmpty = html.isEmpty;
 
-    if (isEmpty && (widget.existingMessage == null || widget.existingMessage!.isEmpty)) {
+    if (isEmpty &&
+        (widget.existingMessage == null || widget.existingMessage!.isEmpty)) {
       return null;
     }
 
@@ -79,7 +84,9 @@ class _CreateProjectMessageScreenState extends State<CreateProjectMessageScreen>
     try {
       final decoded = jsonDecode(widget.existingMessage ?? '');
       if (decoded is Map) {
-        map = Map<String, String>.from(decoded.map((k, v) => MapEntry(k.toString(), v?.toString() ?? '')));
+        map = Map<String, String>.from(
+          decoded.map((k, v) => MapEntry(k.toString(), v?.toString() ?? '')),
+        );
       } else {
         map = {'default': widget.existingMessage ?? ''};
       }
@@ -146,7 +153,7 @@ class _CreateProjectMessageScreenState extends State<CreateProjectMessageScreen>
             // Editor
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                padding: const ScreenInsets.fromLTRB(16, 12, 16, 0),
                 child: HtmlRichEditor(
                   key: _editorKey,
                   initialValue: _initialHtml(),
@@ -157,15 +164,22 @@ class _CreateProjectMessageScreenState extends State<CreateProjectMessageScreen>
 
             // Informative note
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              padding: const ScreenInsets.fromLTRB(16, 8, 16, 0),
               child: Row(
                 children: [
-                  Icon(Icons.info_outline, size: 14, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  Icon(
+                    AppIcons.info,
+                    size: 14,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       l10n.messageInfo,
-                      style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ],
@@ -174,11 +188,15 @@ class _CreateProjectMessageScreenState extends State<CreateProjectMessageScreen>
 
             // Bottom buttons
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const ScreenInsets.all(16),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surface,
                 boxShadow: [
-                  BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, -2)),
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, -2),
+                  ),
                 ],
               ),
               child: Row(
@@ -192,10 +210,20 @@ class _CreateProjectMessageScreenState extends State<CreateProjectMessageScreen>
                           if (mounted) Navigator.pop(context, msg);
                         },
                         style: OutlinedButton.styleFrom(
-                          side: BorderSide(color: Theme.of(context).colorScheme.outline),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+                          side: BorderSide(
+                            color: Theme.of(context).colorScheme.outline,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(25),
+                          ),
                         ),
-                        child: Text(l10n.back, style: TextStyle(fontSize: 16, color: Theme.of(context).colorScheme.onSurface)),
+                        child: Text(
+                          l10n.back,
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Theme.of(context).colorScheme.onSurface,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -208,11 +236,17 @@ class _CreateProjectMessageScreenState extends State<CreateProjectMessageScreen>
                         onPressed: _goToTranslation,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.blue,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(25),
+                          ),
                         ),
                         child: Text(
                           l10n.next,
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ),

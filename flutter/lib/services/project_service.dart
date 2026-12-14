@@ -12,6 +12,8 @@ import 'auth_service.dart';
 class ProjectService {
   static String get baseUrl => '${AppConfig.apiUrl}/project/';
   final _authService = AuthService();
+  final http.Client? _client;
+  ProjectService({http.Client? client}) : _client = client;
 
   /// Set when an update/create fails with a field-level API error.
   /// Callers can read this to show a specific message to the user.
@@ -19,10 +21,9 @@ class ProjectService {
 
   Future<List<Project>> getProjects() async {
     try {
-      final response = await http.get(
-        Uri.parse(baseUrl),
-        headers: await _authService.getHeaders(),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .get(Uri.parse(baseUrl), headers: await _authService.getHeaders())
+          .timeout(const Duration(seconds: 15));
 
       debugPrint('Projects response status: ${response.statusCode}');
 
@@ -32,7 +33,9 @@ class ProjectService {
       }
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body);
-        final List<dynamic> data = decoded is List ? decoded : (decoded['results'] ?? []);
+        final List<dynamic> data = decoded is List
+            ? decoded
+            : (decoded['results'] ?? []);
         return data.map((json) => Project.fromJson(json)).toList();
       }
       return [];
@@ -50,10 +53,12 @@ class ProjectService {
         return [];
       }
 
-      final response = await http.get(
-        Uri.parse('${baseUrl}my_projects/'),
-        headers: await _authService.getHeaders(),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .get(
+            Uri.parse('${baseUrl}my_projects/'),
+            headers: await _authService.getHeaders(),
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 401) {
         unawaited(_authService.handleUnauthorized());
@@ -61,7 +66,9 @@ class ProjectService {
       }
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body);
-        final List<dynamic> data = decoded is List ? decoded : (decoded['results'] ?? []);
+        final List<dynamic> data = decoded is List
+            ? decoded
+            : (decoded['results'] ?? []);
         return data.map((json) => Project.fromJson(json)).toList();
       }
       return [];
@@ -71,101 +78,89 @@ class ProjectService {
     }
   }
 
-  Future<List<Project>> getMyAdminProjects() async {
+  Future<List<Project>> getMyAdminProjects() =>
+      _personalProjects('my_admin_projects');
+
+  Future<List<Project>> getMyParticipatingProjects({
+    bool throwOnError = false,
+  }) => _personalProjects('my_participating', throwOnError: throwOnError);
+
+  Future<List<Project>> getMyLikedProjects({bool throwOnError = false}) =>
+      _personalProjects('my_liked', throwOnError: throwOnError);
+
+  Future<List<Project>> getDraftProjects() => _personalProjects('drafts');
+
+  /// Complete personal lists are needed for both accurate counters and "See all".
+  /// Legacy list responses finish after one request; paginated responses follow
+  /// only the server's next link, restricted to the same authenticated endpoint.
+  Future<List<Project>> _personalProjects(
+    String action, {
+    bool throwOnError = false,
+  }) async {
     try {
-      final key = await _authService.getToken();
-      if (key == null) return [];
-
-      final response = await http.get(
-        Uri.parse('${baseUrl}my_admin_projects/'),
-        headers: await _authService.getHeaders(),
-      ).timeout(const Duration(seconds: 15));
-
-      if (response.statusCode == 200) {
+      if (!await _authService.isLoggedIn()) return [];
+      final base = Uri.parse('$baseUrl$action/');
+      final headers = await _authService.getHeaders();
+      Uri? next = base;
+      final visited = <String>{};
+      final projects = <int, Project>{};
+      while (next != null) {
+        if (next.origin != base.origin ||
+            next.path != base.path ||
+            !visited.add(next.toString())) {
+          throw const FormatException(
+            'Invalid personal-project pagination URL',
+          );
+        }
+        final response =
+            await (_client == null
+                    ? http.get(next, headers: headers)
+                    : _client.get(next, headers: headers))
+                .timeout(const Duration(seconds: 15));
+        if (response.statusCode == 401) {
+          unawaited(_authService.handleUnauthorized());
+          throw const HttpException('Session expired');
+        }
+        if (response.statusCode != 200) {
+          throw HttpException(
+            'Projects request failed: ${response.statusCode}',
+          );
+        }
         final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-        final List<dynamic> data = decoded is List ? decoded : (decoded['results'] ?? []);
-        return data.map((json) => Project.fromJson(json)).toList();
+        final List<dynamic> rows;
+        if (decoded is List) {
+          rows = decoded;
+        } else if (decoded is Map && decoded['results'] is List) {
+          rows = decoded['results'] as List;
+        } else {
+          throw const FormatException('Unexpected personal-project response');
+        }
+        for (final row in rows) {
+          final project = Project.fromJson(
+            Map<String, dynamic>.from(row as Map),
+          );
+          projects[project.id] = project;
+        }
+        final link = decoded is Map ? decoded['next'] as String? : null;
+        next = link == null ? null : base.resolve(link);
       }
-      return [];
-    } catch (e) {
-      debugPrint('Error fetching my admin projects: $e');
-      return [];
-    }
-  }
-
-  Future<List<Project>> getMyParticipatingProjects() async {
-    try {
-      final key = await _authService.getToken();
-      if (key == null) return [];
-
-      final response = await http.get(
-        Uri.parse('${baseUrl}my_participating/'),
-        headers: await _authService.getHeaders(),
-      ).timeout(const Duration(seconds: 15));
-
-      if (response.statusCode == 200) {
-        final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-        final List<dynamic> data = decoded is List ? decoded : (decoded['results'] ?? []);
-        return data.map((json) => Project.fromJson(json)).toList();
-      }
-      return [];
-    } catch (e) {
-      debugPrint('Error fetching my participating projects: $e');
-      return [];
-    }
-  }
-
-  Future<List<Project>> getMyLikedProjects() async {
-    try {
-      final key = await _authService.getToken();
-      if (key == null) return [];
-
-      final response = await http.get(
-        Uri.parse('${baseUrl}my_liked/'),
-        headers: await _authService.getHeaders(),
-      ).timeout(const Duration(seconds: 15));
-
-      if (response.statusCode == 200) {
-        final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-        final List<dynamic> data = decoded is List ? decoded : (decoded['results'] ?? []);
-        return data.map((json) => Project.fromJson(json)).toList();
-      }
-      return [];
-    } catch (e) {
-      debugPrint('Error fetching my liked projects: $e');
-      return [];
-    }
-  }
-
-  Future<List<Project>> getDraftProjects() async {
-    try {
-      final key = await _authService.getToken();
-      if (key == null) return [];
-
-      final response = await http.get(
-        Uri.parse('${AppConfig.apiUrl}/project/drafts/'),
-        headers: await _authService.getHeaders(),
-      ).timeout(const Duration(seconds: 15));
-
-      if (response.statusCode == 200) {
-        final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-        final List<dynamic> data = decoded is List ? decoded : (decoded['results'] ?? []);
-        return data.map((json) => Project.fromJson(json)).toList();
-      }
-      return [];
-    } catch (e) {
-      debugPrint('Error fetching draft projects: $e');
+      return projects.values.toList();
+    } catch (error) {
+      if (throwOnError) rethrow;
+      debugPrint('Error fetching personal projects ($action): $error');
       return [];
     }
   }
 
   Future<bool> toggleLike(int projectId) async {
     try {
-      final response = await http.post(
-        Uri.parse('${AppConfig.apiUrl}/projects/$projectId/toggle-like/'),
-        headers: await _authService.getHeaders(),
-        body: jsonEncode({}),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .post(
+            Uri.parse('${AppConfig.apiUrl}/projects/$projectId/toggle-like/'),
+            headers: await _authService.getHeaders(),
+            body: jsonEncode({}),
+          )
+          .timeout(const Duration(seconds: 15));
 
       return response.statusCode == 200 || response.statusCode == 201;
     } catch (e) {
@@ -176,10 +171,12 @@ class ProjectService {
 
   Future<Map<String, dynamic>?> getProjectDetail(int projectId) async {
     try {
-      final response = await http.get(
-        Uri.parse('${AppConfig.apiUrl}/project/$projectId/'),
-        headers: await _authService.getHeaders(),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .get(
+            Uri.parse('${AppConfig.apiUrl}/project/$projectId/'),
+            headers: await _authService.getHeaders(),
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
         return jsonDecode(response.body);
@@ -191,15 +188,18 @@ class ProjectService {
     }
   }
 
-  Future<Map<String, dynamic>?> getFieldForm(int fieldFormId, {bool raw = false}) async {
+  Future<Map<String, dynamic>?> getFieldForm(
+    int fieldFormId, {
+    bool raw = false,
+  }) async {
     try {
-      final uri = Uri.parse('${AppConfig.apiUrl}/field_forms/$fieldFormId/')
-          .replace(queryParameters: raw ? {'raw': 'true'} : null);
+      final uri = Uri.parse(
+        '${AppConfig.apiUrl}/field_forms/$fieldFormId/',
+      ).replace(queryParameters: raw ? {'raw': 'true'} : null);
 
-      final response = await http.get(
-        uri,
-        headers: await _authService.getHeaders(),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .get(uri, headers: await _authService.getHeaders())
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
         return jsonDecode(response.body);
@@ -211,19 +211,29 @@ class ProjectService {
     }
   }
 
-  Future<List<Project>> getProjectsByOrganization(int organizationId) async {
+  Future<List<Project>> getProjectsByOrganization(
+    int organizationId, {
+    bool throwOnError = false,
+  }) async {
     try {
-      final response = await http.get(
-        Uri.parse('${AppConfig.apiUrl}/organization/$organizationId/projects/'),
-        headers: await _authService.getHeaders(),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .get(
+            Uri.parse(
+              '${AppConfig.apiUrl}/organization/$organizationId/projects/',
+            ),
+            headers: await _authService.getHeaders(),
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
         final List<dynamic> data = jsonDecode(response.body);
         return data.map((json) => Project.fromJson(json)).toList();
       }
+      if (throwOnError)
+        throw StateError('Organization projects: ${response.statusCode}');
       return [];
     } catch (e) {
+      if (throwOnError) rethrow;
       debugPrint('Error fetching organization projects: $e');
       return [];
     }
@@ -231,11 +241,15 @@ class ProjectService {
 
   Future<bool> validatePassword(int projectId, String password) async {
     try {
-      final response = await http.post(
-        Uri.parse('${AppConfig.apiUrl}/projects/$projectId/validate-password/'),
-        headers: await _authService.getHeaders(),
-        body: jsonEncode({'password': password}),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .post(
+            Uri.parse(
+              '${AppConfig.apiUrl}/projects/$projectId/validate-password/',
+            ),
+            headers: await _authService.getHeaders(),
+            body: jsonEncode({'password': password}),
+          )
+          .timeout(const Duration(seconds: 15));
 
       return response.statusCode == 200;
     } catch (e) {
@@ -252,10 +266,12 @@ class ProjectService {
         return false;
       }
 
-      final response = await http.delete(
-        Uri.parse('${AppConfig.apiUrl}/project/$projectId/'),
-        headers: await _authService.getHeaders(),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .delete(
+            Uri.parse('${AppConfig.apiUrl}/project/$projectId/'),
+            headers: await _authService.getHeaders(),
+          )
+          .timeout(const Duration(seconds: 15));
 
       return response.statusCode == 204 || response.statusCode == 200;
     } catch (e) {
@@ -266,10 +282,12 @@ class ProjectService {
 
   Future<List<Map<String, dynamic>>> getTopics() async {
     try {
-      final response = await http.get(
-        Uri.parse('${AppConfig.apiUrl}/project/topics/'),
-        headers: await _authService.getHeaders(),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .get(
+            Uri.parse('${AppConfig.apiUrl}/project/topics/'),
+            headers: await _authService.getHeaders(),
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
         final List<dynamic> data = jsonDecode(response.body);
@@ -284,14 +302,18 @@ class ProjectService {
 
   Future<List<ProjectCountry>> getCountries() async {
     try {
-      final response = await http.get(
-        Uri.parse('${AppConfig.apiUrl}/project/countries/'),
-        headers: await _authService.getHeaders(),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .get(
+            Uri.parse('${AppConfig.apiUrl}/project/countries/'),
+            headers: await _authService.getHeaders(),
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
         final List<dynamic> data = jsonDecode(response.body);
-        return data.map((j) => ProjectCountry.fromJson(j as Map<String, dynamic>)).toList();
+        return data
+            .map((j) => ProjectCountry.fromJson(j as Map<String, dynamic>))
+            .toList();
       }
       return [];
     } catch (e) {
@@ -302,10 +324,12 @@ class ProjectService {
 
   Future<List<Map<String, dynamic>>> getQuestionTypes() async {
     try {
-      final response = await http.get(
-        Uri.parse('${AppConfig.apiUrl}/question_types/'),
-        headers: await _authService.getHeaders(),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .get(
+            Uri.parse('${AppConfig.apiUrl}/question_types/'),
+            headers: await _authService.getHeaders(),
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
         final List<dynamic> data = jsonDecode(response.body);
@@ -363,8 +387,6 @@ class ProjectService {
         request.fields['countries'] = jsonEncode(countries);
       }
 
-      debugPrint('[createProject] fields: ${request.fields}');
-
       if (isPrivate && password != null && password.isNotEmpty) {
         request.fields['raw_password'] = password;
       }
@@ -387,7 +409,9 @@ class ProjectService {
       request.fields['show_post_message'] = showPostMessage.toString();
 
       if (cover != null) {
-        request.files.add(await http.MultipartFile.fromPath('cover', cover.path));
+        request.files.add(
+          await http.MultipartFile.fromPath('cover', cover.path),
+        );
       }
 
       final response = await request.send();
@@ -398,7 +422,6 @@ class ProjectService {
         final data = jsonDecode(responseBody);
         return data['id'] as int?;
       }
-      debugPrint('[createProject] ERROR body: $responseBody');
       lastError = parseServerError(responseBody);
       return null;
     } catch (e) {
@@ -461,15 +484,18 @@ class ProjectService {
         'name': name,
         'description': descriptionValue,
         if (isPrivate != null) 'is_private': isPrivate,
-        if (isPrivate == true && password != null && password.isNotEmpty) 'raw_password': password,
+        if (isPrivate == true && password != null && password.isNotEmpty)
+          'raw_password': password,
         if (isDatabasePrivate != null) 'private_data': isDatabasePrivate,
         if (publicMap != null) 'public_map': publicMap,
         if (fuzzy != null) 'fuzzy': fuzzy,
         if (draft != null) 'draft': draft,
         if (ended != null) 'ended': ended,
-        if (emailOnObservation != null) 'email_on_observation': emailOnObservation,
+        if (emailOnObservation != null)
+          'email_on_observation': emailOnObservation,
         if (isGlobal != null) 'is_global': isGlobal,
-        if (isGlobal == false && countries != null && countries.isNotEmpty) 'countries': countries,
+        if (isGlobal == false && countries != null && countries.isNotEmpty)
+          'countries': countries,
         if (organizationIds != null) 'organizations_write': organizationIds,
         if (topics != null) 'topic': topics,
         if (fieldForm != null) 'field_form': fieldForm,
@@ -492,28 +518,29 @@ class ProjectService {
             request.fields[k] = v.toString();
           }
         });
-        request.files.add(await http.MultipartFile.fromPath('cover', cover.path));
+        request.files.add(
+          await http.MultipartFile.fromPath('cover', cover.path),
+        );
         debugPrint('[updateProject] PATCH multipart → $uri');
-        debugPrint('[updateProject] fields: ${request.fields}');
         final streamed = await request.send();
         response = await http.Response.fromStream(streamed);
       } else {
         // JSON — booleans arrive as actual booleans, matches React behaviour
         final jsonBody = jsonEncode(body);
         debugPrint('[updateProject] PATCH json → $uri');
-        debugPrint('[updateProject] body: $jsonBody');
-        response = await http.patch(
-          uri,
-          headers: await _authService.getHeaders(),
-          body: jsonBody,
-        ).timeout(const Duration(seconds: 15));
+        response = await http
+            .patch(
+              uri,
+              headers: await _authService.getHeaders(),
+              body: jsonBody,
+            )
+            .timeout(const Duration(seconds: 15));
       }
 
       final responseBody = response.body;
-      debugPrint('[updateProject] response ${response.statusCode}: $responseBody');
+      debugPrint('[updateProject] response ${response.statusCode}');
 
       if (response.statusCode != 200) {
-        debugPrint('[updateProject] ERROR body: $responseBody');
         lastError = parseServerError(responseBody);
       }
       return response.statusCode == 200;
@@ -528,17 +555,22 @@ class ProjectService {
       final key = await _authService.getToken();
       if (key == null) throw Exception('No token found');
 
-      final response = await http.post(
-        Uri.parse('${AppConfig.apiUrl}/project/$projectId/invite/'),
-        headers: await _authService.getHeaders(),
-        body: jsonEncode({'email': email}),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .post(
+            Uri.parse('${AppConfig.apiUrl}/project/$projectId/invite/'),
+            headers: await _authService.getHeaders(),
+            body: jsonEncode({'email': email}),
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         return {'success': true};
       } else if (response.statusCode == 400) {
         final errorData = jsonDecode(response.body);
-        return {'success': false, 'error': errorData['error'] ?? 'Error desconocido'};
+        return {
+          'success': false,
+          'error': errorData['error'] ?? 'Error desconocido',
+        };
       } else {
         return {'success': false, 'error': 'Error al enviar la invitación'};
       }
@@ -548,15 +580,19 @@ class ProjectService {
     }
   }
 
-  Future<List<Map<String, dynamic>>> getProjectInvitations(int projectId) async {
+  Future<List<Map<String, dynamic>>> getProjectInvitations(
+    int projectId,
+  ) async {
     try {
       final key = await _authService.getToken();
       if (key == null) throw Exception('No token found');
 
-      final response = await http.get(
-        Uri.parse('${AppConfig.apiUrl}/project/$projectId/invitations/'),
-        headers: await _authService.getHeaders(),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .get(
+            Uri.parse('${AppConfig.apiUrl}/project/$projectId/invitations/'),
+            headers: await _authService.getHeaders(),
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
         final List<dynamic> data = jsonDecode(response.body);
@@ -574,14 +610,18 @@ class ProjectService {
       final key = await _authService.getToken();
       if (key == null) throw Exception('No token found');
 
-      final response = await http.get(
-        Uri.parse('${AppConfig.apiUrl}/organization/mine/'),
-        headers: await _authService.getHeaders(),
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .get(
+            Uri.parse('${AppConfig.apiUrl}/organization/mine/'),
+            headers: await _authService.getHeaders(),
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body);
-        final List<dynamic> data = decoded is List ? decoded : (decoded['results'] ?? []);
+        final List<dynamic> data = decoded is List
+            ? decoded
+            : (decoded['results'] ?? []);
         return data.cast<Map<String, dynamic>>();
       }
       return [];
@@ -591,7 +631,10 @@ class ProjectService {
     }
   }
 
-  Future<bool> updateProjectOrganizations(int projectId, List<int> organizationIds) async {
+  Future<bool> updateProjectOrganizations(
+    int projectId,
+    List<int> organizationIds,
+  ) async {
     try {
       final key = await _authService.getToken();
       if (key == null) throw Exception('No token found');

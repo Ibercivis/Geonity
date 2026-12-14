@@ -1,3 +1,5 @@
+import '../theme/screen_insets.dart';
+import '../theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../services/project_service.dart';
@@ -15,10 +17,12 @@ class CreateProjectOrganizationsScreen extends StatefulWidget {
   }) : super(key: key);
 
   @override
-  State<CreateProjectOrganizationsScreen> createState() => _CreateProjectOrganizationsScreenState();
+  State<CreateProjectOrganizationsScreen> createState() =>
+      _CreateProjectOrganizationsScreenState();
 }
 
-class _CreateProjectOrganizationsScreenState extends State<CreateProjectOrganizationsScreen> {
+class _CreateProjectOrganizationsScreenState
+    extends State<CreateProjectOrganizationsScreen> {
   final _projectService = ProjectService();
   final _emailController = TextEditingController();
 
@@ -45,18 +49,19 @@ class _CreateProjectOrganizationsScreenState extends State<CreateProjectOrganiza
       _loadingInvitations = true;
     });
 
-    final invitations = await _projectService.getProjectInvitations(widget.projectId);
+    final invitations = await _projectService.getProjectInvitations(
+      widget.projectId,
+    );
 
     debugPrint('========================================');
     debugPrint('PENDING INVITATIONS LOADED: ${invitations.length}');
-    if (invitations.isNotEmpty) {
-      debugPrint('First invitation: ${invitations[0]}');
-      debugPrint('All invitations: $invitations');
-    }
+    if (invitations.isNotEmpty) {}
     debugPrint('========================================');
 
     setState(() {
-      _pendingInvitations = invitations.where((inv) => inv['status'] == 'pending').toList();
+      _pendingInvitations = invitations
+          .where((inv) => inv['status'] == 'pending')
+          .toList();
       _loadingInvitations = false;
     });
   }
@@ -124,7 +129,10 @@ class _CreateProjectOrganizationsScreenState extends State<CreateProjectOrganiza
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(result['error'] ?? AppLocalizations.of(context)!.invitationSendError),
+            content: Text(
+              result['error'] ??
+                  AppLocalizations.of(context)!.invitationSendError,
+            ),
             backgroundColor: Colors.red,
           ),
         );
@@ -176,7 +184,7 @@ class _CreateProjectOrganizationsScreenState extends State<CreateProjectOrganiza
             ? const Center(child: CircularProgressIndicator())
             : SingleChildScrollView(
                 child: Padding(
-                  padding: const EdgeInsets.all(20.0),
+                  padding: const ScreenInsets.all(20.0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -190,7 +198,9 @@ class _CreateProjectOrganizationsScreenState extends State<CreateProjectOrganiza
                       const SizedBox(height: 16),
 
                       // Gestión actual del proyecto
-                      if (widget.creator != null || (widget.administrators != null && widget.administrators!.isNotEmpty)) ...[
+                      if (widget.creator != null ||
+                          (widget.administrators != null &&
+                              widget.administrators!.isNotEmpty)) ...[
                         Card(
                           margin: EdgeInsets.zero,
                           elevation: 0,
@@ -206,11 +216,14 @@ class _CreateProjectOrganizationsScreenState extends State<CreateProjectOrganiza
                               children: [
                                 Row(
                                   children: [
-                                    const Icon(Icons.admin_panel_settings, size: 20),
+                                    const Icon(AppIcons.admin, size: 20),
                                     const SizedBox(width: 8),
                                     Text(
                                       l10n.currentManagement,
-                                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -221,15 +234,21 @@ class _CreateProjectOrganizationsScreenState extends State<CreateProjectOrganiza
                                     children: [
                                       const CircleAvatar(
                                         radius: 14,
-                                        child: Icon(Icons.star, size: 16),
+                                        child: Icon(
+                                          AppIcons.featured,
+                                          size: 16,
+                                        ),
                                       ),
                                       const SizedBox(width: 12),
                                       Expanded(
                                         child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              widget.creator!['username'] ?? widget.creator!['email'] ?? '',
+                                              widget.creator!['username'] ??
+                                                  widget.creator!['email'] ??
+                                                  '',
                                               style: const TextStyle(
                                                 fontSize: 14,
                                                 fontWeight: FontWeight.w600,
@@ -239,7 +258,8 @@ class _CreateProjectOrganizationsScreenState extends State<CreateProjectOrganiza
                                               l10n.creator,
                                               style: TextStyle(
                                                 fontSize: 12,
-                                                color: colorScheme.onSurfaceVariant,
+                                                color: colorScheme
+                                                    .onSurfaceVariant,
                                               ),
                                             ),
                                           ],
@@ -247,11 +267,13 @@ class _CreateProjectOrganizationsScreenState extends State<CreateProjectOrganiza
                                       ),
                                     ],
                                   ),
-                                  if (widget.administrators != null && widget.administrators!.isNotEmpty)
+                                  if (widget.administrators != null &&
+                                      widget.administrators!.isNotEmpty)
                                     const SizedBox(height: 12),
                                 ],
 
-                                if (widget.administrators != null && widget.administrators!.isNotEmpty) ...[
+                                if (widget.administrators != null &&
+                                    widget.administrators!.isNotEmpty) ...[
                                   ...widget.administrators!.map((admin) {
                                     return Padding(
                                       padding: const EdgeInsets.only(bottom: 8),
@@ -259,15 +281,21 @@ class _CreateProjectOrganizationsScreenState extends State<CreateProjectOrganiza
                                         children: [
                                           const CircleAvatar(
                                             radius: 14,
-                                            child: Icon(Icons.person, size: 16),
+                                            child: Icon(
+                                              AppIcons.user,
+                                              size: 16,
+                                            ),
                                           ),
                                           const SizedBox(width: 12),
                                           Expanded(
                                             child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
                                               children: [
                                                 Text(
-                                                  admin['username'] ?? admin['email'] ?? '',
+                                                  admin['username'] ??
+                                                      admin['email'] ??
+                                                      '',
                                                   style: const TextStyle(
                                                     fontSize: 14,
                                                     fontWeight: FontWeight.w500,
@@ -277,7 +305,8 @@ class _CreateProjectOrganizationsScreenState extends State<CreateProjectOrganiza
                                                   l10n.administrator,
                                                   style: TextStyle(
                                                     fontSize: 12,
-                                                    color: colorScheme.onSurfaceVariant,
+                                                    color: colorScheme
+                                                        .onSurfaceVariant,
                                                   ),
                                                 ),
                                               ],
@@ -312,33 +341,41 @@ class _CreateProjectOrganizationsScreenState extends State<CreateProjectOrganiza
                               children: [
                                 Row(
                                   children: [
-                                    const Icon(Icons.pending_actions, size: 20),
+                                    const Icon(AppIcons.pending, size: 20),
                                     const SizedBox(width: 8),
                                     Text(
                                       l10n.pendingInvitations,
-                                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ],
                                 ),
                                 const SizedBox(height: 12),
                                 ..._pendingInvitations.map((invitation) {
                                   final email = invitation['email'] ?? '';
-                                  final invitedBy = invitation['invited_by_name'] ?? l10n.userFallback;
-                                  final expiresAt = invitation['expires_at'] ?? '';
+                                  final invitedBy =
+                                      invitation['invited_by_name'] ??
+                                      l10n.userFallback;
+                                  final expiresAt =
+                                      invitation['expires_at'] ?? '';
 
                                   return Padding(
                                     padding: const EdgeInsets.only(bottom: 12),
                                     child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         const CircleAvatar(
                                           radius: 14,
-                                          child: Icon(Icons.email, size: 16),
+                                          child: Icon(AppIcons.email, size: 16),
                                         ),
                                         const SizedBox(width: 12),
                                         Expanded(
                                           child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
                                               Text(
                                                 email,
@@ -352,15 +389,19 @@ class _CreateProjectOrganizationsScreenState extends State<CreateProjectOrganiza
                                                 l10n.invitedBy(invitedBy),
                                                 style: TextStyle(
                                                   fontSize: 12,
-                                                  color: colorScheme.onSurfaceVariant,
+                                                  color: colorScheme
+                                                      .onSurfaceVariant,
                                                 ),
                                               ),
                                               if (expiresAt.isNotEmpty)
                                                 Text(
-                                                  l10n.expires(_formatDate(expiresAt)),
+                                                  l10n.expires(
+                                                    _formatDate(expiresAt),
+                                                  ),
                                                   style: TextStyle(
                                                     fontSize: 11,
-                                                    color: colorScheme.onSurfaceVariant,
+                                                    color: colorScheme
+                                                        .onSurfaceVariant,
                                                     fontStyle: FontStyle.italic,
                                                   ),
                                                 ),
@@ -403,7 +444,7 @@ class _CreateProjectOrganizationsScreenState extends State<CreateProjectOrganiza
                               controller: _emailController,
                               decoration: InputDecoration(
                                 hintText: l10n.emailExampleHint,
-                                prefixIcon: const Icon(Icons.email_outlined),
+                                prefixIcon: const Icon(AppIcons.email),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
                                 ),
@@ -420,11 +461,22 @@ class _CreateProjectOrganizationsScreenState extends State<CreateProjectOrganiza
                           ElevatedButton(
                             onPressed: _isLoading ? null : _inviteAdmin,
                             style: ElevatedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                                vertical: 16,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
                             ),
                             child: _isLoading
-                                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
                                 : Text(l10n.invite),
                           ),
                         ],
@@ -448,7 +500,10 @@ class _CreateProjectOrganizationsScreenState extends State<CreateProjectOrganiza
                               children: [
                                 Text(
                                   l10n.invitationsSentLabel,
-                                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                                 const SizedBox(height: 8),
                                 ...(_invitedEmails.map((email) {
@@ -456,9 +511,19 @@ class _CreateProjectOrganizationsScreenState extends State<CreateProjectOrganiza
                                     padding: const EdgeInsets.only(bottom: 4),
                                     child: Row(
                                       children: [
-                                        const Icon(Icons.check_circle, size: 16),
+                                        const Icon(
+                                          AppIcons.confirmed,
+                                          size: 16,
+                                        ),
                                         const SizedBox(width: 8),
-                                        Expanded(child: Text(email, style: const TextStyle(fontSize: 14))),
+                                        Expanded(
+                                          child: Text(
+                                            email,
+                                            style: const TextStyle(
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   );
@@ -485,7 +550,7 @@ class _CreateProjectOrganizationsScreenState extends State<CreateProjectOrganiza
       bottomNavigationBar: SafeArea(
         top: false,
         child: Container(
-          padding: const EdgeInsets.all(20),
+          padding: const ScreenInsets.all(20),
           decoration: BoxDecoration(
             color: colorScheme.surface,
             boxShadow: [

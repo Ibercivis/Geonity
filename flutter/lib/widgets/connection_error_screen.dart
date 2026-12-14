@@ -1,3 +1,5 @@
+import '../theme/screen_insets.dart';
+import '../theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 
@@ -18,12 +20,12 @@ class ConnectionErrorScreen extends StatelessWidget {
     return Scaffold(
       body: Center(
         child: Padding(
-          padding: const EdgeInsets.all(32.0),
+          padding: const ScreenInsets.all(32.0),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
-                hasInternet ? Icons.cloud_off : Icons.wifi_off,
+                hasInternet ? AppIcons.cloudOffline : AppIcons.noConnection,
                 size: 100,
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -58,7 +60,7 @@ class ConnectionErrorScreen extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      Icon(Icons.email, color: Colors.blue[700]),
+                      Icon(AppIcons.email, color: Colors.blue[700]),
                       const SizedBox(height: 8),
                       Text(
                         'contact@ibercivis.es',
@@ -75,7 +77,7 @@ class ConnectionErrorScreen extends StatelessWidget {
               const SizedBox(height: 32),
               ElevatedButton.icon(
                 onPressed: onRetry,
-                icon: const Icon(Icons.refresh),
+                icon: const Icon(AppIcons.refresh),
                 label: Text(l10n.retry),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.blue,

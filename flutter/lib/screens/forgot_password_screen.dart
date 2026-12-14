@@ -1,3 +1,5 @@
+import '../theme/screen_insets.dart';
+import '../theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../services/auth_service.dart';
@@ -60,12 +62,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.forgotPasswordTitle),
-      ),
+      appBar: AppBar(title: Text(l10n.forgotPasswordTitle)),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+          padding: const ScreenInsets.fromLTRB(24, 24, 24, 32),
           child: Form(
             key: _formKey,
             child: Column(
@@ -86,9 +86,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   autofillHints: const [AutofillHints.email],
                   decoration: InputDecoration(
                     labelText: l10n.forgotPasswordEmailLabel,
-                    prefixIcon: const Icon(Icons.email_outlined),
+                    prefixIcon: const Icon(AppIcons.email),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                     filled: true,
                   ),
@@ -108,10 +108,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   child: ElevatedButton(
                     onPressed: _isLoading ? null : _handleSubmit,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2B4CE0),
+                      backgroundColor: colorScheme.primary,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                       elevation: 0,
                     ),

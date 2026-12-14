@@ -1,6 +1,7 @@
 {
+  "telegramCommunity": "Comunidade no Telegram",
+  "telegramCommunityError": "Não foi possível abrir o Telegram. Tente novamente.",
   "@@locale": "pt",
-
   "cancel": "Cancelar",
   "confirm": "Confirmar",
   "save": "Guardar",
@@ -19,15 +20,12 @@
   "success": "Sucesso",
   "next": "Próximo",
   "insert": "Inserir",
-
   "qrScannerTitle": "Escanear código",
   "qrScannerCodeDetected": "Código detectado",
   "qrScannerConfirmCode": "Este é o código correto?",
   "qrScannerInstructions": "Aponte para o código QR ou código de barras",
-
   "appTitle": "Geonity",
   "appSubtitle": "Observações geolocalizadas",
-
   "loginTitle": "Entrar",
   "loginEmailLabel": "Email",
   "loginEmailHint": "seu@email.com",
@@ -42,14 +40,12 @@
   "loginNoAccount": "Não tem conta? ",
   "loginRegister": "Registar",
   "loginForgotPassword": "Esqueceu-se da palavra-passe?",
-
   "forgotPasswordTitle": "Recuperar palavra-passe",
   "forgotPasswordDescription": "Insira o seu email e enviaremos um link para definir uma nova palavra-passe.",
   "forgotPasswordEmailLabel": "Email",
   "forgotPasswordSubmit": "Enviar link",
   "forgotPasswordSuccess": "Se o endereço existir no Geonity, enviámos um email com instruções. Verifique a caixa de entrada e a pasta de spam.",
   "forgotPasswordError": "Não foi possível enviar o link. Tente novamente.",
-
   "registerTitle": "Criar conta",
   "registerEmailHint": "seu@email.com",
   "registerEmailInvalid": "Email inválido",
@@ -63,24 +59,19 @@
   "registerCreateAccount": "Criar conta",
   "registerAlreadyHaveAccount": "Já tem conta? ",
   "registerSignIn": "Entrar",
-
   "navProjects": "Projetos",
   "navOrganizations": "Organizações",
   "navProfile": "Perfil",
-
   "createNewTitle": "Criar novo",
   "createNewProject": "Novo Projeto",
   "createNewOrganization": "Nova Organização",
-
   "logout": "Terminar sessão",
-
   "dangerZone": "Zona de perigo",
   "deleteAccount": "Eliminar conta",
   "deleteAccountTitle": "Eliminar conta",
   "deleteAccountMessage": "Esta ação é irreversível. A sua conta será eliminada permanentemente.",
   "deleteAccountKeepObservations": "Manter as minhas observações",
   "deleteAccountObservationsWarning": "Se desativar esta opção, todas as suas observações serão eliminadas.",
-
   "invitationsTitle": "Convites",
   "invitationsCount": "Convites ({count})",
   "@invitationsCount": {
@@ -93,7 +84,6 @@
   "invitationRejected": "Convite rejeitado",
   "invitationToProject": "projeto",
   "invitationToOrganization": "instituição",
-
   "searchProjects": "Pesquisar projetos",
   "searchResults": "RESULTADOS DA PESQUISA",
   "searchResultsCount": "\"{query}\" - {count} resultado",
@@ -110,7 +100,6 @@
       "count": {}
     }
   },
-
   "myProjects": "Os meus projetos",
   "exploreProjects": "Explorar",
   "drafts": "Rascunhos",
@@ -121,7 +110,6 @@
   "noMyProjectsSubtitle": "Junte-se a um projeto ou crie o seu",
   "filterByCategory": "Filtrar por categoria",
   "category": "Categoria",
-
   "projectCreatedBy": "Criado por: {creator}",
   "@projectCreatedBy": {
     "placeholders": {
@@ -151,9 +139,7 @@
   "addCountry": "Adicionar país",
   "projectPasswordLabel": "Palavra-passe do projeto *",
   "projectPasswordRequired": "A palavra-passe é obrigatória para projetos privados",
-
   "offlineProjectsShown": "Sem ligação — a mostrar projetos guardados offline",
-
   "organizationsTitle": "Organizações",
   "organizationLoadError": "Não foi possível carregar a organização",
   "organizationDeleteConfirmTitle": "Eliminar organização?",
@@ -164,13 +150,11 @@
   "organizationLeaveConfirmMessage": "Tem a certeza de que quer sair desta organização?",
   "organizationLeft": "Saiu da organização",
   "organizationLeaveError": "Erro ao sair da organização",
-
   "organizationProjects": "Projetos",
   "organizationMembers": "Membros",
   "organizationRoleCreator": "Criador",
   "organizationRoleAdministrator": "Administrador",
   "organizationRoleMember": "Membro",
-
   "createOrganizationTitle": "Criar organização",
   "editOrganizationTitle": "Editar organização",
   "organizationNameLabel": "Nome da organização",
@@ -184,14 +168,12 @@
   "organizationUpdated": "Organização atualizada com sucesso",
   "organizationCreateError": "Erro ao criar a organização",
   "organizationUpdateError": "Erro ao atualizar a organização",
-
   "adminAndInvitationsTitle": "Administradores e Convites",
   "administrators": "Administradores",
   "inviteAsAdminInstruction": "Convide outros utilizadores como administradores do projeto",
   "emailExampleHint": "email@exemplo.com",
   "creator": "Criador",
   "administrator": "Administrador",
-
   "inviteMemberTitle": "Convidar membro",
   "inviteMemberEmailLabel": "Email",
   "inviteMemberEmailHint": "utilizador@exemplo.com",
@@ -202,7 +184,6 @@
   "invitationSendInstruction": "Convide outros utilizadores para a organização",
   "invitationsSentLabel": "Convites enviados:",
   "invitationsExpireInfo": "Os convites expiram em 7 dias",
-
   "manageMembersTitle": "Gestão de Membros",
   "currentManagement": "Gestão atual",
   "pendingInvitations": "Convites pendentes",
@@ -222,7 +203,6 @@
   "emailRequired": "Por favor, insira um endereço de email",
   "emailValidRequired": "Por favor, insira um endereço de email válido",
   "emailAlreadyInvited": "Este email já foi convidado",
-
   "mapTitle": "Mapa",
   "mapInteractive": "Interactive map will appear here",
   "mapNoObservations": "Este projeto não tem mapa de observações",
@@ -246,7 +226,6 @@
     }
   },
   "offlineModeBadge": "Modo offline",
-
   "observationTitle": "Observação #{id}",
   "@observationTitle": {
     "placeholders": {
@@ -267,7 +246,6 @@
   "observationCenterOnMap": "Centrar no mapa",
   "observationImageLoadError": "Erro ao carregar a imagem",
   "profileObservationDefault": "Observação",
-
   "addObservationTitle": "Nova observação",
   "addObservationSubmit": "Enviar observação",
   "addObservationLocationError": "Erro ao obter a localização: {error}",
@@ -280,7 +258,6 @@
   "observationCreateError": "Erro ao criar a observação",
   "offlineObservationSaved": "Sem ligação — Observação guardada, será enviada quando houver sinal",
   "selectAtLeastOneOption": "Selecione pelo menos uma opção",
-
   "fieldRequired": "Campo obrigatório",
   "fieldEnter": "Insira {label}",
   "@fieldEnter": {
@@ -297,11 +274,9 @@
   "fieldSelectDate": "Selecione data",
   "fieldAddImage": "Adicionar imagem",
   "fieldScanCode": "Escanear um código",
-
   "imagePickerTitle": "Selecionar imagem",
   "imagePickerTakePhoto": "Tirar foto",
   "imagePickerChooseGallery": "Escolher da galeria",
-
   "profileEditTitle": "Editar Perfil",
   "profileCoverImage": "Imagem de capa",
   "profileCoverImageChange": "Toque para alterar imagem",
@@ -321,7 +296,6 @@
   "profileSaveChanges": "Guardar Alterações",
   "profileUpdated": "Perfil atualizado com sucesso",
   "profileUpdateError": "Erro ao atualizar o perfil",
-
   "settings": "Configurações",
   "languageTitle": "Idioma",
   "languageSpanish": "Español",
@@ -329,21 +303,18 @@
   "languagePortuguese": "Português",
   "languageItalian": "Italiano",
   "languageSystem": "Idioma do sistema",
-
   "appVersion": "Versão",
   "whatsNew": "Novidades",
   "themeTitle": "Tema",
   "themeLight": "Claro",
   "themeDark": "Escuro",
   "themeSystem": "Automático",
-
   "collaboratingOrganizations": "{count} organizações colaboradoras",
   "@collaboratingOrganizations": {
     "placeholders": {
       "count": {}
     }
   },
-
   "myObservations": "As minhas Observações ({count})",
   "@myObservations": {
     "placeholders": {
@@ -356,7 +327,6 @@
       "count": {}
     }
   },
-
   "timeAgoMoment": "Há um momento",
   "timeAgoMinutes": "Há {minutes} min",
   "@timeAgoMinutes": {
@@ -406,7 +376,6 @@
       "years": {}
     }
   },
-
   "roleMember": "Membro",
   "roleAdministrator": "Administrador",
   "leave": "Sair",
@@ -414,18 +383,14 @@
   "leaveOrganizationConfirm": "Tem a certeza de que quer sair desta organização?",
   "leftOrganization": "Saiu da organização",
   "leaveOrganizationError": "Erro ao sair da organização",
-
   "inviteMember": "Convidar membro",
   "sendInvitation": "Enviar convite",
   "enterValidEmail": "Por favor insira um email válido",
-
   "deleteOrganizationQuestion": "Eliminar organização?",
   "deleteOrganizationConfirm": "Esta ação não pode ser desfeita.",
   "deleteOrganizationError": "Erro ao eliminar a organização",
-
   "errorLoadingOrganization": "Não foi possível carregar a organização",
   "errorLoadingProfile": "Erro ao carregar o perfil",
-
   "gettingLocation": "A obter localização...",
   "locationServicesDisabled": "Os serviços de localização estão desativados",
   "locationPermissionDenied": "Permissão de localização negada",
@@ -437,21 +402,18 @@
     }
   },
   "centerOnMap": "Centrar no mapa",
-
   "selectImage": "Selecionar imagem",
   "takePhoto": "Tirar foto",
   "chooseFromGallery": "Escolher da galeria",
   "addImage": "Adicionar imagem",
   "tapToChangeImage": "Toque para alterar imagem",
   "tapToAddCoverImage": "Toque para adicionar imagem de capa",
-
   "selectLowercase": "Selecione {label}",
   "@selectLowercase": {
     "placeholders": {
       "label": {}
     }
   },
-
   "selectTopics": "Selecionar Temas",
   "privateProject": "Projeto privado",
   "privateProjectSubtitle": "Requer palavra-passe para aderir",
@@ -468,7 +430,6 @@
       "count": {}
     }
   },
-
   "addOption": "Adicionar opção",
   "cannotDeleteFieldWithObservations": "Não é possível eliminar um campo que tem observações",
   "noFieldTypesAvailable": "Não há tipos de campo disponíveis",
@@ -485,12 +446,10 @@
   "noChangesDetected": "Não foram detetadas alterações nos campos do formulário.\\n\\nNão será enviado field_form ao backend.",
   "cannotChangeRequiredWithObservations": "Não é possível alterar o estado obrigatório de um campo que tem observações",
   "newFieldsCannotBeRequiredWithObservations": "Os campos novos não podem ser obrigatórios quando já existem observações",
-
   "enterEmail": "Por favor, insira um endereço de email",
   "enterValidEmailFormat": "Por favor, insira um endereço de email válido",
   "updateInstitutionsError": "Erro ao atualizar as instituições",
   "institutionsUpdated": "Instituições atualizadas com sucesso",
-
   "confirmationMessageTitle": "Mensagem de confirmação",
   "showPostMessageLabel": "Mostrar mensagem após a observação",
   "insertLinkTitle": "Inserir ligação",
@@ -505,7 +464,6 @@
   "tooltipItalic": "Itálico",
   "tooltipLink": "Ligação",
   "tooltipList": "Lista",
-
   "addLanguageTitle": "Adicionar idioma",
   "translationLanguageLabel": "Idioma de tradução",
   "translationSelectLanguage": "Selecione um idioma",
@@ -530,7 +488,9 @@
   "translationQuestionHeader": "Pergunta {number}",
   "@translationQuestionHeader": {
     "placeholders": {
-      "number": {"type": "int"}
+      "number": {
+        "type": "int"
+      }
     }
   },
   "translationQuestionTextLabel": "Texto da pergunta",
@@ -539,7 +499,6 @@
   "skip": "Saltar",
   "update": "Atualizar",
   "create": "Criar",
-
   "projectNameLabel": "Nome do projeto *",
   "projectNameRequired": "Por favor insira um nome",
   "searchHint": "Pesquisar...",
@@ -558,7 +517,13 @@
   "projectPublished": "Publicado",
   "projectDraftSubtitle": "O projeto está em rascunho. Precisa de pelo menos 10 observações para ser publicado.",
   "projectDraftSubtitleWithCount": "O projeto está em rascunho. Precisa de pelo menos 10 observações para ser publicado (atualmente tem {count}).",
-  "@projectDraftSubtitleWithCount": { "placeholders": { "count": { "type": "int" } } },
+  "@projectDraftSubtitleWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "projectPublishedSubtitle": "O projeto está publicado e visível para todos.",
   "projectEnded": "Encerrado",
   "projectEndedSubtitle": "O projeto não aceita mais novas observações",
@@ -658,12 +623,428 @@
   "projectPasswordWrong": "Palavra-passe incorreta.",
   "privacyPolicy": "Política de privacidade",
   "deleteAccountWeb": "Eliminar conta",
-
   "consentTitle": "Termos e privacidade",
   "consentSubtitle": "Para continuar, deves aceitar os nossos Termos de utilização e Política de privacidade.",
   "consentTermsLabel": "Termos de utilização",
   "consentAcceptButton": "Aceitar e continuar",
   "consentError": "Erro ao guardar o consentimento. Tenta novamente.",
   "registerTermsAccept": "Aceito os Termos de utilização e a Política de privacidade",
-  "registerTermsRequired": "Deves aceitar os termos para te registares"
+  "registerTermsRequired": "Deves aceitar os termos para te registares",
+  "loginWithGoogle": "Entrar com Google",
+  "navHome": "Início",
+  "navExplore": "Explorar",
+  "navManage": "Gerir",
+  "homeHeroTitle": "Ciência cidadã\npara um planeta mais sustentável",
+  "homeHeroSubtitle": "Descobre, participa e gera um impacto real através das tuas observações.",
+  "homeSearchPlaceholder": "Pesquisar projetos no Geonity",
+  "homeContinueTitle": "Continuar a participar",
+  "homeContinueSubtitle": "Projetos em que já participaste",
+  "homeDiscoverTitle": "Descobrir projetos",
+  "homeDiscoverSubtitle": "Explora projetos de ciência cidadã e junta-te à comunidade",
+  "homeSeeAllProjects": "Ver todos os projetos",
+  "homeEmptyContinue": "Ainda não participaste em nenhum projeto. Explora e escolhe o primeiro!",
+  "homeExploreCta": "Explorar projetos",
+  "exploreTitle": "Explorar projetos",
+  "exploreSubtitle": "Descobre projetos ativos de ciência cidadã e encontra onde participar.",
+  "manageTitle": "Gere os teus projetos",
+  "manageSubtitle": "Cria, edita e acompanha os teus projetos de ciência cidadã.",
+  "homeManageTitle": "Gere os teus projetos",
+  "exploreProtected": "Protegido",
+  "exploreClearFilters": "Limpar filtros",
+  "orgPageTitle": "Organizações",
+  "orgPageSubtitle": "Descobre as entidades que promovem projetos de ciência cidadã.",
+  "orgAllTitle": "Todas as organizações",
+  "orgAllSubtitle": "Explora as organizações que fazem parte do Geonity",
+  "projectLike": "Gosto deste projeto",
+  "projectUnlike": "Remover gosto",
+  "discoverProjectCta": "Conhecer projeto",
+  "mySpace": "O meu espaço",
+  "spaceParticipation": "Participação",
+  "spaceManagement": "Gestão",
+  "spaceMyObservations": "As minhas observações",
+  "spaceParticipating": "Projetos em que participo",
+  "spaceLiked": "Projetos de que gosto",
+  "spaceSeeAll": "Ver todos",
+  "spaceSeeAllObservations": "Ver todas",
+  "spaceNoObservations": "Ainda não fizeste nenhuma observação.",
+  "spaceNoParticipation": "Ainda não participas em nenhum projeto. Descobre um que te interesse.",
+  "spaceNoFavorites": "Ainda não tens favoritos. Marca os projetos de que gostas em Explorar.",
+  "spaceLoginTitle": "A tua atividade no Geonity",
+  "spaceLoginDescription": "Inicia sessão para ver as tuas observações, participar e criar os teus projetos.",
+  "spaceCreateFirst": "Criar o meu primeiro projeto",
+  "spaceCreated": "Criados por mim",
+  "spaceManaged": "Administrados",
+  "spaceLoadMore": "Carregar mais",
+  "spaceProjectTab": "Projetos",
+  "homeParticipationHeading": "Participa, observa e contribui para o conhecimento científico",
+  "homeCollaboratedSubtitle": "Projetos para os quais já contribuíste",
+  "homeAddObservation": "Adicionar observação",
+  "homeNoDiscoverProjects": "Não há projetos ativos para descobrir neste momento.",
+  "homeParticipationUnavailable": "Não foi possível carregar a tua atividade. Podes continuar a descobrir projetos.",
+  "homeObservationCount": "{count, plural, one{1 observação} other{{count} observações}}",
+  "@homeObservationCount": {
+    "description": "Personal observations on Home",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreParticipated": "Já participou",
+  "exploreLikesCount": "{count} gostos",
+  "@exploreLikesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreRemoveFavorite": "Remover dos favoritos",
+  "exploreAddFavorite": "Guardar nos favoritos",
+  "exploreFavoriteError": "Não foi possível atualizar o favorito.",
+  "exploreActive": "Ativos",
+  "exploreAll": "Todos",
+  "exploreRecommended": "Recomendados",
+  "exploreRelevance": "Relevância",
+  "exploreNewest": "Mais recentes",
+  "exploreOldest": "Mais antigos",
+  "exploreMostObservations": "Mais observações",
+  "exploreNameOrder": "Nome A–Z",
+  "exploreWhere": "Onde participar",
+  "exploreAnywhere": "Qualquer lugar",
+  "exploreGlobalProjects": "Projetos globais",
+  "exploreSpecificCountry": "Um país específico",
+  "exploreIncludeGlobal": "Incluir também projetos globais",
+  "exploreApply": "Aplicar",
+  "exploreFilters": "Filtros",
+  "exploreStatus": "Estado",
+  "exploreSort": "Ordenar",
+  "exploreSearchHint": "Pesquisar projetos, temas, organizações...",
+  "exploreIncompleteCatalog": "O servidor devolveu parte do catálogo. A pesquisa e os filtros globais exigem o catálogo completo. Pode carregar mais projetos.",
+  "exploreDiscover": "Descubra projetos",
+  "exploreForDiscovery": "Pode interessar-te",
+  "exploreNew": "Novos",
+  "exploreNoDiscovery": "Não há projetos disponíveis nesta seleção.",
+  "exploreAllProjects": "Todos os projetos",
+  "exploreCatalogSubtitle": "Encontre um projeto em que participar",
+  "exploreResultsCount": "{count, plural, one{1 resultado} other{{count} resultados}}",
+  "@exploreResultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreLoadedCount": "{count, plural, one{1 projeto carregado} other{{count} projetos carregados}}",
+  "@exploreLoadedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreNoResults": "Não há projetos correspondentes. Tente outra pesquisa ou altere os filtros.",
+  "exploreLoading": "A carregar...",
+  "exploreThemes": "Temáticas",
+  "exploreSearchCompact": "Pesquisar projetos, temas...",
+  "spaceParticipatedSummary": "Projetos em que participei",
+  "spaceSavedCount": "{count, plural, one{1 projeto guardado} other{{count} projetos guardados}}",
+  "spaceNewProject": "Novo projeto",
+  "spaceSearchManaged": "Pesquisar nos meus projetos...",
+  "spacePublished": "Publicado",
+  "spaceNoManagedMatches": "Nenhum projeto corresponde à pesquisa.",
+  "spaceProjectReference": "Projeto {id}",
+  "spaceNoObservationDate": "Data indisponível",
+  "@spaceSavedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@spaceProjectReference": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "projectStatusActive": "Ativo",
+  "projectOptions": "Opções do projeto",
+  "projectReadMore": "Ver mais",
+  "projectReadLess": "Ver menos",
+  "projectOrganizations": "Organização responsável",
+  "projectAllOrganizations": "Todas as organizações",
+  "projectMapTitle": "Participa a partir do mapa do projeto",
+  "projectMapDescription": "Consulta as observações e adiciona uma nova contribuição.",
+  "projectMapButton": "Ver mapa e participar",
+  "projectClosedTitle": "Projeto terminado",
+  "projectClosedDescription": "Este projeto já não aceita novas observações. Podes continuar a consultar as contribuições realizadas.",
+  "projectClosedButton": "Consultar observações",
+  "projectOfflineDownload": "Descarregar para utilização offline",
+  "projectEditAction": "Editar projeto",
+  "projectInviteAction": "Convidar administradores",
+  "projectDataDownload": "Descarregar dados do projeto",
+  "projectDeleteNamed": "Eliminar «{name}»?",
+  "projectDeleteConsequences": "Esta ação não pode ser anulada. O projeto e as suas observações serão eliminados.",
+  "projectPrivateAccessDescription": "Introduz a palavra-passe do projeto para aceder ao mapa e participar.",
+  "projectCachedStatus": "Guardado offline",
+  "projectCachedDescription": "Liga-te para verificar o estado e as permissões atuais do projeto.",
+  "projectDraftDescription": "Este projeto é um rascunho e ainda não está aberto à participação.",
+  "@projectDeleteNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "projectShareAction": "Partilhar projeto",
+  "projectDeleteAction": "Eliminar projeto",
+  "editorStart": "Vamos criar o teu projeto",
+  "editorIntro": "Começa com um nome. Depois completa a informação, configura o formulário e publica quando estiver pronto.",
+  "editorStepName": "Dá um nome ao teu projeto",
+  "editorStepConfigure": "Completa a configuração",
+  "editorStepPublish": "Revê e publica",
+  "editorDraftNotice": "O projeto começa como rascunho. Não será visível publicamente.",
+  "editorCreate": "Criar rascunho e continuar",
+  "editorLocalNotice": "Este rascunho está guardado apenas neste dispositivo. A sincronização de novos rascunhos precisa de uma atualização do servidor para limitar o acesso a ti e aos teus administradores.",
+  "editorResume": "Continuar um rascunho local",
+  "editorLocal": "Guardado neste dispositivo",
+  "editorSaving": "A guardar…",
+  "editorChanged": "Alterações por guardar",
+  "editorSynced": "Sincronizado com Geonity",
+  "editorError": "Erro ao guardar. As alterações são mantidas para tentares novamente.",
+  "editorInfo": "Informação do projeto",
+  "editorInfoHint": "Nome, descrição, capa e temas",
+  "editorForm": "Formulário de observações",
+  "editorFormHint": "Perguntas e tipos de resposta",
+  "editorSettings": "Configuração",
+  "editorSettingsHint": "Privacidade, participação e confirmação",
+  "editorMap": "Mapa do projeto",
+  "editorMapHint": "Vista do mapa e configuração básica",
+  "editorLanguages": "Idiomas e traduções",
+  "editorReview": "Rever e publicar",
+  "editorReviewHint": "Verifica os requisitos de publicação. Abre cada secção para a completar.",
+  "editorReady": "Completo",
+  "editorMissing": "Pendente: abre esta secção para a completar",
+  "editorPublish": "Publicar projeto",
+  "editorPublishQuestion": "Publicar projeto?",
+  "editorKeepEditing": "Continuar a editar",
+  "editorBackendPublish": "A publicação segura precisa de uma atualização do servidor: ainda exige mais de dez observações e não separa dados de teste. O rascunho é mantido; este ecrã não publica nem elimina observações.",
+  "editorConsequences": "A publicação elimina apenas observações de teste e bloqueia a estrutura do formulário.",
+  "editorTest": "Testar projeto",
+  "editorTestingBlocked": "Os testes com observações precisam de isolamento de dados e permissões no servidor. Ainda não estão disponíveis. Podes configurar o rascunho e consultar o mapa sem adicionar dados de teste.",
+  "editorStructureLocked": "O formulário está protegido porque o projeto já foi publicado. Podes consultar as perguntas sem alterar a estrutura.",
+  "editorLegacyObservations": "Este rascunho tem observações do sistema anterior. O formulário é preservado até o servidor distinguir dados reais e de teste.",
+  "editorAddQuestion": "Adicionar pergunta",
+  "editorEditQuestion": "Editar pergunta",
+  "editorQuestion": "Pergunta",
+  "editorHelp": "Ajuda (opcional)",
+  "editorRequired": "Pergunta obrigatória",
+  "editorOptional": "Opcional",
+  "editorMandatory": "Obrigatória",
+  "editorText": "Texto",
+  "editorNumber": "Número",
+  "editorDate": "Data",
+  "editorImage": "Imagem",
+  "editorAudio": "Áudio",
+  "editorSingle": "Escolha única",
+  "editorMultiple": "Escolha múltipla",
+  "editorQr": "QR / Código de barras",
+  "editorQuestionInvalid": "Escreve uma pergunta. As escolhas precisam de opções com texto e valores únicos.",
+  "editorReorder": "Mantém uma pergunta premida para a mover, ou usa o menu.",
+  "editorDuplicate": "Duplicar",
+  "editorMoveUp": "Mover para cima",
+  "editorMoveDown": "Mover para baixo",
+  "editorOptions": "Opções de resposta",
+  "editorAddOption": "Adicionar opção",
+  "editorOptionValue": "Valor guardado",
+  "editorOptionLabel": "Texto da opção",
+  "editorAllowOther": "Permitir outra resposta",
+  "editorAdvanced": "Configuração avançada",
+  "editorMapDesktop": "As representações científicas podem ser preparadas como rascunhos locais na web. Ainda não são publicadas no servidor nem apresentadas na app.",
+  "editorDefaultMap": "Mapa geral predefinido. Não precisas de uma visualização avançada para publicar.",
+  "editorViewMap": "Consultar mapa",
+  "editorMapPending": "O mapa fica disponível depois de sincronizar o rascunho com Geonity.",
+  "editorTranslationsHint": "Um idioma basta para publicar. Gere traduções avançadas no site num computador; o editor preserva-as sem completar nem ativar traduções pendentes.",
+  "editorPrimaryLanguage": "Idioma principal do rascunho local",
+  "editorRawUnavailable": "O servidor devolve texto traduzido, não o conjunto original de idiomas. É preservado sem o substituir para proteger traduções.",
+  "editorConflict": "Existe uma versão mais recente em Geonity. As alterações locais são mantidas: revê ambas antes de continuar.",
+  "editorNoPermission": "Não foi possível confirmar as permissões. Não serão enviadas alterações ao projeto.",
+  "editorCoverRemoveBlocked": "O servidor permite substituir a capa, mas ainda não remover uma capa guardada.",
+  "editorOrgRemoveBlocked": "O servidor ainda não permite remover a última organização. Podes substituí-la por outra a que tenhas acesso.",
+  "editorDescription": "Descrição",
+  "editorEditDescription": "Editar descrição",
+  "editorSaveExit": "Guardar e sair",
+  "editorNameInvalid": "Introduz um nome entre 1 e 200 caracteres.",
+  "editorLocalOnly": "Rascunho local",
+  "editorUnknownTranslations": "Esta API não fornece uma lista completa de traduções.",
+  "editorPasswordPending": "A palavra-passe não é guardada neste dispositivo. Introduz novamente antes de sincronizar.",
+  "editorReload": "Recarregar e manter cópia local",
+  "editorReloadHint": "As alterações pendentes serão guardadas noutro rascunho local. Depois abrirá a versão atual de Geonity. O projeto no servidor não será alterado.",
+  "uxCreatedProjects": "Projetos criados",
+  "uxSpaceHint": "Consulta e gere observações e projetos",
+  "uxAccount": "Conta",
+  "uxAccountSettings": "Definições da conta",
+  "uxAccountHint": "Acesso, idioma, aparência e privacidade",
+  "uxCommunity": "Comunidade",
+  "uxCommunityHint": "Junta-te à comunidade Geonity",
+  "uxBaseMap": "Mapa de base",
+  "uxBaseMapLocal": "O mapa de base é guardado apenas neste dispositivo e não configura as representações científicas.",
+  "uxSatellite": "Satélite",
+  "uxStreetMap": "Mapa",
+  "uxDraft": "Rascunho",
+  "uxLocalDetails": "Informação de sincronização e testes",
+  "uxTestingUnavailable": "Testes ainda indisponíveis",
+  "uxChangeCover": "Alterar imagem",
+  "uxRemoveCover": "Remover imagem",
+  "uxRemoveCoverQuestion": "Remover esta capa do rascunho?",
+  "uxCoverError": "Não é possível ler esta imagem. O ficheiro pode estar incompleto ou ser incompatível. Seleciona novamente para guardar uma capa válida.",
+  "uxSelectTopics": "Selecionar temas",
+  "uxPrivacyParticipation": "Privacidade e participação",
+  "uxGlobalHint": "Participação a partir de qualquer país",
+  "uxDefaultConfirmation": "Mensagem predefinida · Personalização opcional",
+  "uxPublicMapHint": "Consulta o mapa conforme as permissões do projeto",
+  "uxSelectedOrganizations": "Organizações selecionadas",
+  "uxAddOrganization": "Adicionar organização",
+  "uxOrganizationHint": "Associa as organizações que apoiam o projeto. Esta secção é opcional.",
+  "uxOrganizationSearch": "Pesquisar as minhas organizações…",
+  "uxOrganizationEmpty": "Não há organizações disponíveis com as permissões atuais. Podes continuar sem nenhuma. A gestão avançada está no site.",
+  "uxMissingCover": "Adiciona uma imagem de capa.",
+  "uxMissingDescription": "A descrição está vazia.",
+  "uxMissingTopics": "Seleciona pelo menos um tema.",
+  "uxMissingQuestion": "Adiciona pelo menos uma pergunta válida.",
+  "uxQuestionText": "Falta o enunciado da pergunta.",
+  "uxQuestionOptions": "Configura opções com texto e valores únicos não vazios.",
+  "uxCountryMissing": "Seleciona pelo menos um país ou ativa Global.",
+  "uxPasswordMissing": "Introduz a palavra-passe para guardar as definições privadas.",
+  "uxServerDependencies": "Dependência do servidor",
+  "uxDefaultMapReady": "Mapa predefinido · Definições avançadas opcionais",
+  "uxCoverPickerBusy": "A preparar imagem…",
+  "uxDiscardCoverChange": "A imagem selecionada será descartada e a capa no servidor será mantida.",
+  "uxPrivateDataHint": "Impede a transferência pública dos dados",
+  "uxCustomConfirmation": "Mensagem personalizada",
+  "uxObservationCountUnavailable": "Observações indisponíveis",
+  "editorDeleteLocalDraft": "Eliminar rascunho local",
+  "editorDeleteLocalDraftHint": "«{name}» será eliminado deste dispositivo. Esta ação não pode ser anulada. Não afeta projetos nem observações do servidor.",
+  "@editorDeleteLocalDraftHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editorCopyProjectLink": "Copiar ligação",
+  "editorLinkCopied": "Ligação copiada",
+  "editorManageAdmins": "Administradores",
+  "editorShareLocalUnavailable": "Partilha indisponível: este rascunho está apenas no teu dispositivo.",
+  "editorShareProjectLink": "Partilhar ligação",
+  "editorServerDraft": "Rascunho · No servidor",
+  "observationLocationManual": "Localização manual",
+  "observationGpsSearching": "A procurar GPS…",
+  "observationGpsStale": "Localização desatualizada",
+  "observationGpsUnavailable": "GPS indisponível",
+  "observationGpsUnknown": "Precisão GPS indisponível",
+  "observationGpsAccuracy": "Precisão GPS: ±{meters} m",
+  "observationGpsGood": "Boa",
+  "observationGpsFair": "Moderada",
+  "observationGpsLow": "Baixa",
+  "observationGpsDisclaimer": "A precisão é uma estimativa do dispositivo, não uma garantia da posição exata.",
+  "observationAdjustLocation": "Ajustar localização",
+  "observationRecenter": "Usar a minha localização GPS",
+  "observationMapStyle": "Alterar mapa base",
+  "observationAdjustHint": "Toque no mapa para escolher um ponto. Use o botão GPS para voltar à sua posição atual.",
+  "observationUseLocation": "Usar esta localização",
+  "observationExpandMap": "Ampliar e ajustar localização",
+  "observationManualHint": "Ponto escolhido manualmente. O GPS não alterará esta localização.",
+  "observationGpsLive": "A tua localização pode variar enquanto o sinal GPS se ajusta. Espera por uma precisão adequada e, quando estiveres satisfeito, abre o mapa e toca em “Usar esta localização” para fixar o ponto.",
+  "observationLocationReview": "Reveja o ponto antes de enviar. Amplie o mapa para o ajustar.",
+  "observationReplaceImage": "Substituir imagem",
+  "@observationGpsAccuracy": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "splashStartupError": "Não foi possível concluir o início. Pode tentar novamente sem apagar os seus dados.",
+  "observationLocationConfirmed": "Localização confirmada",
+  "observationLocationManualConfirmed": "Localização selecionada manualmente",
+  "observationConfirmedAccuracy": "Localização confirmada · Precisão estimada ±{meters} m",
+  "observationConfirmedHint": "Localização confirmada. O ponto permanecerá fixo até decidires alterá-lo.",
+  "observationConfirmationHint": "Ao confirmar, o ponto fica fixo mesmo que o GPS mude. Toque no mapa ou recupere a posição atual.",
+  "@observationConfirmedAccuracy": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "orgMineTitle": "As minhas organizações",
+  "orgAllShort": "Todas",
+  "orgSearchHint": "Pesquisar organizações…",
+  "orgTypesAll": "Todos os tipos",
+  "orgNoResults": "Nenhuma organização corresponde aos filtros.",
+  "orgDescriptionRequired": "Escreva uma descrição.",
+  "orgTypeRequired": "Selecione pelo menos um tipo válido.",
+  "orgCountriesRequired": "Selecione pelo menos um país.",
+  "orgContactName": "Nome de contacto",
+  "orgPrivateContactUnavailable": "Este dado não será guardado até existir proteção privada.",
+  "orgContactPublic": "Será apresentado no perfil público.",
+  "orgGlobalHelp": "Ativo: países opcionais. Inativo: selecione pelo menos um país.",
+  "orgInvalidUrl": "Introduza um URL válido com https:// ou http://.",
+  "orgInvalidEmail": "Introduza um email válido.",
+  "orgImageDiscard": "Descartar imagem selecionada",
+  "orgTypesUnavailable": "Os tipos não foram carregados. Tentar novamente",
+  "orgMemberCountLabel": "{count, plural, =1{Membro} other{Membros}}",
+  "orgContactTitle": "Contacto",
+  "orgWebsiteLabel": "Site",
+  "orgEmailLabel": "Correio eletrónico",
+  "orgProjectsEmpty": "Esta organização ainda não tem projetos associados.",
+  "@orgMemberCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homePersonalObservationCount": "As tuas observações: {count}",
+  "@homePersonalObservationCount": {
+    "description": "Signed-in user observations in this project, used only by Home continuation cards.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingTitle1": "A ciência cidadã começa contigo",
+  "onboardingTitle2": "Explora projetos",
+  "onboardingTitle3": "Regista as tuas observações",
+  "onboardingTitle4": "Cria os teus próprios projetos",
+  "onboardingBody1": "Descobre como podes contribuir para o conhecimento científico a partir de qualquer lugar.",
+  "onboardingBody2": "Encontra iniciativas de ciência cidadã, descobre o que investigam e escolhe onde participar.",
+  "onboardingBody3": "Partilha fotografias, dados e localizações através de formulários simples criados por cada projeto.",
+  "onboardingBody4": "Cria formulários, convida à participação e reúne observações para as tuas próprias investigações.",
+  "onboardingSkip": "Saltar",
+  "onboardingNext": "Seguinte",
+  "onboardingStart": "Começar a explorar",
+  "onboardingStep": "Passo {step} de 4",
+  "onboardingSaveError": "Não foi possível guardar. Tenta novamente.",
+  "onboardingReadError": "Não foi possível carregar as preferências de boas-vindas. Tenta novamente.",
+  "homeGuideTitle": "O que podes fazer no Geonity",
+  "homeGuideHide": "Ocultar",
+  "homeGuideExplore": "Explora",
+  "homeGuideExploreBody": "Descobre projetos de ciência cidadã.",
+  "homeGuideParticipate": "Participa",
+  "homeGuideParticipateBody": "Partilha as tuas observações e contribui para a investigação.",
+  "homeGuideCreate": "Cria projetos",
+  "homeGuideCreateBody": "Cria as tuas iniciativas e reúne observações.",
+  "homeGuideSaveError": "A guia foi ocultada, mas não foi possível guardar a tua escolha.",
+  "@onboardingStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  }
 }
