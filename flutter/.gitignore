@@ -49,6 +49,9 @@ app.*.map.json
 
 # Changelogs de debug (internos de QA, no van en el bundle)
 assets/changelog/debug/
+!assets/changelog/debug/
+assets/changelog/debug/*
+!assets/changelog/debug/.gitkeep
 
 # DevTools (configuración local, auto-generada)
 devtools_options.yaml

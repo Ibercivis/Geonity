@@ -1,0 +1,7 @@
+{
+  "dart.analysisExcludedFolders": [
+    "docs/context/phase15-2026-12-12/recovery",
+    ".delivery-review"
+  ],
+  "typescript.tsdk": "react/node_modules/typescript/lib"
+}

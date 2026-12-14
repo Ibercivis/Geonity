@@ -1,1 +1,13 @@
 .DS_Store
+
+# Local review outputs: retained on disk, never production sources.
+/react/audit/
+/flutter/audit/
+/flutter/android/build/
+/outputs/
+/.delivery-review/
+/docs/context/phase15-2026-12-12/
+/docs/context/dev-environment-2026-12-12/
+/docs/context/scientific-maps-2026-12-13/
+/docs/context/delivery-closure-2026-12-13/
+/docs/context/final-delivery-2026-12-13/

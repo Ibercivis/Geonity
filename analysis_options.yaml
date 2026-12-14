@@ -1,0 +1,6 @@
+# Recovery snapshots are evidence, not Dart packages. Active Flutter analysis
+# retains flutter/analysis_options.yaml and all of its existing lint rules.
+analyzer:
+  exclude:
+    - docs/context/phase15-2026-12-12/recovery/**
+    - .delivery-review/**
