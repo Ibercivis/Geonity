@@ -48,12 +48,14 @@ export function IbercivisAccountCallbackPage() {
   const accept = async () => {
     if (!offer) return
     setLinking(true)
+    let linked = false
     try {
       const { key } = await authApi.acceptIbercivisLink(offer)
+      linked = true
       await completeSignIn(key)
     } catch {
       setOffer(null)
-      setFailure(t('ibercivisAccount.linkFailed'))
+      setFailure(t(linked ? 'ibercivisAccount.failed' : 'ibercivisAccount.linkFailed'))
     } finally {
       setLinking(false)
     }
