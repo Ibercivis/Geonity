@@ -55,3 +55,16 @@ test('accepting the offer signs in to that account', async () => {
   expect(await screen.findByText('home')).toBeTruthy()
   expect(api.sent[1].url).toBe('/users/auth/ibercivis/link/')
 })
+
+test('a refused acceptance signs nobody in', async () => {
+  api.answers = [
+    { status: 202, data: offer },
+    { status: 400, data: { wording: ['Incorrect value'] } },
+  ]
+  arrive()
+
+  fireEvent.click(await screen.findByRole('button', { name: /link my account/i }))
+
+  expect((await screen.findByRole('alert')).textContent).toMatch(/not linked/i)
+  expect(api.sent).toHaveLength(2)
+})

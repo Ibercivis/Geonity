@@ -1,5 +1,5 @@
 import { afterEach, beforeEach } from 'vitest'
-import type { AxiosAdapter, InternalAxiosRequestConfig } from 'axios'
+import { AxiosError, type AxiosAdapter, type InternalAxiosRequestConfig } from 'axios'
 import { api } from '@/lib/axios'
 
 /**
@@ -16,7 +16,11 @@ export function fakeApi() {
   const adapter: AxiosAdapter = async (config) => {
     fake.sent.push(config)
     const { status, data } = fake.answers[fake.sent.length - 1]
-    return { status, data, statusText: '', headers: {}, config }
+    const response = { status, data, statusText: '', headers: {}, config }
+    if (config.validateStatus && !config.validateStatus(status)) {
+      throw new AxiosError(`Request failed with status code ${status}`, AxiosError.ERR_BAD_REQUEST, config, null, response)
+    }
+    return response
   }
   beforeEach(() => {
     fake.sent = []
