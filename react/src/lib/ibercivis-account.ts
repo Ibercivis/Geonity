@@ -31,6 +31,31 @@ interface Pending {
   state: string
 }
 
+/**
+ * The text of the step that asks, in the language the request named. It comes
+ * from the API, which records `version` with the acceptance; the step shows the
+ * rest as it comes.
+ */
+export interface IbercivisAccountLinkWording {
+  version: string
+  title: string
+  body: string
+  terms: string
+  decline_note: string
+  accept: string
+  decline: string
+}
+
+/**
+ * The API's answer when a Geonity account already holds the address: no token
+ * yet, and an offer to link that account, good for one answer within minutes.
+ */
+export interface IbercivisAccountLinkOffer {
+  link_ticket: string
+  email: string
+  wording: IbercivisAccountLinkWording
+}
+
 /** What the callback page hands to the API. */
 export interface IbercivisAccountCode {
   code: string

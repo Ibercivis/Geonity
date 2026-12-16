@@ -1,5 +1,5 @@
 import { api } from '@/lib/axios'
-import type { IbercivisAccountCode } from '@/lib/ibercivis-account'
+import type { IbercivisAccountCode, IbercivisAccountLinkOffer } from '@/lib/ibercivis-account'
 import type { AuthResponse, LoginCredentials, LogoutResponse, User, UserProfile } from '@/types'
 
 export const authApi = {
@@ -35,9 +35,28 @@ export const authApi = {
       .post<AuthResponse>('/users/auth/google/', { access_token: accessToken })
       .then((r) => r.data),
 
-  /** The API redeems the code the Ibercivis sign-in brought back, and answers with its own token. */
+  /**
+   * The API redeems the code the Ibercivis sign-in brought back, and answers with its own token, or
+   * with a 202 carrying an `IbercivisAccountLinkOffer` instead.
+   */
   loginWithIbercivis: (code: IbercivisAccountCode) =>
-    api.post<AuthResponse>('/users/auth/ibercivis/', code).then((r) => r.data),
+    api
+      .post<AuthResponse | IbercivisAccountLinkOffer>('/users/auth/ibercivis/', code)
+      .then((r): AuthResponse | { offer: IbercivisAccountLinkOffer } =>
+        r.status === 202 ? { offer: r.data as IbercivisAccountLinkOffer } : (r.data as AuthResponse)
+      ),
+
+  /**
+   * Accepts the offer: links the two accounts, and answers with a token like any sign-in. Names the
+   * version of the text the offer carried, which is the text the step showed.
+   */
+  acceptIbercivisLink: (offer: IbercivisAccountLinkOffer) =>
+    api
+      .post<AuthResponse>('/users/auth/ibercivis/link/', {
+        link_ticket: offer.link_ticket,
+        wording: offer.wording.version,
+      })
+      .then((r) => r.data),
 
   /** Deletes the token on the server. */
   logout: () => api.post<LogoutResponse>('/users/authentication/logout/').then((r) => r.data),
