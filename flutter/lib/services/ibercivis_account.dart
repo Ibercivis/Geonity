@@ -50,20 +50,68 @@ class IbercivisAccountCode {
 /// Somebody closed the browser or declined. Not a failure to report as one.
 class IbercivisAccountCancelled implements Exception {}
 
-/// Names the text `showIbercivisAccountLinkDialog` shows. It is the web app's
-/// `IBERCIVIS_ACCOUNT_LINK_WORDING`, which says when it changes.
-const String ibercivisAccountLinkWording = '2026-12-placeholder';
+/// The text of the dialog that asks, in the language the request named.
+///
+/// It comes from the API with the offer rather than living in the app: the API
+/// records which text was accepted, and an installed app cannot be given a new
+/// one.
+class IbercivisAccountLinkWording {
+  const IbercivisAccountLinkWording({
+    required this.version,
+    required this.title,
+    required this.body,
+    required this.terms,
+    required this.declineNote,
+    required this.accept,
+    required this.decline,
+  });
+
+  factory IbercivisAccountLinkWording.fromJson(Map<String, dynamic> json) =>
+      IbercivisAccountLinkWording(
+        version: json['version'] as String,
+        title: json['title'] as String,
+        body: json['body'] as String,
+        terms: json['terms'] as String,
+        declineNote: json['decline_note'] as String,
+        accept: json['accept'] as String,
+        decline: json['decline'] as String,
+      );
+
+  /// Sent back with the acceptance.
+  final String version;
+  final String title;
+  final String body;
+  final String terms;
+  final String declineNote;
+  final String accept;
+  final String decline;
+}
 
 /// The 202 the API sends instead of a `key`; the web app's
 /// `IbercivisAccountLinkOffer` describes it.
 class IbercivisAccountLinkOffer {
-  const IbercivisAccountLinkOffer({required this.linkTicket, required this.email});
+  const IbercivisAccountLinkOffer({
+    required this.linkTicket,
+    required this.email,
+    required this.wording,
+  });
+
+  factory IbercivisAccountLinkOffer.fromJson(Map<String, dynamic> json) =>
+      IbercivisAccountLinkOffer(
+        linkTicket: json['link_ticket'] as String,
+        email: json['email'] as String,
+        wording: IbercivisAccountLinkWording.fromJson(
+          json['wording'] as Map<String, dynamic>,
+        ),
+      );
 
   /// Opaque. Sent back as it came, and only if the person accepts.
   final String linkTicket;
 
   /// The address of the account that would be linked.
   final String email;
+
+  final IbercivisAccountLinkWording wording;
 }
 
 /// Asks the person whether to link the account the offer names. True links it.

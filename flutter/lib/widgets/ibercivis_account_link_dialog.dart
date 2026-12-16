@@ -10,12 +10,14 @@ import '../services/ibercivis_account.dart';
 /// the Ibercivis account just signed in with. True only on an explicit accept:
 /// declining, or leaving the dialog any other way, links nothing.
 ///
-/// The text is the version [ibercivisAccountLinkWording] names.
+/// The text is the API's, sent with the offer. Only the links to the two
+/// documents are the app's.
 Future<bool> showIbercivisAccountLinkDialog(
   BuildContext context,
   IbercivisAccountLinkOffer offer,
 ) async {
   final l10n = AppLocalizations.of(context)!;
+  final wording = offer.wording;
   final accepted = await showDialog<bool>(
     context: context,
     builder: (context) {
@@ -35,15 +37,15 @@ Future<bool> showIbercivisAccountLinkDialog(
           );
 
       return AlertDialog(
-        title: Text(l10n.ibercivisLinkTitle),
+        title: Text(wording.title),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.ibercivisLinkBody(offer.email)),
+              Text(wording.body),
               const SizedBox(height: 12),
-              Text(l10n.ibercivisLinkTerms),
+              Text(wording.terms),
               const SizedBox(height: 4),
               Text.rich(
                 TextSpan(
@@ -56,7 +58,7 @@ Future<bool> showIbercivisAccountLinkDialog(
               ),
               const SizedBox(height: 12),
               Text(
-                l10n.ibercivisLinkDeclineNote,
+                wording.declineNote,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
@@ -65,11 +67,11 @@ Future<bool> showIbercivisAccountLinkDialog(
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.ibercivisLinkDecline),
+            child: Text(wording.decline),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.ibercivisLinkAccept),
+            child: Text(wording.accept),
           ),
         ],
       );

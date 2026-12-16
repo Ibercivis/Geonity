@@ -318,13 +318,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 8),
                     // Before the choice, not after it: an address that already has
-                    // a Geonity account may be offered a link to it, and is otherwise
-                    // refused; an address that does not gets a new and separate one.
+                    // a Geonity account may be offered a link to it, and an address
+                    // that does not gets a new and separate one. It names no password:
+                    // the same build is in use after the password sign-in closes.
                     Text(
                       'Si entras así con una dirección de correo que no tiene cuenta aquí, '
                       'se crea una cuenta de Geonity nueva y aparte. Si ya hay una cuenta '
                       'de Geonity con esa dirección, puede que se te pida vincularla a tu '
-                      'cuenta de Ibercivis; si no, inicia sesión arriba con su contraseña.',
+                      'cuenta de Ibercivis.',
                       style: TextStyle(
                         fontSize: 12,
                         color: colorScheme.onSurfaceVariant,

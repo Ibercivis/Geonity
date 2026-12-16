@@ -432,17 +432,10 @@
   "consent.gateCta": "Aceitar e continuar",
   "consent.gateCancel": "Cancelar",
   "ibercivisAccount.signingIn": "A iniciar sessão com a sua conta Ibercivis…",
-  "ibercivisAccount.emailInUse": "Já existe uma conta Geonity com este endereço de email, por isso não foi criada outra. Inicie sessão com esse endereço e a respetiva palavra-passe.",
   "ibercivisAccount.failed": "Não foi possível iniciar sessão com a sua conta Ibercivis. Tente novamente.",
   "ibercivisAccount.backToLogin": "Voltar ao início de sessão",
   "ibercivisAccount.signIn": "Iniciar sessão com a sua conta Ibercivis",
-  "ibercivisAccount.separateAccount": "Iniciar sessão desta forma com um endereço de email que não tem conta aqui cria uma conta Geonity nova e separada. Se já existe uma conta Geonity com esse endereço, poderá ser-lhe pedido que a associe à sua conta Ibercivis; caso contrário, inicie sessão abaixo com a respetiva palavra-passe.",
+  "ibercivisAccount.separateAccount": "Iniciar sessão desta forma com um endereço de email que não tem conta aqui cria uma conta Geonity nova e separada. Se já existe uma conta Geonity com esse endereço, poderá ser-lhe pedido que a associe à sua conta Ibercivis.",
   "ibercivisAccount.identifier": "Conta Ibercivis",
-  "ibercivisAccount.linkTitle": "Associar a sua conta Geonity?",
-  "ibercivisAccount.linkBody": "Já existe uma conta Geonity com {{email}}. Associe-a à sua conta Ibercivis para passar a entrar nela desta forma, com todos os seus projetos e observações.",
-  "ibercivisAccount.linkTerms": "Ao associá-la, aceita os <terms>termos de utilização</terms> e a <privacy>política de privacidade</privacy> da Geonity.",
-  "ibercivisAccount.linkDeclineNote": "Se recusar, nada muda: não inicia sessão, essa conta fica como está e não é criada uma segunda.",
-  "ibercivisAccount.linkAccept": "Associar a minha conta",
-  "ibercivisAccount.linkDecline": "Não, obrigado",
   "ibercivisAccount.linkFailed": "As contas não foram associadas. Inicie sessão novamente."
 }

@@ -1,9 +1,5 @@
 import { api } from '@/lib/axios'
-import {
-  IBERCIVIS_ACCOUNT_LINK_WORDING,
-  type IbercivisAccountCode,
-  type IbercivisAccountLinkOffer,
-} from '@/lib/ibercivis-account'
+import type { IbercivisAccountCode, IbercivisAccountLinkOffer } from '@/lib/ibercivis-account'
 import type { AuthResponse, LoginCredentials, LogoutResponse, User, UserProfile } from '@/types'
 
 export const authApi = {
@@ -50,12 +46,15 @@ export const authApi = {
         r.status === 202 ? { offer: r.data as IbercivisAccountLinkOffer } : (r.data as AuthResponse)
       ),
 
-  /** Accepts the offer: links the two accounts, and answers with a token like any sign-in. */
+  /**
+   * Accepts the offer: links the two accounts, and answers with a token like any sign-in. Names the
+   * version of the text the offer carried, which is the text the step showed.
+   */
   acceptIbercivisLink: (offer: IbercivisAccountLinkOffer) =>
     api
       .post<AuthResponse>('/users/auth/ibercivis/link/', {
         link_ticket: offer.link_ticket,
-        wording: IBERCIVIS_ACCOUNT_LINK_WORDING,
+        wording: offer.wording.version,
       })
       .then((r) => r.data),
 

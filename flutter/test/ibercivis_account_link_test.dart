@@ -12,13 +12,15 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'ibercivis_account_link_offer.dart';
+
 const code = IbercivisAccountCode(
   code: 'an-authorization-code',
   codeVerifier: 'the-verifier',
   redirectUri: 'es.ibercivis.geonity:/oauth2redirect',
 );
 
-const offer = {'link_ticket': 'one-answer', 'email': 'veteran@geonity.invalid'};
+const offer = linkOfferJson;
 
 Future<String?> storedKey() async =>
     (await SharedPreferences.getInstance()).getString(AuthService.keyStorageKey);
@@ -59,10 +61,11 @@ void main() {
 
     expect(error, isNull);
     expect(shown!.email, 'veteran@geonity.invalid');
+    expect(shown!.wording.accept, 'Link my account');
     expect(sent.last.url.path, '/api/users/auth/ibercivis/link/');
     expect(jsonDecode(sent.last.body), {
       'link_ticket': 'one-answer',
-      'wording': ibercivisAccountLinkWording,
+      'wording': 'the-version-shown',
     });
     expect(await storedKey(), 'the-key');
   });
@@ -91,15 +94,26 @@ void main() {
     expect(await storedKey(), isNull);
   });
 
-  test('without an offer nobody is asked', () async {
+  test('without an offer nobody is asked, and the API says what to do next', () async {
     var asked = false;
 
     final error = await redeem(
-      [http.Response(jsonEncode({'email': ['in use']}), 400)],
+      [http.Response(jsonEncode({'email': ['Escribe a info@ibercivis.es']}), 400)],
       confirmLink: (_) async => asked = true,
     );
 
-    expect(error, contains('Ya hay una cuenta de Geonity'));
+    expect(error, 'Escribe a info@ibercivis.es');
     expect(asked, isFalse);
+  });
+
+  test('declining names no password to sign in with', () async {
+    final error = await redeem(
+      [http.Response(jsonEncode(offer), 202)],
+      confirmLink: (_) async => false,
+    );
+
+    // The same build is in use after the password sign-in closes.
+    expect(error, isNot(contains('contraseña')));
+    expect(error, isNot(contains('como hasta ahora')));
   });
 }

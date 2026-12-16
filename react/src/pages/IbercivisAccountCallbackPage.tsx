@@ -9,9 +9,15 @@ import { IbercivisAccountLinkStep } from '@/components/IbercivisAccountLinkStep'
 import { useCompleteSignIn } from '@/hooks/use-complete-sign-in'
 import logoSrc from '@/assets/logo.webp'
 
-/** The API refuses an address another account here already uses, under `email`. */
-function isAddressInUse(error: unknown) {
-  return axios.isAxiosError(error) && error.response?.status === 400 && Boolean(error.response.data?.email)
+/**
+ * The API refuses an address another account here already uses with a message under `email`, which
+ * says what to do next: only the API knows whether a password still opens that account. Null for
+ * any other failure.
+ */
+function addressInUseMessage(error: unknown): string | null {
+  if (!axios.isAxiosError(error) || error.response?.status !== 400) return null
+  const [message] = error.response.data?.email ?? []
+  return typeof message === 'string' ? message : null
 }
 
 /**
@@ -40,7 +46,7 @@ export function IbercivisAccountCallbackPage() {
         if ('offer' in answer) setOffer(answer.offer)
         else await completeSignIn(answer.key)
       } catch (error) {
-        setFailure(isAddressInUse(error) ? t('ibercivisAccount.emailInUse') : t('ibercivisAccount.failed'))
+        setFailure(addressInUseMessage(error) ?? t('ibercivisAccount.failed'))
       }
     })()
   }, [completeSignIn, t])
@@ -72,7 +78,7 @@ export function IbercivisAccountCallbackPage() {
         <CardContent className="space-y-4 text-center text-sm">
           {offer ? (
             <IbercivisAccountLinkStep
-              email={offer.email}
+              wording={offer.wording}
               busy={linking}
               onAccept={accept}
               onDecline={() => navigate('/login', { replace: true })}

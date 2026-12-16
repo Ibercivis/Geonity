@@ -358,13 +358,13 @@ class AuthService {
       }
 
       if (response.statusCode == 202) {
-        final body = jsonDecode(utf8.decode(response.bodyBytes));
-        final offer = IbercivisAccountLinkOffer(
-          linkTicket: body['link_ticket'] as String,
-          email: body['email'] as String,
+        final offer = IbercivisAccountLinkOffer.fromJson(
+          jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>,
         );
         if (!await confirmLink(offer)) {
-          return 'No se ha vinculado ninguna cuenta. Puedes seguir entrando en la tuya como hasta ahora.';
+          // True whether or not that account still has a password to sign in
+          // with, which this build cannot know.
+          return 'No has iniciado sesión: no se ha vinculado ninguna cuenta ni se ha creado otra.';
         }
         final accepted = await http.post(
           Uri.parse('${AppConfig.apiUrl}/users/auth/ibercivis/link/'),
@@ -374,7 +374,7 @@ class AuthService {
           },
           body: jsonEncode({
             'link_ticket': offer.linkTicket,
-            'wording': ibercivisAccountLinkWording,
+            'wording': offer.wording.version,
           }),
         ).timeout(const Duration(seconds: 15));
         if (accepted.statusCode == 200 && await _keepIbercivisKey(accepted)) {
@@ -385,13 +385,13 @@ class AuthService {
       }
 
       // The backend refuses an address an account here already holds, and says so
-      // under `email`, which nothing posted above carries. So this refusal is told
-      // apart by where it arrives rather than by the words it arrives in.
+      // under `email`, which nothing posted above carries. Its message is shown as it
+      // comes: only the backend knows whether a password still opens that account.
       if (response.statusCode == 400) {
         final body = jsonDecode(utf8.decode(response.bodyBytes));
-        if (body is Map && body['email'] != null) {
-          return 'Ya hay una cuenta de Geonity con esta dirección de correo, '
-              'así que no se ha creado otra. Inicia sesión con esa dirección y su contraseña.';
+        if (body is Map && body['email'] is List && body['email'].isNotEmpty) {
+          final message = body['email'].first;
+          if (message is String) return message;
         }
       }
 

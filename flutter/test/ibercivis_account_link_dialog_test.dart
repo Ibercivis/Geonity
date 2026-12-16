@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geonity/l10n/app_localizations.dart';
-import 'package:geonity/services/ibercivis_account.dart';
 import 'package:geonity/widgets/ibercivis_account_link_dialog.dart';
 
-const offer = IbercivisAccountLinkOffer(
-  linkTicket: 'one-answer',
-  email: 'ana@example.org',
-);
+import 'ibercivis_account_link_offer.dart';
 
 /// Opens the dialog from a button and keeps what it answered.
 Future<List<bool>> openDialog(WidgetTester tester) async {
@@ -20,7 +16,7 @@ Future<List<bool>> openDialog(WidgetTester tester) async {
       home: Builder(
         builder: (context) => TextButton(
           onPressed: () async =>
-              answers.add(await showIbercivisAccountLinkDialog(context, offer)),
+              answers.add(await showIbercivisAccountLinkDialog(context, linkOffer)),
           child: const Text('sign in'),
         ),
       ),
@@ -32,10 +28,13 @@ Future<List<bool>> openDialog(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('names the account and the terms before linking it', (tester) async {
+  testWidgets('shows the text the API sent, and the terms, before linking', (tester) async {
     await openDialog(tester);
 
-    expect(find.textContaining('ana@example.org'), findsOneWidget);
+    final wording = linkOffer.wording;
+    for (final text in [wording.title, wording.body, wording.terms, wording.declineNote]) {
+      expect(find.text(text), findsOneWidget);
+    }
     expect(find.textContaining('Terms of Use'), findsOneWidget);
   });
 

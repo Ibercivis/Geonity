@@ -73,9 +73,11 @@ With both set, the login page changes:
 - The profile page shows the identifier of the Ibercivis account, under "Ibercivis account".
 - When the API offers to link an existing account (`IBERCIVIS_ACCOUNT_LINKING` in its
   `LOCAL-DEV.md`), the callback page asks before signing anybody in. "Link my account" signs in to
-  that account; "No, thanks" goes back to the sign-in page and sends nothing. The wording version
-  it sends, `IBERCIVIS_ACCOUNT_LINK_WORDING` in `src/lib/ibercivis-account.ts`, has to match the
-  API's or the API refuses the acceptance.
+  that account; "No, thanks" goes back to the sign-in page and sends nothing. The step's text comes
+  with the offer, in the page's language, and so does its version, which the acceptance sends back.
+  Only the links to the terms of use and the privacy policy are the app's.
+- When the API refuses an address already in use, the page shows the API's message: only the API
+  knows whether that account still signs in with a password.
 
 Without them, the button is not shown and nothing else changes.
 
@@ -149,7 +151,8 @@ flutter run \
 With both of the last two set, **"Continuar con una cuenta de Ibercivis"** appears on the login
 screen, under the same paragraph the web app shows: an address with no account here gets a new and
 separate Geonity account, and an address that already has one is refused. An offer to link it is
-asked about in a dialog, as on the web. Without them the button is
+asked about in a dialog, as on the web, with the text the API sends. A refusal shows the API's
+message. Without them the button is
 not shown and nothing else changes. The email-and-password sign-in and the Google button are
 untouched either way.
 
