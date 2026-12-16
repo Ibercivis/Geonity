@@ -1,6 +1,6 @@
 import 'package:geonity/services/ibercivis_account.dart';
 
-/// An offer as the API sends it, its text in English.
+/// The 202 body of an offer to link, with English text.
 const linkOfferJson = {
   'link_ticket': 'one-answer',
   'email': 'veteran@geonity.invalid',

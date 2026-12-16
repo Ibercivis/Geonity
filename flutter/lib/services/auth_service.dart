@@ -386,7 +386,7 @@ class AuthService {
 
       // The backend refuses an address an account here already holds, and says so
       // under `email`, which nothing posted above carries. Its message is shown as it
-      // comes: only the backend knows whether a password still opens that account.
+      // comes, as the web app's callback page says why.
       if (response.statusCode == 400) {
         final body = jsonDecode(utf8.decode(response.bodyBytes));
         if (body is Map && body['email'] is List && body['email'].isNotEmpty) {

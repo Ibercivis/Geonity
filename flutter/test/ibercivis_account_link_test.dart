@@ -112,7 +112,6 @@ void main() {
       confirmLink: (_) async => false,
     );
 
-    // The same build is in use after the password sign-in closes.
     expect(error, isNot(contains('contraseña')));
     expect(error, isNot(contains('como hasta ahora')));
   });

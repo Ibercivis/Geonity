@@ -50,10 +50,8 @@ class IbercivisAccountCode {
 /// Somebody closed the browser or declined. Not a failure to report as one.
 class IbercivisAccountCancelled implements Exception {}
 
-/// The text of the dialog that asks, in the language the request named.
-///
-/// It comes from the API with the offer rather than living in the app, because
-/// an installed app cannot be given a new one.
+/// The dialog's text; the web app's `IbercivisAccountLinkWording` describes it.
+/// Not held in the app, because an installed app cannot be given a new one.
 class IbercivisAccountLinkWording {
   const IbercivisAccountLinkWording({
     required this.version,

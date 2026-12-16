@@ -10,8 +10,8 @@ import '../services/ibercivis_account.dart';
 /// the Ibercivis account just signed in with. True only on an explicit accept:
 /// declining, or leaving the dialog any other way, links nothing.
 ///
-/// The text is the API's, sent with the offer. Only the links to the two
-/// documents are the app's.
+/// What it shows is the offer's [IbercivisAccountLinkWording], and the app's
+/// own links to both documents.
 Future<bool> showIbercivisAccountLinkDialog(
   BuildContext context,
   IbercivisAccountLinkOffer offer,
