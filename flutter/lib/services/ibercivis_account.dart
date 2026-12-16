@@ -52,9 +52,8 @@ class IbercivisAccountCancelled implements Exception {}
 
 /// The text of the dialog that asks, in the language the request named.
 ///
-/// It comes from the API with the offer rather than living in the app: the API
-/// records which text was accepted, and an installed app cannot be given a new
-/// one.
+/// It comes from the API with the offer rather than living in the app, because
+/// an installed app cannot be given a new one.
 class IbercivisAccountLinkWording {
   const IbercivisAccountLinkWording({
     required this.version,
