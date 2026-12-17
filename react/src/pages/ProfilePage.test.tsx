@@ -40,7 +40,7 @@ function openTheProfile(user: Partial<User>) {
   )
 }
 
-test('with the email address changed in the Ibercivis account, the profile shows it read-only and links there', async () => {
+test('when the address can be changed only in the Ibercivis account, the profile shows it read-only and links there', async () => {
   openTheProfile({ ibercivis_account_only: true })
 
   expect(await screen.findByText('ada@geonity.invalid')).toBeTruthy()
