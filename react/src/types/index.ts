@@ -28,6 +28,11 @@ export interface User {
   is_staff?: boolean
   /** The identifier of the Ibercivis account this user signs in with, if any. "Who am I" only. */
   ibercivis_account_id?: string | null
+  /**
+   * The API's `IBERCIVIS_ACCOUNT_ONLY`. True when the email address is changed only in the
+   * Ibercivis account, and every sign-in with it copies the address here. "Who am I" only.
+   */
+  ibercivis_account_only?: boolean
 }
 
 export interface UserProfile {

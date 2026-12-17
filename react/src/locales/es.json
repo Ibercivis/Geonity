@@ -580,5 +580,6 @@
   "ibercivisAccount.signIn": "Inicia sesión con tu cuenta de Ibercivis",
   "ibercivisAccount.separateAccount": "Si entras así con una dirección de correo que no tiene cuenta aquí, se crea una cuenta de Geonity nueva y aparte. Si ya hay una cuenta de Geonity con esa dirección, puede que se te pida vincularla a tu cuenta de Ibercivis.",
   "ibercivisAccount.identifier": "Cuenta de Ibercivis",
+  "ibercivisAccount.changeEmail": "Cámbialo en tu cuenta de Ibercivis",
   "ibercivisAccount.linkFailed": "No se han vinculado las cuentas. Vuelve a iniciar sesión."
 }

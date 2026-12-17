@@ -580,5 +580,6 @@
   "ibercivisAccount.signIn": "Sign in with your Ibercivis account",
   "ibercivisAccount.separateAccount": "Signing in this way with an email address that has no account here creates a new, separate Geonity account. If a Geonity account already uses that address, you may be asked to link it to your Ibercivis account.",
   "ibercivisAccount.identifier": "Ibercivis account",
+  "ibercivisAccount.changeEmail": "Change it in your Ibercivis account",
   "ibercivisAccount.linkFailed": "The accounts were not linked. Please sign in again."
 }

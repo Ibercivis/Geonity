@@ -36,6 +36,7 @@
 - [ ] "Inicia sesión con tu cuenta de Ibercivis" lleva al servicio de acceso de Ibercivis
 - [ ] Completar el flujo con una dirección sin cuenta aquí → vuelve a `/auth/ibercivis/callback`, muestra el consentimiento y redirige a `/`
 - [ ] El perfil muestra "Cuenta de Ibercivis" con su identificador
+- [ ] Con `IBERCIVIS_ACCOUNT_ONLY` activo en la API, el perfil muestra el correo sin poder editarlo y el enlace "Cámbialo en tu cuenta de Ibercivis" lleva a `<VITE_IBERCIVIS_ACCOUNT_ISSUER>/account`
 - [ ] Volver a entrar con la misma cuenta → misma cuenta de Geonity, sin pedir consentimiento otra vez
 - [ ] Con una dirección que ya tiene cuenta aquí → "Ya hay una cuenta de Geonity con esta dirección de correo…"; no se crea ninguna
 - [ ] Rechazar el acceso en el servicio → "No se ha podido iniciar sesión…" y enlace "Volver a iniciar sesión" a `/login`; no se crea ninguna cuenta
