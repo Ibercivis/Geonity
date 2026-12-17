@@ -71,7 +71,7 @@ With both set, the login page changes:
   secret — the API's `LOCAL-DEV.md` has the four variables it needs. The browser never holds a
   token from the service.
 - The profile page shows the identifier of the Ibercivis account, under "Ibercivis account".
-- When the API offers to link an existing account (`IBERCIVIS_ACCOUNT_LINKING` in its
+- When the API offers to link an existing account (`IBERCIVIS_ACCOUNT_ONLY` in its
   `LOCAL-DEV.md`), the callback page asks before signing anybody in. "Link my account" signs in to
   that account; "No, thanks" goes back to the sign-in page and sends nothing. The step's text comes
   with the offer, in the page's language, and so does its version, which the acceptance sends back.
