@@ -28,6 +28,8 @@ export const fr = {
     failed: 'La connexion avec votre compte Ibercivis n\'a pas abouti. Veuillez réessayer.',
     linkFailed: 'Les comptes n\'ont pas été liés. Veuillez vous reconnecter.',
     backToLogin: 'Retour à la connexion',
+    termsOfUse: 'Conditions d\'utilisation',
+    privacyPolicy: 'Politique de confidentialité',
   },
   google: {
     title: 'Connexion avec Google',

@@ -28,6 +28,8 @@ export const de = {
     failed: 'Die Anmeldung mit deinem Ibercivis-Konto hat nicht geklappt. Bitte versuche es erneut.',
     linkFailed: 'Die Konten wurden nicht verknüpft. Bitte melde dich erneut an.',
     backToLogin: 'Zurück zur Anmeldung',
+    termsOfUse: 'Nutzungsbedingungen',
+    privacyPolicy: 'Datenschutzrichtlinie',
   },
   google: {
     title: 'Anmeldung mit Google',

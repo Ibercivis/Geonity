@@ -10,6 +10,20 @@ import {
 } from '@/features/auth/ibercivis-account'
 import { acceptIbercivisLink, IbercivisAccountRefusal, loginWithIbercivisCode } from '@/lib/api/auth'
 
+/**
+ * The web app serves the two documents the link step names. The panel has no copy of them.
+ * The links open in a new tab, because the offer exists only on this page.
+ */
+const WEB_APP_URL = ((import.meta.env.VITE_WEB_APP_URL as string | undefined) ?? '').trim() || 'https://geonity.ibercivis.es'
+
+function DocumentLink({ path, label }: { path: string; label: string }) {
+  return (
+    <a href={new URL(path, WEB_APP_URL).href} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+      {label}
+    </a>
+  )
+}
+
 function keepSession({ authKey, userEmail, userLabel }: { authKey: string | null; userEmail: string; userLabel: string }) {
   if (!authKey) throw new Error('No session token')
   window.localStorage.setItem('geonity.authKey', authKey)
@@ -73,7 +87,13 @@ export function IbercivisAccountCallbackPage() {
           {offer ? (
             <>
               <p>{offer.wording.body}</p>
-              <p>{offer.wording.terms}</p>
+              <div className="space-y-1">
+                <p>{offer.wording.terms}</p>
+                <p className="flex flex-wrap gap-x-3">
+                  <DocumentLink path="/terms-of-use" label={t('ibercivisAccount.termsOfUse')} />
+                  <DocumentLink path="/privacy-policy" label={t('ibercivisAccount.privacyPolicy')} />
+                </p>
+              </div>
               <p className="text-xs text-muted-foreground">{offer.wording.decline_note}</p>
               <div className="flex flex-col gap-2">
                 <Button type="button" disabled={linking} onClick={() => void accept()}>

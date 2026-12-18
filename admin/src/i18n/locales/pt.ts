@@ -28,6 +28,8 @@ export const pt = {
     failed: 'Não foi possível iniciar sessão com a sua conta Ibercivis. Tente novamente.',
     linkFailed: 'As contas não foram associadas. Inicie sessão novamente.',
     backToLogin: 'Voltar ao início de sessão',
+    termsOfUse: 'Termos de Utilização',
+    privacyPolicy: 'Política de Privacidade',
   },
   google: {
     title: 'A entrar com o Google',

@@ -28,6 +28,8 @@ export const en = {
     failed: 'Signing in with your Ibercivis account did not work. Please try again.',
     linkFailed: 'The accounts were not linked. Please sign in again.',
     backToLogin: 'Back to sign in',
+    termsOfUse: 'Terms of Use',
+    privacyPolicy: 'Privacy Policy',
   },
   google: {
     title: 'Signing in with Google',

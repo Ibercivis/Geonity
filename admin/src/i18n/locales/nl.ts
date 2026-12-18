@@ -28,6 +28,8 @@ export const nl = {
     failed: 'Inloggen met je Ibercivis-account is niet gelukt. Probeer het opnieuw.',
     linkFailed: 'De accounts zijn niet gekoppeld. Log opnieuw in.',
     backToLogin: 'Terug naar inloggen',
+    termsOfUse: 'Gebruiksvoorwaarden',
+    privacyPolicy: 'Privacybeleid',
   },
   google: {
     title: 'Inloggen met Google',

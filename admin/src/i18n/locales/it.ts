@@ -28,6 +28,8 @@ export const it = {
     failed: 'Non è stato possibile accedere con il tuo account Ibercivis. Riprova.',
     linkFailed: 'Gli account non sono stati collegati. Accedi di nuovo.',
     backToLogin: 'Torna all\'accesso',
+    termsOfUse: 'Termini di Utilizzo',
+    privacyPolicy: 'Informativa sulla Privacy',
   },
   google: {
     title: 'Accesso con Google',

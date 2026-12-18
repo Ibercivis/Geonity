@@ -20,6 +20,7 @@ npm run dev
 | `VITE_MAPBOX_TOKEN` | Mapbox public access token |
 | `VITE_GOOGLE_CLIENT_ID`, `VITE_GOOGLE_REDIRECT_URI`, `VITE_GOOGLE_REDIRECT_URI_DEV` | Google sign-in |
 | `VITE_IBERCIVIS_ACCOUNT_ISSUER`, `VITE_IBERCIVIS_ACCOUNT_CLIENT_ID` | Sign-in with an Ibercivis account. Without both, the button is not shown |
+| `VITE_WEB_APP_URL` | The web app, which serves the terms of use and the privacy policy that the step to link accounts names. Default: `https://geonity.ibercivis.es` |
 
 `VITE_*` values are **built into the JavaScript bundle**, so the build output depends on your `.env`. Keep the production `.env` (it is not versioned).
 
