@@ -84,7 +84,8 @@ With both set, the login page changes:
   to `<VITE_IBERCIVIS_ACCOUNT_ISSUER>/account`, the page of the service where the Ibercivis account
   is changed.
 
-Without them, the button is not shown and nothing else changes.
+Without them, the button is not shown. With `IBERCIVIS_ACCOUNT_ONLY` on in the API, the profile
+page still shows the address read-only, with no link.
 
 `npm test` runs the web app's tests, with Vitest.
 
