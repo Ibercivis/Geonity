@@ -15,6 +15,7 @@ import { authApi } from '@/api/auth'
 import logoSrc from '@/assets/logo.webp'
 import { toast } from '@/hooks/use-toast'
 import { useCompleteSignIn } from '@/hooks/use-complete-sign-in'
+import { useSignInOptions } from '@/hooks/use-sign-in-options'
 import { ibercivisAccountEnabled, startIbercivisAccountSignIn } from '@/lib/ibercivis-account'
 
 const schema = z.object({
@@ -39,6 +40,8 @@ function GoogleIcon() {
 export function LoginPage() {
   const { t } = useTranslation()
   const { completeSignIn, consentGate } = useCompleteSignIn()
+  const { ibercivisAccountOnly } = useSignInOptions()
+  const otherWaysIn = ibercivisAccountOnly === false
 
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -178,42 +181,55 @@ export function LoginPage() {
               </div>
             )}
 
-            <Button
-              variant="outline"
-              className="w-full"
-              onClick={() => googleLogin()}
-              disabled={isLoading}
-            >
-              <GoogleIcon />
-              {t('loginWithGoogle')}
-            </Button>
-
-            <div className="flex items-center gap-3">
-              <Separator className="flex-1" />
-              <span className="text-xs text-muted-foreground">or</span>
-              <Separator className="flex-1" />
-            </div>
-
-            <form onSubmit={handleSubmit((data) => loginMutation.mutate(data))} className="space-y-4">
-              <div className="space-y-1">
-                <Label htmlFor="email">{t('email')}</Label>
-                <Input id="email" type="email" {...register('email')} />
-                {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
-              </div>
-              <div className="space-y-1">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="password">{t('password')}</Label>
-                  <Link to="/forgot-password" className="text-xs text-primary hover:underline">
-                    {t('forgotPassword')}
-                  </Link>
-                </div>
-                <Input id="password" type="password" {...register('password')} />
-                {errors.password && <p className="text-xs text-destructive">{errors.password.message}</p>}
-              </div>
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {loginMutation.isPending ? t('loading') : t('login')}
+            {/* Hidden until the API says the other ways in are open, so that they do not show
+                and then disappear. */}
+            {otherWaysIn && (
+              <>
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => googleLogin()}
+                disabled={isLoading}
+              >
+                <GoogleIcon />
+                {t('loginWithGoogle')}
               </Button>
-            </form>
+
+              <div className="flex items-center gap-3">
+                <Separator className="flex-1" />
+                <span className="text-xs text-muted-foreground">or</span>
+                <Separator className="flex-1" />
+              </div>
+
+              <form onSubmit={handleSubmit((data) => loginMutation.mutate(data))} className="space-y-4">
+                <div className="space-y-1">
+                  <Label htmlFor="email">{t('email')}</Label>
+                  <Input id="email" type="email" {...register('email')} />
+                  {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
+                </div>
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="password">{t('password')}</Label>
+                    <Link to="/forgot-password" className="text-xs text-primary hover:underline">
+                      {t('forgotPassword')}
+                    </Link>
+                  </div>
+                  <Input id="password" type="password" {...register('password')} />
+                  {errors.password && <p className="text-xs text-destructive">{errors.password.message}</p>}
+                </div>
+                <Button type="submit" className="w-full" disabled={isLoading}>
+                  {loginMutation.isPending ? t('loading') : t('login')}
+                </Button>
+              </form>
+
+              <div className="text-center text-sm text-muted-foreground">
+                {t('noAccount')}{' '}
+                <Link to="/register" className="text-primary hover:underline">
+                  {t('register')}
+                </Link>
+              </div>
+              </>
+            )}
 
             <div className="flex items-center justify-center gap-3 pt-2 text-xs text-muted-foreground/50">
               <Link to="/privacy-policy" className="hover:text-muted-foreground hover:underline">

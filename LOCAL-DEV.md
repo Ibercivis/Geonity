@@ -89,9 +89,11 @@ page still shows the address read-only, with no link.
 
 `npm test` runs the web app's tests, with Vitest.
 
-**The web app no longer creates accounts.** The "register" link is gone and `/register` leads to
-`/login`, with or without the two variables. The API's `POST /api/users/registration/` stays open,
-because the mobile app still creates its accounts there.
+**The sign-in page asks the API which ways in are open**, at
+`/api/users/authentication/sign-in-options/`. With `IBERCIVIS_ACCOUNT_ONLY` on, it shows only the
+Ibercivis button, and `/register` and `/forgot-password` lead to `/login`. With the setting off, or
+with an API that does not have that route, it also shows Google, the password form, the password
+reset and the "Register" link.
 
 ## The admin panel
 

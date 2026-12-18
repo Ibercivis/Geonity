@@ -1,10 +1,24 @@
 import { api } from '@/lib/axios'
 import type { IbercivisAccountCode, IbercivisAccountLinkOffer } from '@/lib/ibercivis-account'
-import type { AuthResponse, LoginCredentials, LogoutResponse, User, UserProfile } from '@/types'
+import type { AuthResponse, LoginCredentials, LogoutResponse, RegisterCredentials, User, UserProfile } from '@/types'
 
 export const authApi = {
   login: (data: LoginCredentials) =>
     api.post<AuthResponse>('/users/authentication/login/', data).then((r) => r.data),
+
+  register: (data: RegisterCredentials) =>
+    api.post('/users/registration/', data).then((r) => r.data),
+
+  /**
+   * Whether "Sign in with Ibercivis" is the only way in. Any answer but a 200, such as the 404 of
+   * an API without this route, means every way in is open, and shows no error.
+   */
+  getSignInOptions: () =>
+    api
+      .get<{ ibercivis_account_only: boolean }>('/users/authentication/sign-in-options/', {
+        validateStatus: () => true,
+      })
+      .then((r) => r.status === 200 && r.data.ibercivis_account_only === true),
 
   /** Sends the reset email; the link in it opens a page served by the backend. */
   requestPasswordReset: (email: string) =>
