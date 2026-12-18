@@ -89,9 +89,11 @@ page still shows the address read-only, with no link.
 
 `npm test` runs the web app's tests, with Vitest.
 
-**The web app no longer creates accounts.** The "register" link is gone and `/register` leads to
-`/login`, with or without the two variables. The API's `POST /api/users/registration/` stays open,
-because the mobile app still creates its accounts there.
+**The sign-in page asks the API which sign-in methods are enabled**, at
+`/api/users/authentication/sign-in-options/`. With `IBERCIVIS_ACCOUNT_ONLY` on, it shows only the
+Ibercivis button, and `/register` and `/forgot-password` lead to `/login`. With the setting off, or
+with an API that does not have that endpoint, it also shows Google, the password form, the password
+reset and the "Register" link.
 
 ## The admin panel
 
@@ -113,8 +115,22 @@ cd admin && npm install && npm run dev
 Sign in as `rosa@geonity.invalid`, which is the staff account that owns the sample projects: the
 panel's listings are staff-only, so a volunteer account sees nothing.
 
-The panel signs in with a password or with Google only. It has no Ibercivis sign-in, so it never
-offers to link an account either.
+To sign in with an Ibercivis account, add the same two variables the web app reads:
+
+```sh
+VITE_IBERCIVIS_ACCOUNT_ISSUER=https://broker.localtest.me:8443/realms/citsci
+VITE_IBERCIVIS_ACCOUNT_CLIENT_ID=geonity
+```
+
+The panel's callback page is `<admin panel>/auth/ibercivis/callback`. The API accepts it only when
+`IBERCIVIS_ACCOUNT_ADMIN_PANEL_REDIRECT_URI` names it. The panel sends that URL with the code, so
+the API can tell the panel from the web app. If a Geonity account already has the same email, the
+panel asks whether to link the two accounts, with the text the API sends, as the web app does.
+
+The login page shows the same sign-in methods as the web app's sign-in page, by the rule above.
+
+Signing out of the panel deletes the API's token only. The Ibercivis session stays open, so the next
+sign-in with Ibercivis asks for no password.
 
 ## Maps
 

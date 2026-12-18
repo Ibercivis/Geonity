@@ -21,6 +21,16 @@ export const pt = {
     emailError: 'Introduza um e-mail válido',
     passwordError: 'A senha é obrigatória',
   },
+  ibercivisAccount: {
+    title: 'A entrar com a Ibercivis',
+    signIn: 'Iniciar sessão com a sua conta Ibercivis',
+    signingIn: 'A iniciar sessão com a sua conta Ibercivis…',
+    failed: 'Não foi possível iniciar sessão com a sua conta Ibercivis. Tente novamente.',
+    linkFailed: 'As contas não foram associadas. Inicie sessão novamente.',
+    backToLogin: 'Voltar ao início de sessão',
+    termsOfUse: 'Termos de Utilização',
+    privacyPolicy: 'Política de Privacidade',
+  },
   google: {
     title: 'A entrar com o Google',
     description: 'Estamos a validar a sua conta e a criar a sessão.',

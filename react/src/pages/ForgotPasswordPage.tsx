@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useMutation } from '@tanstack/react-query'
 import { MailCheck } from 'lucide-react'
@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { authApi } from '@/api/auth'
 import logoSrc from '@/assets/logo.webp'
+import { useSignInOptions } from '@/hooks/use-sign-in-options'
 
 const schema = z.object({
   email: z.string().email(),
@@ -21,6 +22,7 @@ type FormData = z.infer<typeof schema>
 export function ForgotPasswordPage() {
   const { t } = useTranslation()
   const [sent, setSent] = useState(false)
+  const { ibercivisAccountOnly } = useSignInOptions()
 
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -32,6 +34,10 @@ export function ForgotPasswordPage() {
     mutationFn: (data: FormData) => authApi.requestPasswordReset(data.email),
     onSuccess: () => setSent(true),
   })
+
+  if (ibercivisAccountOnly !== false) {
+    return ibercivisAccountOnly ? <Navigate to="/login" replace /> : null
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center p-8 bg-background">
