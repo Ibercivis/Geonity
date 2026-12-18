@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, expect, test, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import i18n from '@/lib/i18n'
@@ -46,7 +46,18 @@ test('when the address can be changed only in the Ibercivis account, the profile
   expect(await screen.findByText('ada@geonity.invalid')).toBeTruthy()
   const link = screen.getByRole('link', { name: /change it in your ibercivis account/i })
   expect(link.getAttribute('href')).toBe('https://accounts.ibercivis.test/realms/citsci/account')
-  expect(screen.queryByRole('textbox')).toBeNull()
+})
+
+test('the edit dialog neither shows the address nor sends it', async () => {
+  openTheProfile({ ibercivis_account_only: true })
+
+  fireEvent.click(await screen.findByRole('button', { name: /edit profile/i }))
+  expect(screen.queryByDisplayValue('ada@geonity.invalid')).toBeNull()
+  api.answers.push({ status: 200, data: profile })
+  fireEvent.click(screen.getByRole('button', { name: /save/i }))
+
+  await waitFor(() => expect(api.sent).toHaveLength(2))
+  expect((api.sent[1].data as FormData).has('email')).toBe(false)
 })
 
 test('otherwise the profile shows no address, as before', async () => {
