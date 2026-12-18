@@ -38,9 +38,8 @@ function keepSessionAndOpenPanel({ authKey, userEmail, userLabel }: { authKey: s
 /**
  * The page that the Ibercivis sign-in service returns to.
  *
- * If a Geonity account already uses the address, the API offers to link it. This page then
- * asks before it signs anybody in. The text of that question is the API's, because the API
- * records which text was accepted.
+ * When the API answers with an offer to link accounts, this page asks before it signs anybody
+ * in. The text of that question is the API's, because the API records which text was accepted.
  */
 export function IbercivisAccountCallbackPage() {
   const { t } = useTranslation()

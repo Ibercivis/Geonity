@@ -89,10 +89,10 @@ page still shows the address read-only, with no link.
 
 `npm test` runs the web app's tests, with Vitest.
 
-**The sign-in page asks the API which ways to sign in are open**, at
+**The sign-in page asks the API which sign-in methods are enabled**, at
 `/api/users/authentication/sign-in-options/`. With `IBERCIVIS_ACCOUNT_ONLY` on, it shows only the
 Ibercivis button, and `/register` and `/forgot-password` lead to `/login`. With the setting off, or
-with an API that does not have that route, it also shows Google, the password form, the password
+with an API that does not have that endpoint, it also shows Google, the password form, the password
 reset and the "Register" link.
 
 ## The admin panel
@@ -123,13 +123,11 @@ VITE_IBERCIVIS_ACCOUNT_CLIENT_ID=geonity
 ```
 
 The panel's callback page is `<admin panel>/auth/ibercivis/callback`. The API accepts it only when
-`IBERCIVIS_ACCOUNT_ADMIN_PANEL_REDIRECT_URI` names it. The panel sends that address with the code,
-so the API can tell the panel from the web app. If a Geonity account already uses the address, the
+`IBERCIVIS_ACCOUNT_ADMIN_PANEL_REDIRECT_URI` names it. The panel sends that URL with the code, so
+the API can tell the panel from the web app. If a Geonity account already has the same email, the
 panel asks whether to link the two accounts, with the text the API sends, as the web app does.
 
-The login page asks the API which ways to sign in are open, as the web app's does. With
-`IBERCIVIS_ACCOUNT_ONLY` on, it shows only the Ibercivis button. With the setting off, it also shows
-Google and the password form.
+The login page shows the same sign-in methods as the web app's sign-in page, by the rule above.
 
 Signing out of the panel deletes the API's token only. The Ibercivis session stays open, so the next
 sign-in with Ibercivis asks for no password.

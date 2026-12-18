@@ -48,7 +48,6 @@ async function discover(): Promise<oauth.AuthorizationServer> {
   return oauth.processDiscoveryResponse(issuerUrl, response)
 }
 
-/** Opens the service's sign-in page in this tab. */
 export async function startIbercivisAccountSignIn(): Promise<void> {
   const as = await discover()
   if (!as.authorization_endpoint) throw new Error('The service names no authorization endpoint')

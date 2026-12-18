@@ -157,8 +157,8 @@ export type IbercivisAccountLinkWording = {
 }
 
 /**
- * The API's answer when a Geonity account already uses the address: no token yet, and an
- * offer to link that account, valid for one answer within a few minutes.
+ * The API's 202 answer: no token yet, and an offer to link the Geonity account that has this
+ * email. The offer is valid for one answer within a few minutes.
  */
 export type IbercivisAccountLinkOffer = {
   link_ticket: string
