@@ -224,8 +224,8 @@ async function postToIbercivisAccount(path: string, payload: unknown): Promise<{
   })
   const { body } = await readResponseBody(res)
   if (res.status === 400) {
-    const message = extractServerError(body)
-    if (message) throw new IbercivisAccountRefusal(message)
+    const [message] = ((body as Record<string, unknown> | null)?.email as unknown[] | undefined) ?? []
+    if (typeof message === 'string') throw new IbercivisAccountRefusal(message)
   }
   if (!res.ok) throw new Error(`Ibercivis (${res.status})`)
   return { res, body }
