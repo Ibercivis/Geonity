@@ -1,7 +1,5 @@
 import i18n from 'i18next'
 
-import type { IbercivisAccountCode, IbercivisAccountLinkOffer } from '@/features/auth/ibercivis-account'
-
 import { buildApiUrl, buildAuthHeaders, extractServerError, readResponseBody } from './http'
 
 export const CURRENT_TERMS_VERSION = '2025-04'
@@ -145,25 +143,58 @@ export async function loginWithGoogleCode({
 }
 
 /**
- * Whether signing in with an Ibercivis account is the only way in. Any answer but a 200 is
- * `false`: an API without the route has every other way in open.
+ * The text of the step that asks whether to link the accounts. The API sends it in the
+ * language the request named, and records `version` with the acceptance.
  */
-export async function fetchIbercivisAccountOnly(): Promise<boolean> {
+export type IbercivisAccountLinkWording = {
+  version: string
+  title: string
+  body: string
+  terms: string
+  decline_note: string
+  accept: string
+  decline: string
+}
+
+/**
+ * The API's answer when a Geonity account already uses the address: no token yet, and an
+ * offer to link that account, valid for one answer within a few minutes.
+ */
+export type IbercivisAccountLinkOffer = {
+  link_ticket: string
+  email: string
+  wording: IbercivisAccountLinkWording
+}
+
+/** What the callback page sends to the API. */
+export type IbercivisAccountCode = {
+  code: string
+  code_verifier: string
+  redirect_uri: string
+}
+
+/**
+ * Whether signing in with an Ibercivis account is the only way to sign in. Any answer but a 200 is
+ * `false`: an API without the route has every other way to sign in open. No answer at all is
+ * `undefined`, as in the web app, so the login page shows only what it knows is open.
+ */
+export async function fetchIbercivisAccountOnly(): Promise<boolean | undefined> {
+  let res: Response
   try {
-    const res = await fetch(buildApiUrl('/api/users/authentication/sign-in-options/'), {
+    res = await fetch(buildApiUrl('/api/users/authentication/sign-in-options/'), {
       headers: { accept: 'application/json' },
     })
-    if (res.status !== 200) return false
-    const { body } = await readResponseBody(res)
-    return (body as Record<string, unknown> | null)?.ibercivis_account_only === true
   } catch {
-    return false
+    return undefined
   }
+  if (res.status !== 200) return false
+  const { body } = await readResponseBody(res)
+  return (body as Record<string, unknown> | null)?.ibercivis_account_only === true
 }
 
 type SignedIn = { authKey: string | null; data: unknown; userLabel: string; userEmail: string }
 
-function signedIn(body: unknown): SignedIn {
+function sessionFrom(body: unknown): SignedIn {
   const userEmail = extractUserEmail(body)
   return {
     authKey: extractAuthKey(body),
@@ -208,7 +239,7 @@ export async function loginWithIbercivisCode(
   code: IbercivisAccountCode,
 ): Promise<SignedIn | { offer: IbercivisAccountLinkOffer }> {
   const { res, body } = await postToIbercivisAccount('/api/users/auth/ibercivis/', code)
-  return res.status === 202 ? { offer: body as IbercivisAccountLinkOffer } : signedIn(body)
+  return res.status === 202 ? { offer: body as IbercivisAccountLinkOffer } : sessionFrom(body)
 }
 
 /**
@@ -220,7 +251,7 @@ export async function acceptIbercivisLink(offer: IbercivisAccountLinkOffer): Pro
     link_ticket: offer.link_ticket,
     wording: offer.wording.version,
   })
-  return signedIn(body)
+  return sessionFrom(body)
 }
 
 export async function fetchCurrentUser(authKey: string): Promise<ConsentUser> {

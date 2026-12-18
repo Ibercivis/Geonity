@@ -35,8 +35,8 @@ export function ForgotPasswordPage() {
     onSuccess: () => setSent(true),
   })
 
-  if (ibercivisAccountOnly) {
-    return <Navigate to="/login" replace />
+  if (ibercivisAccountOnly !== false) {
+    return ibercivisAccountOnly ? <Navigate to="/login" replace /> : null
   }
 
   return (

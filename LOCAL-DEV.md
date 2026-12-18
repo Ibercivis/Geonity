@@ -89,7 +89,7 @@ page still shows the address read-only, with no link.
 
 `npm test` runs the web app's tests, with Vitest.
 
-**The sign-in page asks the API which ways in are open**, at
+**The sign-in page asks the API which ways to sign in are open**, at
 `/api/users/authentication/sign-in-options/`. With `IBERCIVIS_ACCOUNT_ONLY` on, it shows only the
 Ibercivis button, and `/register` and `/forgot-password` lead to `/login`. With the setting off, or
 with an API that does not have that route, it also shows Google, the password form, the password
@@ -127,7 +127,7 @@ The panel's callback page is `<admin panel>/auth/ibercivis/callback`. The API ac
 so the API can tell the panel from the web app. If a Geonity account already uses the address, the
 panel asks whether to link the two accounts, with the text the API sends, as the web app does.
 
-The login page asks the API which ways in are open, as the web app's does. With
+The login page asks the API which ways to sign in are open, as the web app's does. With
 `IBERCIVIS_ACCOUNT_ONLY` on, it shows only the Ibercivis button. With the setting off, it also shows
 Google and the password form.
 

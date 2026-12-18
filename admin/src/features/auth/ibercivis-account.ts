@@ -1,14 +1,16 @@
 /**
- * Signing in with an Ibercivis account: the sign-in service the Ibercivis citizen
- * science sites share, reached over OpenID Connect.
+ * Signing in with an Ibercivis account: the sign-in service that the Ibercivis citizen
+ * science sites share, over OpenID Connect.
  *
- * This module does the browser's half, as the web app's `react/src/lib/ibercivis-account.ts`
- * does. It sends the person to the service with a PKCE challenge and a `state`. On the way
- * back it checks that the answer is the one it asked for, and yields the authorization code
- * and the PKCE verifier. The API redeems the code with its own secret, so the browser never
- * holds a token from the service.
+ * This module does the browser's part, as the web app's `react/src/lib/ibercivis-account.ts`
+ * does. It opens the service's sign-in page with a PKCE challenge and a `state`. When the
+ * service returns to the callback page, it checks that the answer matches the request, and
+ * returns the authorization code and the PKCE verifier. The API exchanges the code with its
+ * own secret, so the browser never receives a token from the service.
  */
 import * as oauth from 'oauth4webapi'
+
+import type { IbercivisAccountCode } from '@/lib/api/auth'
 
 const issuer = ((import.meta.env.VITE_IBERCIVIS_ACCOUNT_ISSUER as string | undefined) ?? '').trim()
 const clientId = ((import.meta.env.VITE_IBERCIVIS_ACCOUNT_CLIENT_ID as string | undefined) ?? '').trim()
@@ -29,37 +31,6 @@ type Pending = {
 }
 
 /**
- * The text of the step that asks whether to link the accounts. The API sends it in the
- * language the request named, and records `version` with the acceptance.
- */
-export type IbercivisAccountLinkWording = {
-  version: string
-  title: string
-  body: string
-  terms: string
-  decline_note: string
-  accept: string
-  decline: string
-}
-
-/**
- * The API's answer when a Geonity account already uses the address: no token yet, and an
- * offer to link that account, valid for one answer within a few minutes.
- */
-export type IbercivisAccountLinkOffer = {
-  link_ticket: string
-  email: string
-  wording: IbercivisAccountLinkWording
-}
-
-/** What the callback page sends to the API. */
-export type IbercivisAccountCode = {
-  code: string
-  code_verifier: string
-  redirect_uri: string
-}
-
-/**
  * The API accepts this page only if its own settings name it: the admin panel is not the
  * web app, whose callback the API takes when a request names none.
  */
@@ -77,7 +48,7 @@ async function discover(): Promise<oauth.AuthorizationServer> {
   return oauth.processDiscoveryResponse(issuerUrl, response)
 }
 
-/** Leaves the page for the service's sign-in. */
+/** Opens the service's sign-in page in this tab. */
 export async function startIbercivisAccountSignIn(): Promise<void> {
   const as = await discover()
   if (!as.authorization_endpoint) throw new Error('The service names no authorization endpoint')
@@ -113,5 +84,7 @@ export async function finishIbercivisAccountSignIn(callbackUrl: URL): Promise<Ib
 
   const as = await discover()
   const params = oauth.validateAuthResponse(as, { client_id: clientId }, callbackUrl, pending.state)
-  return { code: params.get('code')!, code_verifier: pending.codeVerifier, redirect_uri: redirectUri() }
+  const code = params.get('code')
+  if (!code) throw new Error('The service returned no authorization code')
+  return { code, code_verifier: pending.codeVerifier, redirect_uri: redirectUri() }
 }

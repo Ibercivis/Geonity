@@ -90,9 +90,10 @@ test('when only an Ibercivis account signs in, the registration page leads to si
   expect(screen.queryByLabelText('Confirm password')).toBeNull()
 })
 
-test('otherwise the registration page shows its form', async () => {
+test('otherwise the registration page shows its form, once the API has answered', async () => {
   open('/register', everyWayIn)
 
+  expect(screen.queryByLabelText('Confirm password')).toBeNull()
   expect(await screen.findByLabelText('Confirm password')).toBeTruthy()
 })
 
@@ -101,4 +102,11 @@ test('when only an Ibercivis account signs in, the password reset page leads to 
 
   expect(await ibercivisButton()).toBeTruthy()
   expect(screen.queryByRole('button', { name: /send/i })).toBeNull()
+})
+
+test('otherwise the password reset page shows its form, once the API has answered', async () => {
+  open('/forgot-password', everyWayIn)
+
+  expect(screen.queryByRole('button', { name: /send/i })).toBeNull()
+  expect(await screen.findByRole('button', { name: /send/i })).toBeTruthy()
 })

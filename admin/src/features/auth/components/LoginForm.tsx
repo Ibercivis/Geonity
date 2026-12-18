@@ -50,10 +50,10 @@ export function LoginForm({
 }: LoginFormProps) {
   const { t } = useTranslation()
   const hasGoogleClientId = Boolean(getGoogleClientId())
-  // Undefined until the API answers. The other ways in stay hidden until then, so that they
-  // never appear and then disappear.
+  // Undefined until the API answers. If the panel can sign in with Ibercivis, the other
+  // sign-in options stay hidden until then, so that they never appear and then disappear.
   const [ibercivisAccountOnly, setIbercivisAccountOnly] = React.useState<boolean>()
-  const otherWaysIn = ibercivisAccountOnly === false
+  const otherWaysIn = ibercivisAccountEnabled ? ibercivisAccountOnly === false : ibercivisAccountOnly !== true
   const [ibercivisFailed, setIbercivisFailed] = React.useState(false)
   const [leavingForIbercivis, setLeavingForIbercivis] = React.useState(false)
 
@@ -63,6 +63,16 @@ export function LoginForm({
       if (!cancelled) setIbercivisAccountOnly(only)
     })
     return () => { cancelled = true }
+  }, [])
+
+  // The browser can restore this page from its cache when the person goes back from the
+  // service's sign-in page. The button must work again then.
+  React.useEffect(() => {
+    const enableAgain = (event: PageTransitionEvent) => {
+      if (event.persisted) setLeavingForIbercivis(false)
+    }
+    window.addEventListener('pageshow', enableAgain)
+    return () => window.removeEventListener('pageshow', enableAgain)
   }, [])
 
   const signInWithIbercivis = async () => {

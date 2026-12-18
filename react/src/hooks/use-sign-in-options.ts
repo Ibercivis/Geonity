@@ -3,7 +3,8 @@ import { authApi } from '@/api/auth'
 
 /**
  * `ibercivisAccountOnly` is true when the API accepts no sign-in but the Ibercivis account. It is
- * undefined until the API answers, so a page can wait before it shows the other ways in.
+ * undefined until the API answers. A page waits for the answer before it shows a password or
+ * registration form, because with the setting on the API refuses a form sent before that.
  */
 export function useSignInOptions() {
   const { data } = useQuery({ queryKey: ['sign-in-options'], queryFn: authApi.getSignInOptions })

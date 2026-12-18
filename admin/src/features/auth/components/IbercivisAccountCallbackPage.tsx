@@ -4,11 +4,13 @@ import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { finishIbercivisAccountSignIn } from '@/features/auth/ibercivis-account'
 import {
-  finishIbercivisAccountSignIn,
+  acceptIbercivisLink,
+  IbercivisAccountRefusal,
+  loginWithIbercivisCode,
   type IbercivisAccountLinkOffer,
-} from '@/features/auth/ibercivis-account'
-import { acceptIbercivisLink, IbercivisAccountRefusal, loginWithIbercivisCode } from '@/lib/api/auth'
+} from '@/lib/api/auth'
 
 /**
  * The web app serves the two documents the link step names. The panel has no copy of them.
@@ -24,7 +26,7 @@ function DocumentLink({ path, label }: { path: string; label: string }) {
   )
 }
 
-function keepSession({ authKey, userEmail, userLabel }: { authKey: string | null; userEmail: string; userLabel: string }) {
+function keepSessionAndOpenPanel({ authKey, userEmail, userLabel }: { authKey: string | null; userEmail: string; userLabel: string }) {
   if (!authKey) throw new Error('No session token')
   window.localStorage.setItem('geonity.authKey', authKey)
   if (userEmail) window.localStorage.setItem('geonity.userEmail', userEmail)
@@ -34,7 +36,7 @@ function keepSession({ authKey, userEmail, userLabel }: { authKey: string | null
 }
 
 /**
- * The page where the Ibercivis sign-in service sends the person back.
+ * The page that the Ibercivis sign-in service returns to.
  *
  * If a Geonity account already uses the address, the API offers to link it. This page then
  * asks before it signs anybody in. The text of that question is the API's, because the API
@@ -56,7 +58,7 @@ export function IbercivisAccountCallbackPage() {
         const code = await finishIbercivisAccountSignIn(new URL(window.location.href))
         const answer = await loginWithIbercivisCode(code)
         if ('offer' in answer) setOffer(answer.offer)
-        else keepSession(answer)
+        else keepSessionAndOpenPanel(answer)
       } catch (err) {
         setFailure(err instanceof IbercivisAccountRefusal ? err.message : t('ibercivisAccount.failed'))
       }
@@ -67,7 +69,7 @@ export function IbercivisAccountCallbackPage() {
     if (!offer) return
     setLinking(true)
     try {
-      keepSession(await acceptIbercivisLink(offer))
+      keepSessionAndOpenPanel(await acceptIbercivisLink(offer))
     } catch {
       setOffer(null)
       setFailure(t('ibercivisAccount.linkFailed'))
@@ -99,6 +101,7 @@ export function IbercivisAccountCallbackPage() {
                 <Button type="button" disabled={linking} onClick={() => void accept()}>
                   {offer.wording.accept}
                 </Button>
+                {/* Declining tells the API nothing. The offer expires after a few minutes. */}
                 <Button type="button" variant="ghost" disabled={linking} onClick={() => window.location.replace('/')}>
                   {offer.wording.decline}
                 </Button>

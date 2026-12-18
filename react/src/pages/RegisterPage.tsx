@@ -124,8 +124,8 @@ export function RegisterPage() {
     </div>
   )
 
-  if (ibercivisAccountOnly) {
-    return <Navigate to="/login" replace />
+  if (ibercivisAccountOnly !== false) {
+    return ibercivisAccountOnly ? <Navigate to="/login" replace /> : null
   }
 
   if (registered) {
