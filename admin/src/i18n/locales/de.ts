@@ -21,6 +21,14 @@ export const de = {
     emailError: 'Gültige E-Mail-Adresse eingeben',
     passwordError: 'Passwort ist erforderlich',
   },
+  ibercivisAccount: {
+    title: 'Anmeldung mit Ibercivis',
+    signIn: 'Mit deinem Ibercivis-Konto anmelden',
+    signingIn: 'Anmeldung mit deinem Ibercivis-Konto…',
+    failed: 'Die Anmeldung mit deinem Ibercivis-Konto hat nicht geklappt. Bitte versuche es erneut.',
+    linkFailed: 'Die Konten wurden nicht verknüpft. Bitte melde dich erneut an.',
+    backToLogin: 'Zurück zur Anmeldung',
+  },
   google: {
     title: 'Anmeldung mit Google',
     description: 'Wir validieren Ihr Konto und erstellen die Sitzung.',

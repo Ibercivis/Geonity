@@ -21,6 +21,14 @@ export const en = {
     emailError: 'Enter a valid email address',
     passwordError: 'Password is required',
   },
+  ibercivisAccount: {
+    title: 'Signing in with Ibercivis',
+    signIn: 'Sign in with your Ibercivis account',
+    signingIn: 'Signing you in with your Ibercivis account…',
+    failed: 'Signing in with your Ibercivis account did not work. Please try again.',
+    linkFailed: 'The accounts were not linked. Please sign in again.',
+    backToLogin: 'Back to sign in',
+  },
   google: {
     title: 'Signing in with Google',
     description: 'We are validating your account and creating the session.',

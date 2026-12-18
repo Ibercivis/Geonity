@@ -1,3 +1,7 @@
+import i18n from 'i18next'
+
+import type { IbercivisAccountCode, IbercivisAccountLinkOffer } from '@/features/auth/ibercivis-account'
+
 import { buildApiUrl, buildAuthHeaders, extractServerError, readResponseBody } from './http'
 
 export const CURRENT_TERMS_VERSION = '2025-04'
@@ -138,6 +142,85 @@ export async function loginWithGoogleCode({
     userLabel: extractUserLabel(body, userEmail || 'Cuenta de Google'),
     userEmail,
   }
+}
+
+/**
+ * Whether signing in with an Ibercivis account is the only way in. Any answer but a 200 is
+ * `false`: an API without the route has every other way in open.
+ */
+export async function fetchIbercivisAccountOnly(): Promise<boolean> {
+  try {
+    const res = await fetch(buildApiUrl('/api/users/authentication/sign-in-options/'), {
+      headers: { accept: 'application/json' },
+    })
+    if (res.status !== 200) return false
+    const { body } = await readResponseBody(res)
+    return (body as Record<string, unknown> | null)?.ibercivis_account_only === true
+  } catch {
+    return false
+  }
+}
+
+type SignedIn = { authKey: string | null; data: unknown; userLabel: string; userEmail: string }
+
+function signedIn(body: unknown): SignedIn {
+  const userEmail = extractUserEmail(body)
+  return {
+    authKey: extractAuthKey(body),
+    data: body,
+    userLabel: extractUserLabel(body, userEmail || 'Ibercivis'),
+    userEmail,
+  }
+}
+
+/**
+ * The API refused the sign-in with a message for the person. For example, another account
+ * here already uses the address, and only the API knows what that person can do next.
+ */
+export class IbercivisAccountRefusal extends Error {}
+
+async function postToIbercivisAccount(path: string, payload: unknown): Promise<{ res: Response; body: unknown }> {
+  const res = await fetch(buildApiUrl(path), {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      accept: 'application/json',
+      // The API writes the text of the link step in this language.
+      'accept-language': i18n.resolvedLanguage ?? i18n.language ?? 'es',
+    },
+    credentials: 'include',
+    body: JSON.stringify(payload),
+  })
+  const { body } = await readResponseBody(res)
+  if (res.status === 400) {
+    const message = extractServerError(body)
+    if (message) throw new IbercivisAccountRefusal(message)
+  }
+  if (!res.ok) throw new Error(`Ibercivis (${res.status})`)
+  return { res, body }
+}
+
+/**
+ * The API redeems the code the Ibercivis sign-in brought back. It answers with its own token,
+ * or with a 202 that offers to link a Geonity account that already uses the address.
+ */
+export async function loginWithIbercivisCode(
+  code: IbercivisAccountCode,
+): Promise<SignedIn | { offer: IbercivisAccountLinkOffer }> {
+  const { res, body } = await postToIbercivisAccount('/api/users/auth/ibercivis/', code)
+  return res.status === 202 ? { offer: body as IbercivisAccountLinkOffer } : signedIn(body)
+}
+
+/**
+ * Accepts the offer: the API links the two accounts and answers with a token. The request names
+ * the version of the text that the link step showed.
+ */
+export async function acceptIbercivisLink(offer: IbercivisAccountLinkOffer): Promise<SignedIn> {
+  const { body } = await postToIbercivisAccount('/api/users/auth/ibercivis/link/', {
+    link_ticket: offer.link_ticket,
+    wording: offer.wording.version,
+  })
+  return signedIn(body)
 }
 
 export async function fetchCurrentUser(authKey: string): Promise<ConsentUser> {

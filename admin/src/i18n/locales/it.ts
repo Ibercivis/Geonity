@@ -21,6 +21,14 @@ export const it = {
     emailError: "Inserisci un'email valida",
     passwordError: 'La password è obbligatoria',
   },
+  ibercivisAccount: {
+    title: 'Accesso con Ibercivis',
+    signIn: 'Accedi con il tuo account Ibercivis',
+    signingIn: 'Accesso con il tuo account Ibercivis in corso…',
+    failed: 'Non è stato possibile accedere con il tuo account Ibercivis. Riprova.',
+    linkFailed: 'Gli account non sono stati collegati. Accedi di nuovo.',
+    backToLogin: 'Torna all\'accesso',
+  },
   google: {
     title: 'Accesso con Google',
     description: 'Stiamo convalidando il tuo account e creando la sessione.',

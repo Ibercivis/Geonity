@@ -21,6 +21,14 @@ export const nl = {
     emailError: 'Voer een geldig e-mailadres in',
     passwordError: 'Wachtwoord is verplicht',
   },
+  ibercivisAccount: {
+    title: 'Inloggen met Ibercivis',
+    signIn: 'Inloggen met je Ibercivis-account',
+    signingIn: 'Bezig met inloggen met je Ibercivis-account…',
+    failed: 'Inloggen met je Ibercivis-account is niet gelukt. Probeer het opnieuw.',
+    linkFailed: 'De accounts zijn niet gekoppeld. Log opnieuw in.',
+    backToLogin: 'Terug naar inloggen',
+  },
   google: {
     title: 'Inloggen met Google',
     description: 'We valideren uw account en maken de sessie aan.',

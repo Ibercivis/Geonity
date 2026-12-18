@@ -115,8 +115,24 @@ cd admin && npm install && npm run dev
 Sign in as `rosa@geonity.invalid`, which is the staff account that owns the sample projects: the
 panel's listings are staff-only, so a volunteer account sees nothing.
 
-The panel signs in with a password or with Google only. It has no Ibercivis sign-in, so it never
-offers to link an account either.
+To sign in with an Ibercivis account, add the same two variables the web app reads:
+
+```sh
+VITE_IBERCIVIS_ACCOUNT_ISSUER=https://broker.localtest.me:8443/realms/citsci
+VITE_IBERCIVIS_ACCOUNT_CLIENT_ID=geonity
+```
+
+The panel's callback page is `<admin panel>/auth/ibercivis/callback`. The API accepts it only when
+`IBERCIVIS_ACCOUNT_ADMIN_PANEL_REDIRECT_URI` names it. The panel sends that address with the code,
+so the API can tell the panel from the web app. If a Geonity account already uses the address, the
+panel asks whether to link the two accounts, with the text the API sends, as the web app does.
+
+The login page asks the API which ways in are open, as the web app's does. With
+`IBERCIVIS_ACCOUNT_ONLY` on, it shows only the Ibercivis button. With the setting off, it also shows
+Google and the password form.
+
+Signing out of the panel deletes the API's token only. The Ibercivis session stays open, so the next
+sign-in with Ibercivis asks for no password.
 
 ## Maps
 

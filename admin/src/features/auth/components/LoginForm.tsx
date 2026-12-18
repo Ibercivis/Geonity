@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CheckCircle2 } from 'lucide-react'
+import * as React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -13,6 +14,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { beginGoogleLoginRedirect, getGoogleClientId } from '@/features/auth/google'
+import { ibercivisAccountEnabled, startIbercivisAccountSignIn } from '@/features/auth/ibercivis-account'
+import { fetchIbercivisAccountOnly } from '@/lib/api/auth'
 
 type LoginFormValues = {
   email: string
@@ -47,6 +50,31 @@ export function LoginForm({
 }: LoginFormProps) {
   const { t } = useTranslation()
   const hasGoogleClientId = Boolean(getGoogleClientId())
+  // Undefined until the API answers. The other ways in stay hidden until then, so that they
+  // never appear and then disappear.
+  const [ibercivisAccountOnly, setIbercivisAccountOnly] = React.useState<boolean>()
+  const otherWaysIn = ibercivisAccountOnly === false
+  const [ibercivisFailed, setIbercivisFailed] = React.useState(false)
+  const [leavingForIbercivis, setLeavingForIbercivis] = React.useState(false)
+
+  React.useEffect(() => {
+    let cancelled = false
+    void fetchIbercivisAccountOnly().then((only) => {
+      if (!cancelled) setIbercivisAccountOnly(only)
+    })
+    return () => { cancelled = true }
+  }, [])
+
+  const signInWithIbercivis = async () => {
+    setIbercivisFailed(false)
+    setLeavingForIbercivis(true)
+    try {
+      await startIbercivisAccountSignIn()
+    } catch {
+      setIbercivisFailed(true)
+      setLeavingForIbercivis(false)
+    }
+  }
 
   const loginSchema = z.object({
     email: z.string().trim().email(t('login.emailError')),
@@ -118,7 +146,32 @@ export function LoginForm({
             <CardDescription>{t('login.cardDescription')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {hasGoogleClientId ? (
+            {ibercivisAccountEnabled ? (
+              <>
+                <Button
+                  type="button"
+                  className="w-full"
+                  disabled={isSubmitting || leavingForIbercivis}
+                  onClick={() => void signInWithIbercivis()}
+                >
+                  {t('ibercivisAccount.signIn')}
+                </Button>
+                {ibercivisFailed ? (
+                  <Alert variant="destructive">
+                    <AlertDescription>{t('ibercivisAccount.failed')}</AlertDescription>
+                  </Alert>
+                ) : null}
+                {otherWaysIn ? (
+                  <div className="flex items-center gap-3">
+                    <div className="h-px flex-1 bg-border" />
+                    <span className="text-xs text-muted-foreground">{t('login.or')}</span>
+                    <div className="h-px flex-1 bg-border" />
+                  </div>
+                ) : null}
+              </>
+            ) : null}
+
+            {otherWaysIn && hasGoogleClientId ? (
               <>
                 <Button
                   type="button"
@@ -139,52 +192,54 @@ export function LoginForm({
               </>
             ) : null}
 
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(async (values) => onSubmit(values))} className="space-y-4">
-                <FormField
-                  control={form.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t('login.emailLabel')}</FormLabel>
-                      <FormControl>
-                        <Input type="email" autoComplete="email" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+            {otherWaysIn ? (
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(async (values) => onSubmit(values))} className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('login.emailLabel')}</FormLabel>
+                        <FormControl>
+                          <Input type="email" autoComplete="email" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <FormField
-                  control={form.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t('login.passwordLabel')}</FormLabel>
-                      <FormControl>
-                        <Input type="password" autoComplete="current-password" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                  <FormField
+                    control={form.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('login.passwordLabel')}</FormLabel>
+                        <FormControl>
+                          <Input type="password" autoComplete="current-password" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <Button type="submit" className="w-full" disabled={isSubmitting}>
-                  {isSubmitting ? t('login.submitting') : t('login.submit')}
-                </Button>
+                  <Button type="submit" className="w-full" disabled={isSubmitting}>
+                    {isSubmitting ? t('login.submitting') : t('login.submit')}
+                  </Button>
 
-                {error ? (
-                  <Alert variant="destructive">
-                    <AlertDescription>{error}</AlertDescription>
-                  </Alert>
-                ) : null}
-                {success ? (
-                  <Alert>
-                    <AlertDescription>{success}</AlertDescription>
-                  </Alert>
-                ) : null}
-              </form>
-            </Form>
+                  {error ? (
+                    <Alert variant="destructive">
+                      <AlertDescription>{error}</AlertDescription>
+                    </Alert>
+                  ) : null}
+                  {success ? (
+                    <Alert>
+                      <AlertDescription>{success}</AlertDescription>
+                    </Alert>
+                  ) : null}
+                </form>
+              </Form>
+            ) : null}
           </CardContent>
         </Card>
       </div>
