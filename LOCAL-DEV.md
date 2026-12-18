@@ -78,8 +78,14 @@ With both set, the login page changes:
   Only the links to the terms of use and the privacy policy are the app's.
 - When the API refuses an address already in use, the page shows the API's message: only the API
   knows whether that account still signs in with a password.
+- With `IBERCIVIS_ACCOUNT_ONLY` on in the API, the person changes their email address only in their
+  Ibercivis account. The API then answers `ibercivis_account_only: true` in
+  `/api/users/authentication/user/`, and the profile page shows the address read-only, with a link
+  to `<VITE_IBERCIVIS_ACCOUNT_ISSUER>/account`, the page of the service where the Ibercivis account
+  is changed.
 
-Without them, the button is not shown and nothing else changes.
+Without them, the button is not shown. With `IBERCIVIS_ACCOUNT_ONLY` on in the API, the profile
+page still shows the address read-only, with no link.
 
 `npm test` runs the web app's tests, with Vitest.
 

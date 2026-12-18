@@ -19,6 +19,7 @@ import { CountrySelect } from '@/components/ui/country-select'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { RichTextEditor } from '@/components/ui/rich-text-editor'
 import { authApi } from '@/api/auth'
+import { ibercivisAccountConsoleUrl } from '@/lib/ibercivis-account'
 import { projectsApi } from '@/api/projects'
 import { orgsApi } from '@/api/organizations'
 import type { Organization } from '@/types'
@@ -343,6 +344,7 @@ function SectionHeader({ icon, label, count }: { icon: React.ReactNode; label: s
 export function ProfilePage() {
   const { t } = useTranslation()
   const ibercivisAccountId = useAuthStore((s) => s.user?.ibercivis_account_id)
+  const ibercivisAccountOnly = useAuthStore((s) => s.user?.ibercivis_account_only)
   const lang = useTranslationLang()
   const [editDialog, setEditDialog] = useState(false)
   const [activeTab, setActiveTab] = useState('profile')
@@ -446,6 +448,21 @@ export function ProfilePage() {
                 className="text-sm text-muted-foreground prose prose-sm max-w-none"
                 dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(profile.biography) }}
               />
+            )}
+
+            {ibercivisAccountOnly && (
+              <dl className="text-sm space-y-1">
+                <dt id="email-label" className="text-muted-foreground">{t('email')}</dt>
+                <dd aria-labelledby="email-label" className="break-all">{profile.email}</dd>
+                {ibercivisAccountConsoleUrl && (
+                  <dd>
+                    <a href={ibercivisAccountConsoleUrl} className="text-primary underline-offset-4 hover:underline">
+                      {t('ibercivisAccount.changeEmail')}
+                    </a>
+                  </dd>
+                )}
+                <dd className="text-muted-foreground">{t('ibercivisAccount.emailNextSignIn')}</dd>
+              </dl>
             )}
 
             {ibercivisAccountId && (

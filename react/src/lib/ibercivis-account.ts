@@ -21,6 +21,9 @@ export const ibercivisAccountEnabled = Boolean(issuer && clientId)
 
 export const IBERCIVIS_ACCOUNT_CALLBACK_PATH = '/auth/ibercivis/callback'
 
+/** The page where a person changes their Ibercivis account, the email address included. */
+export const ibercivisAccountConsoleUrl = issuer ? `${issuer.replace(/\/+$/, '')}/account` : undefined
+
 /** The service grants this client these scopes and refuses a request for any other. */
 const SCOPE = 'openid email'
 
