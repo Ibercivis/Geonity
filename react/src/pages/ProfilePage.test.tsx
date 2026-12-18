@@ -46,6 +46,7 @@ test('when the address can be changed only in the Ibercivis account, the profile
   expect(await screen.findByText('ada@geonity.invalid')).toBeTruthy()
   const link = screen.getByRole('link', { name: /change it in your ibercivis account/i })
   expect(link.getAttribute('href')).toBe('https://accounts.ibercivis.test/realms/citsci/account')
+  expect(screen.getByText(/the new address appears here the next time you sign in/i)).toBeTruthy()
 })
 
 test('the edit dialog neither shows the address nor sends it', async () => {

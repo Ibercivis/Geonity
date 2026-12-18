@@ -438,5 +438,6 @@
   "ibercivisAccount.separateAccount": "Wenn du dich so mit einer E-Mail-Adresse anmeldest, die hier kein Konto hat, entsteht ein neues, eigenes Geonity-Konto. Wenn ein Geonity-Konto diese Adresse schon verwendet, wirst du vielleicht gefragt, ob du es mit deinem Ibercivis-Konto verknüpfen möchtest.",
   "ibercivisAccount.identifier": "Ibercivis-Konto",
   "ibercivisAccount.changeEmail": "Ändere sie in deinem Ibercivis-Konto",
+  "ibercivisAccount.emailNextSignIn": "Die neue Adresse erscheint hier, wenn du dich das nächste Mal mit deinem Ibercivis-Konto anmeldest.",
   "ibercivisAccount.linkFailed": "Die Konten wurden nicht verknüpft. Bitte melde dich erneut an."
 }

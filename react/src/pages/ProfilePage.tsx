@@ -461,6 +461,7 @@ export function ProfilePage() {
                     </a>
                   </dd>
                 )}
+                <dd className="text-muted-foreground">{t('ibercivisAccount.emailNextSignIn')}</dd>
               </dl>
             )}
 

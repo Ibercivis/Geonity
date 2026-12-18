@@ -438,5 +438,6 @@
   "ibercivisAccount.separateAccount": "Accedendo così con un indirizzo email che qui non ha un account si crea un nuovo account Geonity separato. Se un account Geonity usa già quell'indirizzo, potrebbe esserti chiesto di collegarlo al tuo account Ibercivis.",
   "ibercivisAccount.identifier": "Account Ibercivis",
   "ibercivisAccount.changeEmail": "Cambiala nel tuo account Ibercivis",
+  "ibercivisAccount.emailNextSignIn": "Il nuovo indirizzo compare qui la prossima volta che accedi con il tuo account Ibercivis.",
   "ibercivisAccount.linkFailed": "Gli account non sono stati collegati. Accedi di nuovo."
 }
