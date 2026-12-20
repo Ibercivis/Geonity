@@ -194,14 +194,12 @@ export async function fetchIbercivisAccountOnly(): Promise<boolean | undefined> 
 
 type SignedIn = { authKey: string | null; data: unknown; userLabel: string; userEmail: string }
 
-function sessionFrom(body: unknown): SignedIn {
-  const userEmail = extractUserEmail(body)
-  return {
-    authKey: extractAuthKey(body),
-    data: body,
-    userLabel: extractUserLabel(body, userEmail || 'Ibercivis'),
-    userEmail,
-  }
+async function sessionFrom(body: unknown): Promise<SignedIn> {
+  const authKey = extractAuthKey(body)
+  const res = authKey ? await fetch(buildApiUrl('/api/users/authentication/user/'), { headers: buildAuthHeaders(authKey) }) : null
+  const user = res?.ok ? (await readResponseBody(res)).body : null
+  const userEmail = extractUserEmail(user)
+  return { authKey, data: body, userLabel: extractUserLabel(user, userEmail || 'Ibercivis'), userEmail }
 }
 
 /**
@@ -239,7 +237,7 @@ export async function loginWithIbercivisCode(
   code: IbercivisAccountCode,
 ): Promise<SignedIn | { offer: IbercivisAccountLinkOffer }> {
   const { res, body } = await postToIbercivisAccount('/api/users/auth/ibercivis/', code)
-  return res.status === 202 ? { offer: body as IbercivisAccountLinkOffer } : sessionFrom(body)
+  return res.status === 202 ? { offer: body as IbercivisAccountLinkOffer } : await sessionFrom(body)
 }
 
 /**
@@ -251,7 +249,7 @@ export async function acceptIbercivisLink(offer: IbercivisAccountLinkOffer): Pro
     link_ticket: offer.link_ticket,
     wording: offer.wording.version,
   })
-  return sessionFrom(body)
+  return await sessionFrom(body)
 }
 
 export async function fetchCurrentUser(authKey: string): Promise<ConsentUser> {
