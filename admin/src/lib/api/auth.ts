@@ -176,7 +176,8 @@ export type IbercivisAccountCode = {
 /**
  * Whether signing in with an Ibercivis account is the only way to sign in. Any answer but a 200 is
  * `false`: an API without the route has every other way to sign in open. No answer at all is
- * `undefined`, as in the web app, so the login page shows only what it knows is open.
+ * `undefined`, as in the web app, so the login page shows only what it knows is open, and offers
+ * to ask again.
  */
 export async function fetchIbercivisAccountOnly(): Promise<boolean | undefined> {
   let res: Response

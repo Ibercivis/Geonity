@@ -20,6 +20,9 @@ export const en = {
     submit: 'Sign in',
     emailError: 'Enter a valid email address',
     passwordError: 'Password is required',
+    unreachable: 'Geonity is not answering. Check your connection and try again.',
+    tryAgain: 'Try again',
+    unavailable: 'Sign-in is not available right now. Try again later.',
   },
   ibercivisAccount: {
     title: 'Signing in with Ibercivis',

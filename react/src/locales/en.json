@@ -591,5 +591,8 @@
   "ibercivisAccount.identifier": "Ibercivis account",
   "ibercivisAccount.changeEmail": "Change it in your Ibercivis account",
   "ibercivisAccount.emailNextSignIn": "The new address appears here the next time you sign in with your Ibercivis account.",
-  "ibercivisAccount.linkFailed": "The accounts were not linked. Please sign in again."
+  "ibercivisAccount.linkFailed": "The accounts were not linked. Please sign in again.",
+  "signInOptions.unreachable": "Geonity is not answering. Check your connection and try again.",
+  "signInOptions.tryAgain": "Try again",
+  "signInOptions.unavailable": "Sign-in is not available right now. Try again later."
 }

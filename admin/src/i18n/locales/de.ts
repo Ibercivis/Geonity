@@ -20,6 +20,9 @@ export const de = {
     submit: 'Anmelden',
     emailError: 'Gültige E-Mail-Adresse eingeben',
     passwordError: 'Passwort ist erforderlich',
+    unreachable: 'Geonity antwortet nicht. Prüfe deine Verbindung und versuche es erneut.',
+    tryAgain: 'Erneut versuchen',
+    unavailable: 'Die Anmeldung ist gerade nicht verfügbar. Versuche es später erneut.',
   },
   ibercivisAccount: {
     title: 'Anmeldung mit Ibercivis',

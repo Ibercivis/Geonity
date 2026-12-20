@@ -18,6 +18,7 @@ import { TERMS_VERSION, PRIVACY_VERSION } from '@/config/consent'
 import logoSrc from '@/assets/logo.webp'
 import { toast } from '@/hooks/use-toast'
 import { useSignInOptions } from '@/hooks/use-sign-in-options'
+import { SignInOptionsUnreachablePage } from '@/components/SignInOptionsUnreachable'
 
 const schema = z
   .object({
@@ -37,7 +38,7 @@ type FormData = z.infer<typeof schema>
 export function RegisterPage() {
   const { t } = useTranslation()
   const [registered, setRegistered] = useState(false)
-  const { ibercivisAccountOnly } = useSignInOptions()
+  const { ibercivisAccountOnly, unreachable, askAgain } = useSignInOptions()
 
   const { register, control, handleSubmit, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -124,6 +125,8 @@ export function RegisterPage() {
       </div>
     </div>
   )
+
+  if (unreachable) return <SignInOptionsUnreachablePage onAskAgain={askAgain} />
 
   if (ibercivisAccountOnly !== false) {
     return ibercivisAccountOnly ? <Navigate to="/login" replace /> : null

@@ -17,6 +17,7 @@ import logoSrc from '@/assets/logo.webp'
 import { toast } from '@/hooks/use-toast'
 import { useCompleteSignIn } from '@/hooks/use-complete-sign-in'
 import { useSignInOptions } from '@/hooks/use-sign-in-options'
+import { SignInOptionsUnreachable } from '@/components/SignInOptionsUnreachable'
 import { ibercivisAccountEnabled, startIbercivisAccountSignIn } from '@/lib/ibercivis-account'
 
 const schema = z.object({
@@ -41,7 +42,7 @@ function GoogleIcon() {
 export function LoginPage() {
   const { t } = useTranslation()
   const { completeSignIn, consentGate } = useCompleteSignIn()
-  const { ibercivisAccountOnly } = useSignInOptions()
+  const { ibercivisAccountOnly, unreachable, askAgain } = useSignInOptions()
   const otherWaysIn = ibercivisAccountOnly === false
 
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
@@ -167,6 +168,13 @@ export function LoginPage() {
             <CardDescription>Geonity</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+            {unreachable && <SignInOptionsUnreachable onAskAgain={askAgain} />}
+
+            {/* The API accepts only an Ibercivis account, and this build cannot start that sign-in. */}
+            {!ibercivisAccountEnabled && ibercivisAccountOnly === true && (
+              <p className="text-sm text-muted-foreground text-center">{t('signInOptions.unavailable')}</p>
+            )}
+
             {/* Shown only once the API accepts no other sign-in. Until then the public sees the
                 page as it was, and the Ibercivis sign-in refuses anyone outside the team. */}
             {ibercivisAccountEnabled && ibercivisAccountOnly === true && (

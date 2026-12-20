@@ -448,5 +448,8 @@
   "ibercivisAccount.identifier": "Compte Ibercivis",
   "ibercivisAccount.changeEmail": "Modifiez-le dans votre compte Ibercivis",
   "ibercivisAccount.emailNextSignIn": "La nouvelle adresse apparaît ici la prochaine fois que vous vous connectez avec votre compte Ibercivis.",
-  "ibercivisAccount.linkFailed": "Les comptes n'ont pas été liés. Veuillez vous reconnecter."
+  "ibercivisAccount.linkFailed": "Les comptes n'ont pas été liés. Veuillez vous reconnecter.",
+  "signInOptions.unreachable": "Geonity ne répond pas. Vérifiez votre connexion et réessayez.",
+  "signInOptions.tryAgain": "Réessayer",
+  "signInOptions.unavailable": "La connexion n'est pas disponible pour le moment. Réessayez plus tard."
 }
