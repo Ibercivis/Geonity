@@ -200,7 +200,7 @@ export function LoginPage() {
 
               <div className="flex items-center gap-3">
                 <Separator className="flex-1" />
-                <span className="text-xs text-muted-foreground">or</span>
+                <span className="text-xs text-muted-foreground">{t('or')}</span>
                 <Separator className="flex-1" />
               </div>
 

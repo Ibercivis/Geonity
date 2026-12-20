@@ -6,6 +6,7 @@
   "password": "Password",
   "confirmPassword": "Confirm password",
   "loginWithGoogle": "Login with Google",
+  "or": "or",
   "noAccount": "Don't have an account?",
   "hasAccount": "Already have an account?",
   "checkEmailVerification": "Check your email to verify your account before logging in.",
