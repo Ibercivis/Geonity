@@ -54,16 +54,27 @@ export function LoginForm({
   // sign-in options stay hidden until then, so that they never appear and then disappear.
   const [ibercivisAccountOnly, setIbercivisAccountOnly] = React.useState<boolean>()
   const otherWaysIn = ibercivisAccountEnabled ? ibercivisAccountOnly === false : ibercivisAccountOnly !== true
+  // The API gave no answer. Each new value of `asked` asks it again. Without the Ibercivis sign-in
+  // the panel does not wait for the answer, so it has nothing to say then.
+  const [unreachable, setUnreachable] = React.useState(false)
+  const [asked, setAsked] = React.useState(0)
   const [ibercivisFailed, setIbercivisFailed] = React.useState(false)
   const [leavingForIbercivis, setLeavingForIbercivis] = React.useState(false)
 
   React.useEffect(() => {
     let cancelled = false
     void fetchIbercivisAccountOnly().then((only) => {
-      if (!cancelled) setIbercivisAccountOnly(only)
+      if (cancelled) return
+      if (only === undefined) setUnreachable(true)
+      else setIbercivisAccountOnly(only)
     })
     return () => { cancelled = true }
-  }, [])
+  }, [asked])
+
+  const askAgain = () => {
+    setUnreachable(false)
+    setAsked((n) => n + 1)
+  }
 
   // The browser can restore this page from its cache when the person goes back from the
   // service's sign-in page. The button must work again then.
@@ -156,6 +167,15 @@ export function LoginForm({
             <CardDescription>{t('login.cardDescription')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+            {unreachable && !otherWaysIn ? (
+              <div className="space-y-3 text-center">
+                <p className="text-sm text-muted-foreground">{t('login.unreachable')}</p>
+                <Button type="button" variant="outline" className="w-full" onClick={askAgain}>
+                  {t('login.tryAgain')}
+                </Button>
+              </div>
+            ) : null}
+
             {/* Shown only once the API accepts no other sign-in, as in the web app. */}
             {ibercivisAccountEnabled && ibercivisAccountOnly === true ? (
               <>

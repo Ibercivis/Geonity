@@ -20,6 +20,8 @@ export const nl = {
     submit: 'Inloggen',
     emailError: 'Voer een geldig e-mailadres in',
     passwordError: 'Wachtwoord is verplicht',
+    unreachable: 'Geonity reageert niet. Controleer je verbinding en probeer het opnieuw.',
+    tryAgain: 'Opnieuw proberen',
   },
   ibercivisAccount: {
     title: 'Inloggen met Ibercivis',

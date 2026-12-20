@@ -20,6 +20,8 @@ export const pt = {
     submit: 'Entrar',
     emailError: 'Introduza um e-mail válido',
     passwordError: 'A senha é obrigatória',
+    unreachable: 'O Geonity não responde. Verifique a sua ligação e tente novamente.',
+    tryAgain: 'Tentar novamente',
   },
   ibercivisAccount: {
     title: 'A entrar com a Ibercivis',
