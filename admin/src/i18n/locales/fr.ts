@@ -22,6 +22,7 @@ export const fr = {
     passwordError: 'Le mot de passe est obligatoire',
     unreachable: 'Geonity ne répond pas. Vérifiez votre connexion et réessayez.',
     tryAgain: 'Réessayer',
+    unavailable: 'La connexion n\'est pas disponible pour le moment. Réessayez plus tard.',
   },
   ibercivisAccount: {
     title: 'Connexion avec Ibercivis',

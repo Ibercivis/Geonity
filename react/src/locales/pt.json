@@ -446,5 +446,6 @@
   "ibercivisAccount.emailNextSignIn": "O novo endereço aparece aqui da próxima vez que iniciar sessão com a sua conta Ibercivis.",
   "ibercivisAccount.linkFailed": "As contas não foram associadas. Inicie sessão novamente.",
   "signInOptions.unreachable": "O Geonity não responde. Verifique a sua ligação e tente novamente.",
-  "signInOptions.tryAgain": "Tentar novamente"
+  "signInOptions.tryAgain": "Tentar novamente",
+  "signInOptions.unavailable": "O início de sessão não está disponível neste momento. Tente novamente mais tarde."
 }

@@ -22,6 +22,7 @@ export const en = {
     passwordError: 'Password is required',
     unreachable: 'Geonity is not answering. Check your connection and try again.',
     tryAgain: 'Try again',
+    unavailable: 'Sign-in is not available right now. Try again later.',
   },
   ibercivisAccount: {
     title: 'Signing in with Ibercivis',

@@ -169,6 +169,11 @@ export function LoginPage() {
           <CardContent className="space-y-4">
             {unreachable && <SignInOptionsUnreachable onAskAgain={askAgain} />}
 
+            {/* The API accepts only an Ibercivis account, and this build cannot start that sign-in. */}
+            {!ibercivisAccountEnabled && ibercivisAccountOnly === true && (
+              <p className="text-sm text-muted-foreground text-center">{t('signInOptions.unavailable')}</p>
+            )}
+
             {/* Shown only once the API accepts no other sign-in. Until then the public sees the
                 page as it was, and the Ibercivis sign-in refuses anyone outside the team. */}
             {ibercivisAccountEnabled && ibercivisAccountOnly === true && (

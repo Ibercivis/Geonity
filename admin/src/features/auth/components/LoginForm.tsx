@@ -176,6 +176,11 @@ export function LoginForm({
               </div>
             ) : null}
 
+            {/* The API accepts only an Ibercivis account, and this build cannot start that sign-in. */}
+            {!ibercivisAccountEnabled && ibercivisAccountOnly === true ? (
+              <p className="text-sm text-muted-foreground text-center">{t('login.unavailable')}</p>
+            ) : null}
+
             {/* Shown only once the API accepts no other sign-in, as in the web app. */}
             {ibercivisAccountEnabled && ibercivisAccountOnly === true ? (
               <>
