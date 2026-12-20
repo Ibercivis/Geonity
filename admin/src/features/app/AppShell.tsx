@@ -558,6 +558,8 @@ export default function AppShell() {
     if (!result.ok && result.error) {
       console.warn(result.error)
     }
+    // The Ibercivis sign-out ends that session too, then returns to the web app's home page.
+    if (result.ibercivisSignOutUrl) window.location.assign(result.ibercivisSignOutUrl)
   }, [clearAuth, clearBulkState, clearObservations, clearProjectObservationFields, clearProjects])
 
   // Bug fix 1: auto-logout when any API call returns 401

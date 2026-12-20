@@ -1,3 +1,5 @@
+import i18n from 'i18next'
+
 import { buildApiUrl, buildAuthHeaders, extractServerError, readResponseBody } from './http'
 
 export const CURRENT_TERMS_VERSION = '2025-04'
@@ -140,6 +142,116 @@ export async function loginWithGoogleCode({
   }
 }
 
+/**
+ * The text of the step that asks whether to link the accounts. The API sends it in the
+ * language the request named, and records `version` with the acceptance.
+ */
+export type IbercivisAccountLinkWording = {
+  version: string
+  title: string
+  body: string
+  terms: string
+  decline_note: string
+  accept: string
+  decline: string
+}
+
+/**
+ * The API's 202 answer: no token yet, and an offer to link the Geonity account that has this
+ * email. The offer is valid for one answer within a few minutes.
+ */
+export type IbercivisAccountLinkOffer = {
+  link_ticket: string
+  email: string
+  wording: IbercivisAccountLinkWording
+}
+
+/** What the callback page sends to the API. */
+export type IbercivisAccountCode = {
+  code: string
+  code_verifier: string
+  redirect_uri: string
+}
+
+/**
+ * Whether signing in with an Ibercivis account is the only way to sign in. Any answer but a 200 is
+ * `false`: an API without the route has every other way to sign in open. No answer at all is
+ * `undefined`, as in the web app, so the login page shows only what it knows is open.
+ */
+export async function fetchIbercivisAccountOnly(): Promise<boolean | undefined> {
+  let res: Response
+  try {
+    res = await fetch(buildApiUrl('/api/users/authentication/sign-in-options/'), {
+      headers: { accept: 'application/json' },
+    })
+  } catch {
+    return undefined
+  }
+  if (res.status !== 200) return false
+  const { body } = await readResponseBody(res)
+  return (body as Record<string, unknown> | null)?.ibercivis_account_only === true
+}
+
+type SignedIn = { authKey: string | null; data: unknown; userLabel: string; userEmail: string }
+
+async function sessionFrom(body: unknown): Promise<SignedIn> {
+  const authKey = extractAuthKey(body)
+  const res = authKey ? await fetch(buildApiUrl('/api/users/authentication/user/'), { headers: buildAuthHeaders(authKey) }) : null
+  const user = res?.ok ? (await readResponseBody(res)).body : null
+  const userEmail = extractUserEmail(user)
+  return { authKey, data: body, userLabel: extractUserLabel(user, userEmail || 'Ibercivis'), userEmail }
+}
+
+/**
+ * The API refused the sign-in with a message for the person. For example, another account
+ * here already uses the address, and only the API knows what that person can do next.
+ */
+export class IbercivisAccountRefusal extends Error {}
+
+async function postToIbercivisAccount(path: string, payload: unknown): Promise<{ res: Response; body: unknown }> {
+  const res = await fetch(buildApiUrl(path), {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      accept: 'application/json',
+      // The API writes the text of the link step in this language.
+      'accept-language': i18n.resolvedLanguage ?? i18n.language ?? 'es',
+    },
+    credentials: 'include',
+    body: JSON.stringify(payload),
+  })
+  const { body } = await readResponseBody(res)
+  if (res.status === 400) {
+    const [message] = ((body as Record<string, unknown> | null)?.email as unknown[] | undefined) ?? []
+    if (typeof message === 'string') throw new IbercivisAccountRefusal(message)
+  }
+  if (!res.ok) throw new Error(`Ibercivis (${res.status})`)
+  return { res, body }
+}
+
+/**
+ * The API redeems the code the Ibercivis sign-in brought back. It answers with its own token,
+ * or with a 202 that offers to link a Geonity account that already uses the address.
+ */
+export async function loginWithIbercivisCode(
+  code: IbercivisAccountCode,
+): Promise<SignedIn | { offer: IbercivisAccountLinkOffer }> {
+  const { res, body } = await postToIbercivisAccount('/api/users/auth/ibercivis/', code)
+  return res.status === 202 ? { offer: body as IbercivisAccountLinkOffer } : await sessionFrom(body)
+}
+
+/**
+ * Accepts the offer: the API links the two accounts and answers with a token. The request names
+ * the version of the text that the link step showed.
+ */
+export async function acceptIbercivisLink(offer: IbercivisAccountLinkOffer): Promise<SignedIn> {
+  const { body } = await postToIbercivisAccount('/api/users/auth/ibercivis/link/', {
+    link_ticket: offer.link_ticket,
+    wording: offer.wording.version,
+  })
+  return await sessionFrom(body)
+}
+
 export async function fetchCurrentUser(authKey: string): Promise<ConsentUser> {
   const res = await fetch(buildApiUrl('/api/users/authentication/user/'), {
     headers: buildAuthHeaders(authKey),
@@ -182,7 +294,8 @@ export async function postConsent(authKey: string): Promise<void> {
   }
 }
 
-export async function logoutWithAuthKey(authKey: string): Promise<void> {
+/** Deletes the token. When it came from an Ibercivis sign-in, answers the Ibercivis sign-out to visit. */
+export async function logoutWithAuthKey(authKey: string): Promise<string | undefined> {
   const res = await fetch(buildApiUrl('/api/users/authentication/logout/'), {
     method: 'POST',
     headers: buildAuthHeaders(authKey),
@@ -194,4 +307,6 @@ export async function logoutWithAuthKey(authKey: string): Promise<void> {
   if (!res.ok) {
     throw new Error(extractServerError(body) || `Logout falló (${res.status})`)
   }
+  const signOutUrl = (body as Record<string, unknown> | null)?.ibercivis_sign_out_url
+  return typeof signOutUrl === 'string' ? signOutUrl : undefined
 }

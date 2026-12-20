@@ -1,0 +1,12 @@
+import { useQuery } from '@tanstack/react-query'
+import { authApi } from '@/api/auth'
+
+/**
+ * `ibercivisAccountOnly` is true when the API accepts no sign-in but the Ibercivis account. It is
+ * undefined until the API answers. A page waits for the answer before it shows a password or
+ * registration form, because with the setting on the API refuses a form sent before that.
+ */
+export function useSignInOptions() {
+  const { data } = useQuery({ queryKey: ['sign-in-options'], queryFn: authApi.getSignInOptions })
+  return { ibercivisAccountOnly: data }
+}

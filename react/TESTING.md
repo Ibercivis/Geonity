@@ -40,13 +40,21 @@
 - [ ] Volver a entrar con la misma cuenta → misma cuenta de Geonity, sin pedir consentimiento otra vez
 - [ ] Con una dirección que ya tiene cuenta aquí → "Ya hay una cuenta de Geonity con esta dirección de correo…"; no se crea ninguna
 - [ ] Rechazar el acceso en el servicio → "No se ha podido iniciar sesión…" y enlace "Volver a iniciar sesión" a `/login`; no se crea ninguna cuenta
-- [ ] `/login` no tiene enlace de registro, y `/register` redirige a `/login`
+- [ ] Con `IBERCIVIS_ACCOUNT_ONLY` activo en la API, `/login` muestra solo "Inicia sesión con tu cuenta de Ibercivis": ni "Entrar con Google", ni el formulario de contraseña, ni "¿Has olvidado tu contraseña?", ni "Registrarse". `/register` y `/forgot-password` redirigen a `/login`
 
 ### 1.4 Cierre de sesión
 - [ ] Logout desde el menú de usuario → redirige a `/login`
 - [ ] Tras entrar con la cuenta de Ibercivis, Logout cierra también la sesión de Ibercivis: vuelve a `/` sin pedir confirmación, y el siguiente "Inicia sesión con tu cuenta de Ibercivis" pide la contraseña
 - [ ] Tras logout, intentar acceder a `/` redirige a `/login`
 - [ ] Tras logout, volver al navegador (back) no permite acceder
+
+### 1.5 Registro, con `IBERCIVIS_ACCOUNT_ONLY` desactivado en la API
+- [ ] `/login` enlaza a `/register` con "¿No tienes cuenta? Registrarse"
+- [ ] Registro con datos válidos → muestra modal de confirmación de email
+- [ ] Contraseñas que no coinciden → error en campo
+- [ ] Contraseña con menos de 8 caracteres → error en campo
+- [ ] Email ya registrado → muestra error del servidor
+- [ ] Desde el modal de éxito → clic en "Login" lleva a `/login`
 
 ---
 
