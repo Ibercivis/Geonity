@@ -130,8 +130,8 @@ panel asks whether to link the two accounts, with the text the API sends, as the
 
 The login page shows the same sign-in methods as the web app's sign-in page, by the rule above.
 
-Signing out of the panel deletes the API's token only. The Ibercivis session stays open, so the next
-sign-in with Ibercivis asks for no password.
+Signing out of the panel deletes the API's token. After an Ibercivis sign-in, it also ends the
+Ibercivis session, as the web app does, and the service then returns to the web app's home page.
 
 ## Maps
 

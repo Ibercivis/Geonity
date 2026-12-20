@@ -294,7 +294,8 @@ export async function postConsent(authKey: string): Promise<void> {
   }
 }
 
-export async function logoutWithAuthKey(authKey: string): Promise<void> {
+/** Deletes the token. When it came from an Ibercivis sign-in, answers the Ibercivis sign-out to visit. */
+export async function logoutWithAuthKey(authKey: string): Promise<string | undefined> {
   const res = await fetch(buildApiUrl('/api/users/authentication/logout/'), {
     method: 'POST',
     headers: buildAuthHeaders(authKey),
@@ -306,4 +307,6 @@ export async function logoutWithAuthKey(authKey: string): Promise<void> {
   if (!res.ok) {
     throw new Error(extractServerError(body) || `Logout falló (${res.status})`)
   }
+  const signOutUrl = (body as Record<string, unknown> | null)?.ibercivis_sign_out_url
+  return typeof signOutUrl === 'string' ? signOutUrl : undefined
 }

@@ -162,12 +162,10 @@ export function useAuth() {
     const currentAuthKey = authKey
 
     try {
-      if (currentAuthKey) {
-        await logoutWithAuthKey(currentAuthKey)
-      }
-      return { ok: true as const, error: null }
+      const ibercivisSignOutUrl = currentAuthKey ? await logoutWithAuthKey(currentAuthKey) : undefined
+      return { ok: true as const, error: null, ibercivisSignOutUrl }
     } catch (err) {
-      return { ok: false as const, error: err instanceof Error ? err.message : 'Error inesperado cerrando sesión' }
+      return { ok: false as const, error: err instanceof Error ? err.message : 'Error inesperado cerrando sesión', ibercivisSignOutUrl: undefined }
     } finally {
       setAuthKey(null)
       setEmail('')
