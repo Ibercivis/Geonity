@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { authApi } from '@/api/auth'
+import { config } from '@/config/env'
 import logoSrc from '@/assets/logo.webp'
 import { toast } from '@/hooks/use-toast'
 import { useCompleteSignIn } from '@/hooks/use-complete-sign-in'
@@ -144,7 +145,7 @@ export function LoginPage() {
             </div>
           </a>
           <a
-            href="https://geonity-backend.ibercivis.es/"
+            href={config.adminPanelUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-3 px-4 py-3 rounded-lg bg-white/8 hover:bg-white/14 transition-colors flex-1"
