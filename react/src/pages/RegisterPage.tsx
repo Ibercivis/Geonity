@@ -21,14 +21,14 @@ import { useSignInOptions } from '@/hooks/use-sign-in-options'
 
 const schema = z
   .object({
-    email: z.string().email(),
-    password1: z.string().min(8, 'Password must be at least 8 characters'),
+    email: z.string().email('invalidEmail'),
+    password1: z.string().min(8, 'passwordTooShort'),
     password2: z.string(),
     consentPrivacy: z.literal(true, { message: 'required' }),
     consentTerms: z.literal(true, { message: 'required' }),
   })
   .refine((d) => d.password1 === d.password2, {
-    message: 'Passwords do not match',
+    message: 'passwordsDoNotMatch',
     path: ['password2'],
   })
 
@@ -173,17 +173,17 @@ export function RegisterPage() {
               <div className="space-y-1">
                 <Label htmlFor="email">{t('email')}</Label>
                 <Input id="email" type="email" {...register('email')} />
-                {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
+                {errors.email && <p className="text-xs text-destructive">{t(errors.email.message!)}</p>}
               </div>
               <div className="space-y-1">
                 <Label htmlFor="password1">{t('password')}</Label>
                 <Input id="password1" type="password" {...register('password1')} />
-                {errors.password1 && <p className="text-xs text-destructive">{errors.password1.message}</p>}
+                {errors.password1 && <p className="text-xs text-destructive">{t(errors.password1.message!)}</p>}
               </div>
               <div className="space-y-1">
                 <Label htmlFor="password2">{t('confirmPassword')}</Label>
                 <Input id="password2" type="password" {...register('password2')} />
-                {errors.password2 && <p className="text-xs text-destructive">{errors.password2.message}</p>}
+                {errors.password2 && <p className="text-xs text-destructive">{t(errors.password2.message!)}</p>}
               </div>
 
               <ConsentCheckboxes

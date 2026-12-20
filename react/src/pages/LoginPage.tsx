@@ -20,7 +20,7 @@ import { useSignInOptions } from '@/hooks/use-sign-in-options'
 import { ibercivisAccountEnabled, startIbercivisAccountSignIn } from '@/lib/ibercivis-account'
 
 const schema = z.object({
-  email: z.string().email(),
+  email: z.string().email('invalidEmail'),
   password: z.string().min(1),
 })
 type FormData = z.infer<typeof schema>
@@ -208,7 +208,7 @@ export function LoginPage() {
                 <div className="space-y-1">
                   <Label htmlFor="email">{t('email')}</Label>
                   <Input id="email" type="email" {...register('email')} />
-                  {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
+                  {errors.email && <p className="text-xs text-destructive">{t(errors.email.message!)}</p>}
                 </div>
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">

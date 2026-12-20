@@ -15,7 +15,7 @@ import logoSrc from '@/assets/logo.webp'
 import { useSignInOptions } from '@/hooks/use-sign-in-options'
 
 const schema = z.object({
-  email: z.string().email(),
+  email: z.string().email('invalidEmail'),
 })
 type FormData = z.infer<typeof schema>
 
@@ -59,7 +59,7 @@ export function ForgotPasswordPage() {
               <div className="space-y-1">
                 <Label htmlFor="email">{t('email')}</Label>
                 <Input id="email" type="email" autoFocus {...register('email')} />
-                {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
+                {errors.email && <p className="text-xs text-destructive">{t(errors.email.message!)}</p>}
               </div>
               <Button type="submit" className="w-full" disabled={resetMutation.isPending}>
                 {resetMutation.isPending ? t('loading') : t('forgotPasswordSubmit')}
