@@ -166,7 +166,9 @@ export function LoginPage() {
             <CardDescription>Geonity</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {ibercivisAccountEnabled && (
+            {/* Shown only once the API accepts no other sign-in. Until then the public sees the
+                page as it was, and the Ibercivis sign-in refuses anyone outside the team. */}
+            {ibercivisAccountEnabled && ibercivisAccountOnly === true && (
               <div className="space-y-2">
                 <Button
                   className="w-full"

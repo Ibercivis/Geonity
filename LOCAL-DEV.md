@@ -62,10 +62,11 @@ VITE_IBERCIVIS_ACCOUNT_CLIENT_ID=<the API's client id there>
 
 With both set, the login page changes:
 
-- **"Sign in with your Ibercivis account"** appears, with a paragraph saying what it means: a
-  separate Geonity account, without the projects and observations of an existing one. Anyone who
-  already has an account keeps signing in with its email and password. An address already in use
-  here is refused, unless the API offers to link that account.
+- **"Sign in with your Ibercivis account"** appears once `IBERCIVIS_ACCOUNT_ONLY` is on in the API,
+  with a paragraph saying what it means: a separate Geonity account, without the projects and
+  observations of an existing one. An address already in use here is refused, unless the API offers
+  to link that account. With the setting off the button is hidden, so the public sees the sign-in
+  page as it was until the other ways in close.
 - The browser goes to the service with a PKCE challenge and comes back to
   `/auth/ibercivis/callback`. That page posts the code to the API, which redeems it with its own
   secret — the API's `LOCAL-DEV.md` has the four variables it needs. The browser never holds a
@@ -92,8 +93,8 @@ page still shows the address read-only, with no link.
 **The sign-in page asks the API which sign-in methods are enabled**, at
 `/api/users/authentication/sign-in-options/`. With `IBERCIVIS_ACCOUNT_ONLY` on, it shows only the
 Ibercivis button, and `/register` and `/forgot-password` lead to `/login`. With the setting off, or
-with an API that does not have that endpoint, it also shows Google, the password form, the password
-reset and the "Register" link.
+with an API that does not have that endpoint, it shows Google, the password form, the password reset
+and the "Register" link instead, and no Ibercivis button.
 
 ## The admin panel
 

@@ -66,11 +66,11 @@ test('when only an Ibercivis account signs in, the sign-in page offers nothing e
   expect(screen.queryByRole('link', { name: /register/i })).toBeNull()
 })
 
-test('otherwise it offers the password, Google, the password reset and registration too', async () => {
+test('otherwise it offers the password, Google, the password reset and registration, and no Ibercivis sign-in', async () => {
   open('/login', everyWayIn)
 
   expect(await screen.findByLabelText('Password')).toBeTruthy()
-  expect(await ibercivisButton()).toBeTruthy()
+  expect(screen.queryByRole('button', { name: /sign in with your ibercivis account/i })).toBeNull()
   expect(screen.getByRole('button', { name: /google/i })).toBeTruthy()
   expect(screen.getByRole('link', { name: /forgot your password/i })).toBeTruthy()
   expect(screen.getByRole('link', { name: /register/i }).getAttribute('href')).toBe('/register')

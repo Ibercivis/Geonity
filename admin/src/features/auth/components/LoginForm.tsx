@@ -156,7 +156,8 @@ export function LoginForm({
             <CardDescription>{t('login.cardDescription')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {ibercivisAccountEnabled ? (
+            {/* Shown only once the API accepts no other sign-in, as in the web app. */}
+            {ibercivisAccountEnabled && ibercivisAccountOnly === true ? (
               <>
                 <Button
                   type="button"
@@ -170,13 +171,6 @@ export function LoginForm({
                   <Alert variant="destructive">
                     <AlertDescription>{t('ibercivisAccount.failed')}</AlertDescription>
                   </Alert>
-                ) : null}
-                {otherWaysIn ? (
-                  <div className="flex items-center gap-3">
-                    <div className="h-px flex-1 bg-border" />
-                    <span className="text-xs text-muted-foreground">{t('login.or')}</span>
-                    <div className="h-px flex-1 bg-border" />
-                  </div>
                 ) : null}
               </>
             ) : null}
