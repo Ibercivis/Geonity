@@ -123,7 +123,8 @@ VITE_IBERCIVIS_ACCOUNT_CLIENT_ID=geonity
 ```
 
 The panel's callback page is `<admin panel>/auth/ibercivis/callback`. The API accepts it only when
-`IBERCIVIS_ACCOUNT_ADMIN_PANEL_REDIRECT_URI` names it. The panel sends that URL with the code, so
+`IBERCIVIS_ACCOUNT_ADMIN_PANEL_REDIRECT_URI` names it, and the Ibercivis sign-in service accepts it
+only when the `geonity` client lists it. The panel sends that URL with the code, so
 the API can tell the panel from the web app. If a Geonity account already has the same email, the
 panel asks whether to link the two accounts, with the text the API sends, as the web app does.
 
