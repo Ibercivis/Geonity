@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, expect, test, vi } from 'vitest'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import i18n from '@/lib/i18n'
-import { fakeApi } from '@/test/fake-api'
+import { fakeApi, NO_ANSWER } from '@/test/fake-api'
 import { LoginPage } from '@/pages/LoginPage'
 import { RegisterPage } from '@/pages/RegisterPage'
 import { ForgotPasswordPage } from '@/pages/ForgotPasswordPage'
@@ -28,8 +28,8 @@ beforeAll(() => i18n.changeLanguage('en'))
 
 afterEach(cleanup)
 
-function open(path: string, answer: { status: number; data: unknown }) {
-  api.answers = [answer]
+function open(path: string, ...answers: typeof api.answers) {
+  api.answers = answers
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <MemoryRouter initialEntries={[path]}>
@@ -109,4 +109,27 @@ test('otherwise the password reset page shows its form, once the API has answere
 
   expect(screen.queryByRole('button', { name: /send/i })).toBeNull()
   expect(await screen.findByRole('button', { name: /send/i })).toBeTruthy()
+})
+
+test('when the API does not answer, the sign-in page says so and asks again on request', async () => {
+  open('/login', NO_ANSWER, everyWayIn)
+
+  fireEvent.click(await screen.findByRole('button', { name: /try again/i }))
+
+  expect(await screen.findByLabelText('Password')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: /try again/i })).toBeNull()
+})
+
+test('when the API does not answer, the registration page says so instead of staying blank', async () => {
+  open('/register', NO_ANSWER)
+
+  expect(await screen.findByText(/geonity is not answering/i)).toBeTruthy()
+  expect(screen.queryByLabelText('Confirm password')).toBeNull()
+})
+
+test('when the API does not answer, the password reset page says so instead of staying blank', async () => {
+  open('/forgot-password', NO_ANSWER)
+
+  expect(await screen.findByText(/geonity is not answering/i)).toBeTruthy()
+  expect(screen.queryByRole('button', { name: /send/i })).toBeNull()
 })

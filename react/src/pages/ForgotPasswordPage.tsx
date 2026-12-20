@@ -13,6 +13,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { authApi } from '@/api/auth'
 import logoSrc from '@/assets/logo.webp'
 import { useSignInOptions } from '@/hooks/use-sign-in-options'
+import { SignInOptionsUnreachablePage } from '@/components/SignInOptionsUnreachable'
 
 const schema = z.object({
   email: z.string().email(),
@@ -22,7 +23,7 @@ type FormData = z.infer<typeof schema>
 export function ForgotPasswordPage() {
   const { t } = useTranslation()
   const [sent, setSent] = useState(false)
-  const { ibercivisAccountOnly } = useSignInOptions()
+  const { ibercivisAccountOnly, unreachable, askAgain } = useSignInOptions()
 
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -34,6 +35,8 @@ export function ForgotPasswordPage() {
     mutationFn: (data: FormData) => authApi.requestPasswordReset(data.email),
     onSuccess: () => setSent(true),
   })
+
+  if (unreachable) return <SignInOptionsUnreachablePage onAskAgain={askAgain} />
 
   if (ibercivisAccountOnly !== false) {
     return ibercivisAccountOnly ? <Navigate to="/login" replace /> : null

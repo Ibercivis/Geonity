@@ -444,5 +444,7 @@
   "ibercivisAccount.identifier": "Ibercivis-Konto",
   "ibercivisAccount.changeEmail": "Ändere sie in deinem Ibercivis-Konto",
   "ibercivisAccount.emailNextSignIn": "Die neue Adresse erscheint hier, wenn du dich das nächste Mal mit deinem Ibercivis-Konto anmeldest.",
-  "ibercivisAccount.linkFailed": "Die Konten wurden nicht verknüpft. Bitte melde dich erneut an."
+  "ibercivisAccount.linkFailed": "Die Konten wurden nicht verknüpft. Bitte melde dich erneut an.",
+  "signInOptions.unreachable": "Geonity antwortet nicht. Prüfe deine Verbindung und versuche es erneut.",
+  "signInOptions.tryAgain": "Erneut versuchen"
 }
