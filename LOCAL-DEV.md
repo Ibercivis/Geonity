@@ -41,7 +41,7 @@ VITE_OBSERVATIONS_API_KEY=dev-web
 ```
 
 ```sh
-cd react && npm install && npm run dev
+cd react && npm ci && npm run dev
 ```
 
 `VITE_OBSERVATIONS_API_KEY` must match `CLIENT_API_KEY_WEB` in the API's `compose.yaml`, which is
@@ -149,8 +149,8 @@ something shipped: the point is that whoever wires up the next mobile client has
 
 **This app builds with Flutter 3.38.x, and no other release line.** The current stable cannot build
 it: Flutter raised its minimum to AGP 9.1.1 and `android/` pins AGP 8.11.1 with Gradle 8.14, and
-`flutter_quill` 11.5.0 stopped compiling against the framework in 3.44.0. Nothing enforces this, so
-a `flutter` from `PATH` is a coin toss — point at a 3.38.x SDK explicitly.
+`flutter_quill` 11.5.0 stopped compiling against the framework in 3.44.0. Only the tests on
+GitHub check this, so a `flutter` from `PATH` is a coin toss — point at a 3.38.x SDK explicitly.
 
 A `pub get` on the wrong SDK rewrites `characters`, `material_color_utilities`, `meta`,
 `vector_math`, `matcher` and `test_api` in `pubspec.lock`. Those six are pinned by the Flutter SDK
@@ -293,11 +293,38 @@ not run; only this one was, on a Pixel 9a.
 sign-up screen and Google button still use them. Closing mobile registration is a separate change
 and is not this one.
 
+## The test suites
+
+`.github/workflows/tests.yml` runs both suites on every pull request into `federation`. The admin
+panel has no tests. Neither suite needs the API.
+
+The web app, with Node 24:
+
+```sh
+cd react && npm ci && npm test
+```
+
+The mobile app, with Flutter 3.38.5:
+
+```sh
+cd flutter
+cp -n lib/config/secrets.example.dart lib/config/secrets.dart
+flutter pub get --enforce-lockfile
+flutter test
+```
+
+A fresh clone does not have two things that the mobile app's tests need:
+
+- **That version of Flutter.** It is the release that `flutter/.metadata` records. "Before the first
+  build" above says why a later release line does not work. `--enforce-lockfile` stops with an error
+  if the Flutter in use would change `pubspec.lock`.
+- **`lib/config/secrets.dart`**, which git ignores. The values in the example file are enough: the
+  tests use none of them. `cp -n` keeps the file if you already have one.
+
+`flutter test` also prints *"unable to find directory entry in pubspec.yaml"* for
+`assets/changelog/debug/`, which git ignores too. The tests pass without that directory.
+
 ## Known issues
 
-- **`npm ci` fails in `react/`** on a fresh clone: `package-lock.json` is out of step with
-  `package.json` (`@emnapi/core` and `@emnapi/runtime` are missing from the lock file). `npm install`
-  works. Pre-existing, and not fixed here — regenerating the lock file is a change that belongs to
-  whoever maintains the dependency set.
 - The web app's `vite.config.ts` warns that `__dirname` is unsupported by Vite's future native
   config loader. Pre-existing and harmless.

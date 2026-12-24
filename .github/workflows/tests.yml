@@ -1,0 +1,63 @@
+# Runs the test suites of the web app and of the mobile app (Flutter). Each one
+# is a job, so a failure says which app it is in.
+# The admin panel has no tests.
+
+name: tests
+
+on:
+  push:
+    branches: [federation]
+  pull_request:
+    branches: [federation]
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Web
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: react
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # The major version of `@types/node` in package.json.
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: react/package-lock.json
+
+      - run: npm ci
+
+      - run: npm test
+
+  flutter:
+    name: Flutter
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: flutter
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          # The release whose revision is in `flutter/.metadata`. See
+          # `LOCAL-DEV.md`, "The test suites", before changing it.
+          flutter-version: '3.38.5'
+          cache: true
+
+      # git ignores secrets.dart, and the app does not compile without it. The
+      # tests use none of its values.
+      - name: Create secrets.dart from the example
+        run: cp lib/config/secrets.example.dart lib/config/secrets.dart
+
+      # Fails if this Flutter would change pubspec.lock.
+      - run: flutter pub get --enforce-lockfile
+
+      - run: flutter test --no-pub
