@@ -442,6 +442,7 @@
   "consent.gateCancel": "Annuleren",
   "ibercivisAccount.signingIn": "Bezig met inloggen met je Ibercivis-account…",
   "ibercivisAccount.failed": "Inloggen met je Ibercivis-account is niet gelukt. Probeer het opnieuw.",
+  "ibercivisAccount.noPendingSignIn": "Deze pagina kan het inloggen niet meer afronden. Als je dat in een ander tabblad hebt gedaan, kun je deze pagina sluiten. Zo niet, log dan opnieuw in. Als je je e-mailadres al hebt bevestigd, hoef je dat niet nog een keer te doen.",
   "ibercivisAccount.backToLogin": "Terug naar inloggen",
   "ibercivisAccount.signIn": "Inloggen met je Ibercivis-account",
   "ibercivisAccount.separateAccount": "Log je zo in met een e-mailadres dat hier geen account heeft, dan wordt er een nieuw, apart Geonity-account aangemaakt. Gebruikt een Geonity-account dat adres al, dan kan je gevraagd worden het aan je Ibercivis-account te koppelen.",

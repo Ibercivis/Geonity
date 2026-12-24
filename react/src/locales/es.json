@@ -585,6 +585,7 @@
   "activityType_observation_email_sent_other": "Correo enviado a {{count}} participantes",
   "ibercivisAccount.signingIn": "Iniciando sesión con tu cuenta de Ibercivis…",
   "ibercivisAccount.failed": "No se ha podido iniciar sesión con tu cuenta de Ibercivis. Inténtalo de nuevo.",
+  "ibercivisAccount.noPendingSignIn": "Esta página ya no puede terminar el inicio de sesión. Si lo terminaste en otra pestaña, puedes cerrar esta página. Si no, vuelve a iniciar sesión. Si ya confirmaste tu correo electrónico, no hace falta que lo confirmes otra vez.",
   "ibercivisAccount.backToLogin": "Volver a iniciar sesión",
   "ibercivisAccount.signIn": "Inicia sesión con tu cuenta de Ibercivis",
   "ibercivisAccount.separateAccount": "Si entras así con una dirección de correo que no tiene cuenta aquí, se crea una cuenta de Geonity nueva y aparte. Si ya hay una cuenta de Geonity con esa dirección, puede que se te pida vincularla a tu cuenta de Ibercivis.",

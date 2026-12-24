@@ -29,6 +29,8 @@ export const fr = {
     signIn: 'Se connecter avec votre compte Ibercivis',
     signingIn: 'Connexion avec votre compte Ibercivis…',
     failed: 'La connexion avec votre compte Ibercivis n\'a pas abouti. Veuillez réessayer.',
+    noPendingSignIn:
+      'Cette page ne peut plus terminer la connexion. Si vous l\'avez terminée dans un autre onglet, vous pouvez fermer cette page. Sinon, veuillez vous reconnecter. Si vous avez déjà confirmé votre adresse e-mail, vous n\'avez pas besoin de la confirmer à nouveau.',
     linkFailed: 'Les comptes n\'ont pas été liés. Veuillez vous reconnecter.',
     backToLogin: 'Retour à la connexion',
     termsOfUse: 'Conditions d\'utilisation',

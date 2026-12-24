@@ -4,7 +4,11 @@ import { useTranslation } from 'react-i18next'
 import axios from 'axios'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { authApi } from '@/api/auth'
-import { finishIbercivisAccountSignIn, type IbercivisAccountLinkOffer } from '@/lib/ibercivis-account'
+import {
+  finishIbercivisAccountSignIn,
+  NoPendingSignIn,
+  type IbercivisAccountLinkOffer,
+} from '@/lib/ibercivis-account'
 import { IbercivisAccountLinkStep } from '@/components/IbercivisAccountLinkStep'
 import { useCompleteSignIn } from '@/hooks/use-complete-sign-in'
 import logoSrc from '@/assets/logo.webp'
@@ -46,7 +50,8 @@ export function IbercivisAccountCallbackPage() {
         if ('offer' in answer) setOffer(answer.offer)
         else await completeSignIn(answer.key)
       } catch (error) {
-        setFailure(addressInUseMessage(error) ?? t('ibercivisAccount.failed'))
+        if (error instanceof NoPendingSignIn) setFailure(t('ibercivisAccount.noPendingSignIn'))
+        else setFailure(addressInUseMessage(error) ?? t('ibercivisAccount.failed'))
       }
     })()
   }, [completeSignIn, t])

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, expect, test, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import { cleanup, render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import i18n from '@/lib/i18n'
@@ -7,15 +7,20 @@ import { fakeApi } from '@/test/fake-api'
 import { linkOffer as offer } from '@/test/link-offer'
 import { IbercivisAccountCallbackPage } from '@/pages/IbercivisAccountCallbackPage'
 
-// The sign-in service's half: discovery and the state check. Not under test here.
+// The sign-in service's half: discovery and the state check. Only the last test runs the real one.
+const finish = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/ibercivis-account', async (original) => ({
   ...(await original<typeof import('@/lib/ibercivis-account')>()),
-  finishIbercivisAccountSignIn: async () => ({ code: 'a-code', code_verifier: 'a-verifier' }),
+  finishIbercivisAccountSignIn: finish,
 }))
 
 const api = fakeApi()
 
 beforeAll(() => i18n.changeLanguage('en'))
+
+beforeEach(() => {
+  finish.mockResolvedValue({ code: 'a-code', code_verifier: 'a-verifier' })
+})
 
 afterEach(cleanup)
 
@@ -80,4 +85,13 @@ test('any other refusal is told the sign-in did not work', async () => {
   arrive()
 
   expect((await screen.findByRole('alert')).textContent).toMatch(/did not work/i)
+})
+
+test('a page that can no longer finish the sign-in says so', async () => {
+  const real = await vi.importActual<typeof import('@/lib/ibercivis-account')>('@/lib/ibercivis-account')
+  finish.mockImplementation(real.finishIbercivisAccountSignIn)
+  arrive()
+
+  expect((await screen.findByRole('alert')).textContent).toMatch(/can no longer finish.*sign in again/i)
+  expect(api.sent).toHaveLength(0)
 })

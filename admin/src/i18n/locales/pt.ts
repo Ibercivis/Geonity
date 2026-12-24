@@ -29,6 +29,8 @@ export const pt = {
     signIn: 'Iniciar sessão com a sua conta Ibercivis',
     signingIn: 'A iniciar sessão com a sua conta Ibercivis…',
     failed: 'Não foi possível iniciar sessão com a sua conta Ibercivis. Tente novamente.',
+    noPendingSignIn:
+      'Esta página já não consegue concluir o início de sessão. Se já o concluiu noutro separador, pode fechar esta página. Se não, inicie sessão novamente. Se já confirmou o seu endereço de email, não precisa de o confirmar outra vez.',
     linkFailed: 'As contas não foram associadas. Inicie sessão novamente.',
     backToLogin: 'Voltar ao início de sessão',
     termsOfUse: 'Termos de Utilização',

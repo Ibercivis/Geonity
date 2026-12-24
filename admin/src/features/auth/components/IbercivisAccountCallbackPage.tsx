@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { finishIbercivisAccountSignIn } from '@/features/auth/ibercivis-account'
+import { finishIbercivisAccountSignIn, NoPendingSignIn } from '@/features/auth/ibercivis-account'
 import {
   acceptIbercivisLink,
   IbercivisAccountRefusal,
@@ -59,7 +59,8 @@ export function IbercivisAccountCallbackPage() {
         if ('offer' in answer) setOffer(answer.offer)
         else keepSessionAndOpenPanel(answer)
       } catch (err) {
-        setFailure(err instanceof IbercivisAccountRefusal ? err.message : t('ibercivisAccount.failed'))
+        if (err instanceof NoPendingSignIn) setFailure(t('ibercivisAccount.noPendingSignIn'))
+        else setFailure(err instanceof IbercivisAccountRefusal ? err.message : t('ibercivisAccount.failed'))
       }
     })()
   }, [t])

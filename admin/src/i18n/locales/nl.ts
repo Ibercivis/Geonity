@@ -29,6 +29,8 @@ export const nl = {
     signIn: 'Inloggen met je Ibercivis-account',
     signingIn: 'Bezig met inloggen met je Ibercivis-account…',
     failed: 'Inloggen met je Ibercivis-account is niet gelukt. Probeer het opnieuw.',
+    noPendingSignIn:
+      'Deze pagina kan het inloggen niet meer afronden. Als je dat in een ander tabblad hebt gedaan, kun je deze pagina sluiten. Zo niet, log dan opnieuw in. Als je je e-mailadres al hebt bevestigd, hoef je dat niet nog een keer te doen.',
     linkFailed: 'De accounts zijn niet gekoppeld. Log opnieuw in.',
     backToLogin: 'Terug naar inloggen',
     termsOfUse: 'Gebruiksvoorwaarden',

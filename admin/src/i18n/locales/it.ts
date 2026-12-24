@@ -29,6 +29,8 @@ export const it = {
     signIn: 'Accedi con il tuo account Ibercivis',
     signingIn: 'Accesso con il tuo account Ibercivis in corso…',
     failed: 'Non è stato possibile accedere con il tuo account Ibercivis. Riprova.',
+    noPendingSignIn:
+      'Questa pagina non può più completare l\'accesso. Se lo hai completato in un\'altra scheda, puoi chiudere questa pagina. Altrimenti, accedi di nuovo. Se hai già confermato il tuo indirizzo email, non devi confermarlo un\'altra volta.',
     linkFailed: 'Gli account non sono stati collegati. Accedi di nuovo.',
     backToLogin: 'Torna all\'accesso',
     termsOfUse: 'Termini di Utilizzo',
