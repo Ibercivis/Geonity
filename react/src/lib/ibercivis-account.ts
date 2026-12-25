@@ -158,5 +158,7 @@ export async function finishIbercivisAccountSignIn(callbackUrl: URL): Promise<Ib
 
   const as = await discover()
   const params = oauth.validateAuthResponse(as, { client_id: clientId! }, callbackUrl, pending.state)
-  return { code: params.get('code')!, code_verifier: pending.codeVerifier }
+  const code = params.get('code')
+  if (!code) throw new Error('The service returned no authorization code')
+  return { code, code_verifier: pending.codeVerifier }
 }
