@@ -35,6 +35,8 @@ export function IbercivisAccountCallbackPage() {
   const navigate = useNavigate()
   const { completeSignIn, consentGate } = useCompleteSignIn()
   const [failure, setFailure] = useState<string | null>(null)
+  // Not an error: the person usually finished in another tab.
+  const [nothingToFinish, setNothingToFinish] = useState(false)
   const [offer, setOffer] = useState<IbercivisAccountLinkOffer | null>(null)
   const [linking, setLinking] = useState(false)
   // The code and its verifier are good once, and StrictMode runs effects twice.
@@ -50,7 +52,7 @@ export function IbercivisAccountCallbackPage() {
         if ('offer' in answer) setOffer(answer.offer)
         else await completeSignIn(answer.key)
       } catch (error) {
-        if (error instanceof NoPendingSignIn) setFailure(t('ibercivisAccount.noPendingSignIn'))
+        if (error instanceof NoPendingSignIn) setNothingToFinish(true)
         else setFailure(addressInUseMessage(error) ?? t('ibercivisAccount.failed'))
       }
     })()
@@ -88,9 +90,11 @@ export function IbercivisAccountCallbackPage() {
               onAccept={accept}
               onDecline={() => navigate('/login', { replace: true })}
             />
-          ) : failure ? (
+          ) : failure || nothingToFinish ? (
             <>
-              <p role="alert" className="text-destructive">{failure}</p>
+              <p role="alert" className={failure ? 'text-destructive' : undefined}>
+                {failure ?? t('ibercivisAccount.noPendingSignIn')}
+              </p>
               <Link to="/login" replace className="text-primary hover:underline">
                 {t('ibercivisAccount.backToLogin')}
               </Link>

@@ -29,8 +29,11 @@ const SCOPE = 'openid email'
  */
 const PENDING_PREFIX = 'geonity.ibercivisAccountPending.'
 
-/** Longer than the 30 minutes that the service gives a person to finish a sign-in. */
-const PENDING_MAX_AGE_MS = 60 * 60 * 1000
+/**
+ * The service sets no total limit: a person can leave its password page open for hours, and
+ * still come back with a valid code. After a day, a sign-in counts as abandoned.
+ */
+const PENDING_MAX_AGE_MS = 24 * 60 * 60 * 1000
 
 /**
  * This page has no sign-in to finish: another tab finished it, the person reloaded the page,
@@ -52,11 +55,20 @@ function redirectUri(): string {
   return `${window.location.origin}${IBERCIVIS_ACCOUNT_CALLBACK_PATH}`
 }
 
+/** False too for an entry that cannot be read, which would otherwise stop every later sign-in. */
+function canStillFinish(entry: string | null) {
+  try {
+    const { startedAt } = JSON.parse(entry ?? 'null') as Pending
+    return Date.now() - startedAt <= PENDING_MAX_AGE_MS
+  } catch {
+    return false
+  }
+}
+
 function deleteExpiredSignIns() {
   for (const key of Object.keys(window.localStorage)) {
     if (!key.startsWith(PENDING_PREFIX)) continue
-    const pending = JSON.parse(window.localStorage.getItem(key) ?? 'null') as Pending | null
-    if (Date.now() - (pending?.startedAt ?? 0) > PENDING_MAX_AGE_MS) window.localStorage.removeItem(key)
+    if (!canStillFinish(window.localStorage.getItem(key))) window.localStorage.removeItem(key)
   }
 }
 

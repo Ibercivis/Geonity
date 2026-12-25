@@ -44,6 +44,8 @@ function keepSessionAndOpenPanel({ authKey, userEmail, userLabel }: { authKey: s
 export function IbercivisAccountCallbackPage() {
   const { t } = useTranslation()
   const [failure, setFailure] = React.useState<string | null>(null)
+  // Not an error: the person usually finished in another tab.
+  const [nothingToFinish, setNothingToFinish] = React.useState(false)
   const [offer, setOffer] = React.useState<IbercivisAccountLinkOffer | null>(null)
   const [linking, setLinking] = React.useState(false)
   // The code and its verifier work once, and StrictMode runs effects twice.
@@ -59,7 +61,7 @@ export function IbercivisAccountCallbackPage() {
         if ('offer' in answer) setOffer(answer.offer)
         else keepSessionAndOpenPanel(answer)
       } catch (err) {
-        if (err instanceof NoPendingSignIn) setFailure(t('ibercivisAccount.noPendingSignIn'))
+        if (err instanceof NoPendingSignIn) setNothingToFinish(true)
         else setFailure(err instanceof IbercivisAccountRefusal ? err.message : t('ibercivisAccount.failed'))
       }
     })()
@@ -107,10 +109,10 @@ export function IbercivisAccountCallbackPage() {
                 </Button>
               </div>
             </>
-          ) : failure ? (
+          ) : failure || nothingToFinish ? (
             <>
-              <Alert variant="destructive">
-                <AlertDescription>{failure}</AlertDescription>
+              <Alert variant={failure ? 'destructive' : 'default'}>
+                <AlertDescription>{failure ?? t('ibercivisAccount.noPendingSignIn')}</AlertDescription>
               </Alert>
               <Button type="button" variant="outline" className="w-full" onClick={() => window.location.replace('/')}>
                 {t('ibercivisAccount.backToLogin')}

@@ -84,7 +84,9 @@ test('any other refusal is told the sign-in did not work', async () => {
   api.answers = [{ status: 400, data: { code: ['Incorrect value'] } }]
   arrive()
 
-  expect((await screen.findByRole('alert')).textContent).toMatch(/did not work/i)
+  const message = await screen.findByRole('alert')
+  expect(message.textContent).toMatch(/did not work/i)
+  expect(message.className).toContain('text-destructive')
 })
 
 test('a page that can no longer finish the sign-in says so', async () => {
@@ -92,6 +94,8 @@ test('a page that can no longer finish the sign-in says so', async () => {
   finish.mockImplementation(real.finishIbercivisAccountSignIn)
   arrive()
 
-  expect((await screen.findByRole('alert')).textContent).toMatch(/can no longer finish.*sign in again/i)
+  const message = await screen.findByRole('alert')
+  expect(message.textContent).toMatch(/can no longer finish.*sign in again/i)
+  expect(message.className).not.toContain('text-destructive')
   expect(api.sent).toHaveLength(0)
 })
