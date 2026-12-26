@@ -442,6 +442,7 @@
   "consent.gateCancel": "Cancelar",
   "ibercivisAccount.signingIn": "A iniciar sessão com a sua conta Ibercivis…",
   "ibercivisAccount.failed": "Não foi possível iniciar sessão com a sua conta Ibercivis. Tente novamente.",
+  "ibercivisAccount.noPendingSignIn": "Esta página já não consegue concluir o início de sessão. Se já o concluiu noutro separador, pode fechar esta página. Se não, inicie sessão novamente. Se já confirmou o seu endereço de email, não precisa de o confirmar outra vez.",
   "ibercivisAccount.backToLogin": "Voltar ao início de sessão",
   "ibercivisAccount.signIn": "Iniciar sessão com a sua conta Ibercivis",
   "ibercivisAccount.separateAccount": "Iniciar sessão desta forma com um endereço de email que não tem conta aqui cria uma conta Geonity nova e separada. Se já existe uma conta Geonity com esse endereço, poderá ser-lhe pedido que a associe à sua conta Ibercivis.",

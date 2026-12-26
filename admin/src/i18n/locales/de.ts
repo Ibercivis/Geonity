@@ -29,6 +29,8 @@ export const de = {
     signIn: 'Mit deinem Ibercivis-Konto anmelden',
     signingIn: 'Anmeldung mit deinem Ibercivis-Konto…',
     failed: 'Die Anmeldung mit deinem Ibercivis-Konto hat nicht geklappt. Bitte versuche es erneut.',
+    noPendingSignIn:
+      'Diese Seite kann die Anmeldung nicht mehr abschließen. Wenn du sie in einem anderen Tab abgeschlossen hast, kannst du diese Seite schließen. Wenn nicht, melde dich bitte erneut an. Wenn du deine E-Mail-Adresse schon bestätigt hast, musst du sie nicht noch einmal bestätigen.',
     linkFailed: 'Die Konten wurden nicht verknüpft. Bitte melde dich erneut an.',
     backToLogin: 'Zurück zur Anmeldung',
     termsOfUse: 'Nutzungsbedingungen',

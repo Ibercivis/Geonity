@@ -585,6 +585,7 @@
   "activityType_observation_email_sent_other": "Email sent to {{count}} participants",
   "ibercivisAccount.signingIn": "Signing you in with your Ibercivis account…",
   "ibercivisAccount.failed": "Signing in with your Ibercivis account did not work. Please try again.",
+  "ibercivisAccount.noPendingSignIn": "This page can no longer finish the sign-in. If you finished it in another tab, you can close this page. If not, please sign in again. If you already confirmed your email address, you do not need to confirm it again.",
   "ibercivisAccount.backToLogin": "Back to sign in",
   "ibercivisAccount.signIn": "Sign in with your Ibercivis account",
   "ibercivisAccount.separateAccount": "Signing in this way with an email address that has no account here creates a new, separate Geonity account. If a Geonity account already uses that address, you may be asked to link it to your Ibercivis account.",

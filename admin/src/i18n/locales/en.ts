@@ -29,6 +29,8 @@ export const en = {
     signIn: 'Sign in with your Ibercivis account',
     signingIn: 'Signing you in with your Ibercivis account…',
     failed: 'Signing in with your Ibercivis account did not work. Please try again.',
+    noPendingSignIn:
+      'This page can no longer finish the sign-in. If you finished it in another tab, you can close this page. If not, please sign in again. If you already confirmed your email address, you do not need to confirm it again.',
     linkFailed: 'The accounts were not linked. Please sign in again.',
     backToLogin: 'Back to sign in',
     termsOfUse: 'Terms of Use',

@@ -442,6 +442,7 @@
   "consent.gateCancel": "Annuler",
   "ibercivisAccount.signingIn": "Connexion avec votre compte Ibercivis…",
   "ibercivisAccount.failed": "La connexion avec votre compte Ibercivis n'a pas abouti. Veuillez réessayer.",
+  "ibercivisAccount.noPendingSignIn": "Cette page ne peut plus terminer la connexion. Si vous l'avez terminée dans un autre onglet, vous pouvez fermer cette page. Sinon, veuillez vous reconnecter. Si vous avez déjà confirmé votre adresse e-mail, vous n'avez pas besoin de la confirmer à nouveau.",
   "ibercivisAccount.backToLogin": "Retour à la connexion",
   "ibercivisAccount.signIn": "Se connecter avec votre compte Ibercivis",
   "ibercivisAccount.separateAccount": "Se connecter ainsi avec une adresse e-mail qui n'a pas de compte ici crée un nouveau compte Geonity distinct. Si un compte Geonity utilise déjà cette adresse, il pourra vous être proposé de le lier à votre compte Ibercivis.",

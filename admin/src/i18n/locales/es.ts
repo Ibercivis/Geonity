@@ -29,6 +29,8 @@ export const es = {
     signIn: 'Inicia sesión con tu cuenta de Ibercivis',
     signingIn: 'Iniciando sesión con tu cuenta de Ibercivis…',
     failed: 'No se ha podido iniciar sesión con tu cuenta de Ibercivis. Inténtalo de nuevo.',
+    noPendingSignIn:
+      'Esta página ya no puede terminar el inicio de sesión. Si lo terminaste en otra pestaña, puedes cerrar esta página. Si no, vuelve a iniciar sesión. Si ya confirmaste tu correo electrónico, no hace falta que lo confirmes otra vez.',
     linkFailed: 'No se han vinculado las cuentas. Vuelve a iniciar sesión.',
     backToLogin: 'Volver a iniciar sesión',
     termsOfUse: 'Términos de uso',

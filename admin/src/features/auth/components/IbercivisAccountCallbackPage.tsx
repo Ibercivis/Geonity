@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { finishIbercivisAccountSignIn } from '@/features/auth/ibercivis-account'
+import { finishIbercivisAccountSignIn, NoPendingSignIn } from '@/features/auth/ibercivis-account'
 import {
   acceptIbercivisLink,
   IbercivisAccountRefusal,
@@ -44,6 +44,8 @@ function keepSessionAndOpenPanel({ authKey, userEmail, userLabel }: { authKey: s
 export function IbercivisAccountCallbackPage() {
   const { t } = useTranslation()
   const [failure, setFailure] = React.useState<string | null>(null)
+  // Not an error: the person usually finished in another tab.
+  const [nothingToFinish, setNothingToFinish] = React.useState(false)
   const [offer, setOffer] = React.useState<IbercivisAccountLinkOffer | null>(null)
   const [linking, setLinking] = React.useState(false)
   // The code and its verifier work once, and StrictMode runs effects twice.
@@ -59,7 +61,8 @@ export function IbercivisAccountCallbackPage() {
         if ('offer' in answer) setOffer(answer.offer)
         else keepSessionAndOpenPanel(answer)
       } catch (err) {
-        setFailure(err instanceof IbercivisAccountRefusal ? err.message : t('ibercivisAccount.failed'))
+        if (err instanceof NoPendingSignIn) setNothingToFinish(true)
+        else setFailure(err instanceof IbercivisAccountRefusal ? err.message : t('ibercivisAccount.failed'))
       }
     })()
   }, [t])
@@ -106,10 +109,10 @@ export function IbercivisAccountCallbackPage() {
                 </Button>
               </div>
             </>
-          ) : failure ? (
+          ) : failure || nothingToFinish ? (
             <>
-              <Alert variant="destructive">
-                <AlertDescription>{failure}</AlertDescription>
+              <Alert variant={failure ? 'destructive' : 'default'}>
+                <AlertDescription>{failure ?? t('ibercivisAccount.noPendingSignIn')}</AlertDescription>
               </Alert>
               <Button type="button" variant="outline" className="w-full" onClick={() => window.location.replace('/')}>
                 {t('ibercivisAccount.backToLogin')}
