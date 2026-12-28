@@ -175,6 +175,30 @@ void main() {
         expectIbercivisAlone();
       });
     }
+
+    testWidgets('after a failed Ibercivis sign-in, when the API opens the others', (tester) async {
+      FlutterAppAuthPlatform.instance = ClosedBrowser();
+      var only = true;
+      await open(tester, () => options(only: only), then: () async {
+        expectIbercivisAlone();
+        only = false;
+        await press(tester, ibercivisButton);
+      });
+
+      expectOwnWaysIn();
+      expect(ibercivisButton, findsNothing);
+    });
+
+    testWidgets('and keeps what it shows when there is no answer', (tester) async {
+      FlutterAppAuthPlatform.instance = ClosedBrowser();
+      var answer = () => options(only: true);
+      await open(tester, () => answer(), then: () async {
+        answer = notFound;
+        await press(tester, ibercivisButton);
+      });
+
+      expectIbercivisAlone();
+    });
   });
 
   group('holding the logo', () {

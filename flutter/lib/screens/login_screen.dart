@@ -68,12 +68,13 @@ class _LoginScreenState extends State<LoginScreen> {
     });
   }
 
-  /// The API may accept only an Ibercivis account since the screen asked, or the
-  /// screen may never have had its answer. So the screen asks again after a
-  /// refusal, and on the way back from another screen.
+  /// The ways in may have changed since the screen asked, or the screen may
+  /// never have had its answer. So the screen asks again after a refusal, and on
+  /// the way back from another screen. An answer that names no service may be a
+  /// failed request, so it changes nothing.
   Future<void> _askWaysInAgain() async {
     final options = await _authService.signInOptions();
-    if (options.ibercivisAccountOnly && mounted) setState(() => _options = options);
+    if (options.ibercivisAccount != null && mounted) setState(() => _options = options);
   }
 
   Future<void> _openScreen(Widget screen) async {
@@ -174,6 +175,7 @@ class _LoginScreenState extends State<LoginScreen> {
           duration: const Duration(seconds: 8),
         ),
       );
+      await _askWaysInAgain();
     }
   }
 
