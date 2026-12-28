@@ -7,9 +7,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geonity/l10n/app_localizations.dart';
+import 'package:geonity/main.dart';
 import 'package:geonity/screens/consent_screen.dart';
 import 'package:geonity/screens/home_screen.dart';
 import 'package:geonity/screens/login_screen.dart';
+import 'package:geonity/services/auth_service.dart';
 import 'package:geonity/services/sync_service.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -135,6 +137,40 @@ void main() {
     await signIn(tester, termsAcceptedAt: '2026-10-01T10:00:00Z', then: () async {
       expect(find.byType(HomeScreen), findsOneWidget);
       expect(uploads, 1);
+    });
+  });
+
+  group('the next launch', () {
+    /// Launches the app again. Returns the token it has when it starts to send.
+    Future<String?> relaunch(WidgetTester tester) async {
+      late Future<String?> token;
+      await tester.pumpWidget(MaterialApp(
+        key: UniqueKey(),
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AuthCheck(onBuildAccepted: () => token = AuthService().getToken()),
+      ));
+      await nextScreen(tester);
+      return token;
+    }
+
+    testWidgets('asks to sign in again if the user did not accept the terms', (tester) async {
+      await signIn(tester, termsAcceptedAt: null, then: () async {
+        expect(await relaunch(tester), isNull);
+        expect(find.byType(LoginScreen), findsOneWidget);
+        expect(uploads, 0);
+      });
+    });
+
+    testWidgets('keeps the user signed in once they accept', (tester) async {
+      await signIn(tester, termsAcceptedAt: null, then: () async {
+        await tester.tap(find.text('Accept and continue'));
+        await nextScreen(tester);
+
+        expect(await relaunch(tester), 'a-token');
+        expect(find.byType(HomeScreen), findsOneWidget);
+      });
     });
   });
 

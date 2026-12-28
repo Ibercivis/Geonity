@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'observation_service.dart';
 import 'offline_service.dart';
@@ -25,9 +26,24 @@ class SyncService extends ChangeNotifier with WidgetsBindingObserver {
 
   int _pendingCount = 0;
 
+  static const _waitsForTermsKey = 'waits_for_terms';
+  bool _waitsForTerms = false;
+
   /// True from a sign-in until the app knows that the user has accepted the
-  /// terms. Nothing is sent meanwhile, whatever asks for it.
-  bool waitsForTerms = false;
+  /// terms. Nothing is sent meanwhile, whatever asks for it. The phone stores it
+  /// too, for [closedBeforeTerms].
+  Future<void> setWaitsForTerms(bool waits) async {
+    _waitsForTerms = waits;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_waitsForTermsKey, waits);
+  }
+
+  /// Whether the last sign-in was still waiting for the user to accept the terms
+  /// when the app closed.
+  Future<bool> closedBeforeTerms() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_waitsForTermsKey) ?? false;
+  }
 
   bool get isSyncing => _syncLock != null && !_syncLock!.isCompleted;
   int get pendingCount => _pendingCount;
@@ -78,7 +94,7 @@ class SyncService extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Uploads every pending observation silently in the background.
   Future<void> syncPendingObservations() async {
-    if (kIsWeb || waitsForTerms) return;
+    if (kIsWeb || _waitsForTerms) return;
     // Take the lock before the first await. Otherwise two calls that overlap
     // both read the queue, and each observation is sent twice.
     if (isSyncing) return;
