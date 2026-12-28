@@ -1,5 +1,6 @@
 // When the observations kept on the phone are sent after a sign-in: at once if
 // the user has accepted the terms, and only after they accept them if not.
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -133,6 +134,16 @@ void main() {
   testWidgets('a user who accepted the terms before sends them at the sign-in', (tester) async {
     await signIn(tester, termsAcceptedAt: '2026-10-01T10:00:00Z', then: () async {
       expect(find.byType(HomeScreen), findsOneWidget);
+      expect(uploads, 1);
+    });
+  });
+
+  testWidgets('two requests to sync at the same time send each observation once', (tester) async {
+    await signIn(tester, termsAcceptedAt: '2026-10-01T10:00:00Z', then: () async {
+      uploads = 0;
+      unawaited(SyncService().syncPendingObservations());
+      unawaited(SyncService().syncPendingObservations());
+      await nextScreen(tester);
       expect(uploads, 1);
     });
   });

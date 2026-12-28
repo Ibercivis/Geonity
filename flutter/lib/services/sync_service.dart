@@ -79,17 +79,18 @@ class SyncService extends ChangeNotifier with WidgetsBindingObserver {
   /// Uploads every pending observation silently in the background.
   Future<void> syncPendingObservations() async {
     if (kIsWeb || waitsForTerms) return;
-    // C3: Atomic lock — if already syncing, wait for it to finish then return.
-    if (_syncLock != null && !_syncLock!.isCompleted) return;
-
-    final pending = await _offlineService.getPendingObservations();
-    if (pending.isEmpty) return;
-
+    // Take the lock before the first await. Otherwise two calls that overlap
+    // both read the queue, and each observation is sent twice.
+    if (isSyncing) return;
     _syncLock = Completer<void>();
-    notifyListeners();
 
+    var pending = const <Map<String, dynamic>>[];
     int synced = 0;
     try {
+      pending = await _offlineService.getPendingObservations();
+      if (pending.isEmpty) return;
+      notifyListeners();
+
       for (final obs in pending) {
         // M3: Skip observations that the API has refused too many times.
         final attempts = obs['attempts'] as int? ?? 0;
