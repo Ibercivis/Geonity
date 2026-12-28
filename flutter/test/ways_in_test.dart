@@ -40,6 +40,8 @@ http.Response options({required bool only, Object? appSignIn = service}) => http
 
 http.Response notFound() => http.Response('Not found', 404);
 
+http.Response noNetwork() => throw http.ClientException('no route to host');
+
 /// The system browser: records what it is asked to open, and is closed at once.
 class ClosedBrowser extends FlutterAppAuthPlatform {
   final opened = <AuthorizationRequest>[];
@@ -117,7 +119,7 @@ void main() {
 
   final noUsableAnswer = {
     'an API without the route': notFound,
-    'no network': () => throw http.ClientException('no route to host'),
+    'no network': noNetwork,
     'an API that names no service to open': () => options(only: true, appSignIn: null),
     'a service with no address': () => options(only: true, appSignIn: {'client_id': 'geonity'}),
   };
@@ -193,11 +195,24 @@ void main() {
       FlutterAppAuthPlatform.instance = ClosedBrowser();
       var answer = () => options(only: true);
       await open(tester, () => answer(), then: () async {
-        answer = notFound;
+        answer = noNetwork;
         await press(tester, ibercivisButton);
       });
 
       expectIbercivisAlone();
+    });
+
+    testWidgets('and shows the others when the API names no service any more', (tester) async {
+      FlutterAppAuthPlatform.instance = ClosedBrowser();
+      Object? appSignIn = service;
+      await open(tester, () => options(only: false, appSignIn: appSignIn), then: () async {
+        await holdLogo(tester);
+        appSignIn = null;
+        await press(tester, ibercivisButton);
+      });
+
+      expectOwnWaysIn();
+      expect(ibercivisButton, findsNothing);
     });
   });
 
@@ -231,6 +246,14 @@ void main() {
       await open(tester, () => options(only: false, appSignIn: null), then: () => holdLogo(tester));
 
       expect(find.textContaining('not available'), findsOneWidget);
+      expect(ibercivisButton, findsNothing);
+    });
+
+    testWidgets('asks to check the connection when there is no answer', (tester) async {
+      await open(tester, noNetwork, then: () => holdLogo(tester));
+
+      expect(find.textContaining('check your internet connection'), findsOneWidget);
+      expect(find.textContaining('not available'), findsNothing);
       expect(ibercivisButton, findsNothing);
     });
 

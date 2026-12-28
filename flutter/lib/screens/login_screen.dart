@@ -42,7 +42,9 @@ class _LoginScreenState extends State<LoginScreen> {
     super.initState();
     _authService.signInOptions().then((options) {
       // The hidden gesture may have had its answer first.
-      if (mounted && _options == null) setState(() => _options = options);
+      if (mounted && _options == null) {
+        setState(() => _options = options ?? SignInOptions.ownWaysIn);
+      }
     });
   }
 
@@ -52,9 +54,12 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _addIbercivisButton() async {
     final options = await _authService.signInOptions();
     if (!mounted) return;
-    if (options.ibercivisAccount == null) {
+    if (options?.ibercivisAccount == null) {
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.ibercivisNotAvailable)),
+        SnackBar(
+          content: Text(options == null ? l10n.noConnectionMessage : l10n.ibercivisNotAvailable),
+        ),
       );
       return;
     }
@@ -70,11 +75,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
   /// The ways in may have changed since the screen asked, or the screen may
   /// never have had its answer. So the screen asks again after a refusal, and on
-  /// the way back from another screen. An answer that names no service may be a
-  /// failed request, so it changes nothing.
+  /// the way back from another screen. Without an answer, it keeps what it shows.
   Future<void> _askWaysInAgain() async {
     final options = await _authService.signInOptions();
-    if (options.ibercivisAccount != null && mounted) setState(() => _options = options);
+    if (options != null && mounted) setState(() => _options = options);
   }
 
   Future<void> _openScreen(Widget screen) async {
@@ -243,7 +247,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     _note(l10n.ibercivisOnlyWayIn),
                   ] else ...[
                     ..._ownWaysIn(l10n, colorScheme),
-                    if (_showIbercivisTest)
+                    if (_showIbercivisTest && _options!.ibercivisAccount != null)
                       Column(
                         key: _ibercivisTestKey,
                         crossAxisAlignment: CrossAxisAlignment.stretch,

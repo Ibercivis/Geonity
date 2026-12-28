@@ -64,18 +64,19 @@ class AuthService {
     }
   }
 
-  /// The ways in the API reports open. Without an answer that this build
-  /// understands, the app's own.
-  Future<SignInOptions> signInOptions() async {
+  /// The ways in the API reports open, or null without an answer that this
+  /// build understands. An API without the route has only the app's own.
+  Future<SignInOptions?> signInOptions() async {
     try {
       final response = await http.get(
         Uri.parse('$baseUrl/sign-in-options/'),
         headers: await installedAppHeader(),
       ).timeout(const Duration(seconds: 10));
-      if (response.statusCode != 200) return SignInOptions.ownWaysIn;
+      if (response.statusCode == 404) return SignInOptions.ownWaysIn;
+      if (response.statusCode != 200) return null;
       return SignInOptions.fromJson(jsonDecode(response.body) as Map);
     } catch (_) {
-      return SignInOptions.ownWaysIn;
+      return null;
     }
   }
 
