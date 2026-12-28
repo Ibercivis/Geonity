@@ -24,13 +24,13 @@ class _ConsentScreenState extends State<ConsentScreen> {
     setState(() => _isLoading = true);
 
     final error = await _authService.submitConsent();
+    if (error == null) await SyncService().setWaitsForTerms(false);
 
     if (!mounted) return;
     setState(() => _isLoading = false);
 
     if (error == null) {
-      final sync = SyncService()..waitsForTerms = false;
-      unawaited(sync.syncPendingObservations());
+      unawaited(SyncService().syncPendingObservations());
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const HomeScreen()),
       );
