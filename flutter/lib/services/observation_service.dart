@@ -284,6 +284,8 @@ class ObservationService {
       ) ==
       UploadResult.sent;
 
+  /// [recordedAt] is when the user made an observation kept on the phone.
+  /// Without it, the observation is from now.
   Future<UploadResult> uploadObservation({
     required int fieldFormId,
     required double latitude,
@@ -291,6 +293,7 @@ class ObservationService {
     required Map<String, dynamic> data,
     Map<String, List<File>>? images,
     Map<String, File>? audios,
+    DateTime? recordedAt,
   }) async {
     try {
       final key = await _authService.getToken();
@@ -309,7 +312,8 @@ class ObservationService {
 
       request.fields['field_form'] = fieldFormId.toString();
       request.fields['geoposition'] = 'POINT($longitude $latitude)';
-      request.fields['timestamp'] = DateTime.now().toUtc().toIso8601String();
+      request.fields['timestamp'] =
+          (recordedAt ?? DateTime.now()).toUtc().toIso8601String();
 
       // Solo claves numéricas (ids de pregunta): _formData también contiene
       // claves de control de la UI (_selected, _is_other, _other_text) que no

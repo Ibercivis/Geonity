@@ -51,4 +51,23 @@ void main() {
       UploadResult.tryLater,
     );
   });
+
+  test('an observation kept on the phone is sent with the date it was made', () async {
+    SharedPreferences.setMockInitialValues({AuthService.keyStorageKey: 'a-token'});
+    late String sent;
+    await http.runWithClient(
+      () => ObservationService().uploadObservation(
+        fieldFormId: 1,
+        latitude: 41.6,
+        longitude: -0.9,
+        data: {},
+        recordedAt: DateTime.utc(2026, 11, 3, 9, 30),
+      ),
+      () => MockClient((request) async {
+        sent = request.body;
+        return http.Response('{}', 201);
+      }),
+    );
+    expect(sent, contains('2026-11-03T09:30:00.000Z'));
+  });
 }
