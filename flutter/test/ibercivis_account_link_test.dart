@@ -13,6 +13,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ibercivis_account_link_offer.dart';
+import 'installed_version.dart';
 
 const code = IbercivisAccountCode(
   code: 'an-authorization-code',
@@ -29,6 +30,7 @@ void main() {
   late List<http.Request> sent;
 
   setUp(() {
+    installAsInPubspec();
     SharedPreferences.setMockInitialValues({});
     sent = [];
   });

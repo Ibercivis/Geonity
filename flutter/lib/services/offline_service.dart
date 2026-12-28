@@ -16,7 +16,7 @@ class OfflineService {
 
   static Database? _db;
   static const _dbName = 'geonity_offline.db';
-  static const _dbVersion = 4;
+  static const _dbVersion = 5;
 
   // M12: Cache the TileStore so it is not recreated on every call.
   static Future<TileStore>? _tileStoreFuture;
@@ -97,6 +97,16 @@ class OfflineService {
           try {
             await db.execute(
                 "ALTER TABLE pending_observations ADD COLUMN audio_paths_json TEXT NOT NULL DEFAULT '{}'");
+          } catch (e) {
+            debugPrint('DB upgrade v$oldVersion→$newVersion: $e');
+          }
+        }
+        // Version 4→5: try the pending observations again. The API refuses the
+        // uploads of an older build once it accepts only an Ibercivis account, and
+        // SyncService skips an observation after 5 failed attempts.
+        if (oldVersion < 5) {
+          try {
+            await db.execute('UPDATE pending_observations SET attempts = 0');
           } catch (e) {
             debugPrint('DB upgrade v$oldVersion→$newVersion: $e');
           }

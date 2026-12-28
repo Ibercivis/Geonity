@@ -6,6 +6,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'auth_service.dart';
 import 'observation_service.dart';
 import 'offline_service.dart';
 
@@ -75,6 +76,9 @@ class SyncService extends ChangeNotifier with WidgetsBindingObserver {
   /// Uploads every pending observation silently in the background.
   Future<void> syncPendingObservations() async {
     if (kIsWeb) return;
+    // Signed out, every upload fails, and an observation is skipped after 5
+    // failed attempts.
+    if (!await AuthService().isLoggedIn()) return;
     // C3: Atomic lock — if already syncing, wait for it to finish then return.
     if (_syncLock != null && !_syncLock!.isCompleted) return;
 

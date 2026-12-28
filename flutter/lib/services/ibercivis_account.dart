@@ -18,11 +18,50 @@ import 'package:flutter_appauth/flutter_appauth.dart';
 
 import '../config/app_config.dart';
 
-/// Off unless the issuer and the client id are both set at build time. With
-/// neither, there is no button and nothing to start.
-bool get ibercivisAccountEnabled =>
-    AppConfig.ibercivisAccountIssuer.isNotEmpty &&
-    AppConfig.ibercivisAccountClientId.isNotEmpty;
+/// The service, and this app's client at it, as the API names them. This app has
+/// no copy of either: a published build cannot be changed, and the service's
+/// address can.
+class IbercivisAccountService {
+  const IbercivisAccountService({required this.issuer, required this.clientId});
+
+  final String issuer;
+  final String clientId;
+
+  /// Null unless the API names both.
+  static IbercivisAccountService? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final issuer = json['issuer'];
+    final clientId = json['client_id'];
+    if (issuer is! String || issuer.isEmpty) return null;
+    if (clientId is! String || clientId.isEmpty) return null;
+    return IbercivisAccountService(issuer: issuer, clientId: clientId);
+  }
+}
+
+/// The ways in the API reports open.
+class SignInOptions {
+  const SignInOptions({required this.ibercivisAccountOnly, this.ibercivisAccount});
+
+  /// The password, Google and sign-up, and nothing about an Ibercivis account.
+  static const ownWaysIn = SignInOptions(ibercivisAccountOnly: false);
+
+  factory SignInOptions.fromJson(Map<dynamic, dynamic> json) {
+    final service = IbercivisAccountService.fromJson(json['app_sign_in']);
+    return SignInOptions(
+      // Without a service to open, the button would lead nowhere.
+      ibercivisAccountOnly: json['ibercivis_account_only'] == true && service != null,
+      ibercivisAccount: service,
+    );
+  }
+
+  /// Whether an Ibercivis account is the only way in.
+  final bool ibercivisAccountOnly;
+
+  /// The service to open. The API names it while the other ways in are open too;
+  /// then only the sign-in screen's hidden gesture shows its button. Null where
+  /// the API has none.
+  final IbercivisAccountService? ibercivisAccount;
+}
 
 /// The scopes the service grants this client. It refuses the whole request over
 /// one the client was not registered with, so this list is not a preference.
@@ -118,20 +157,21 @@ typedef ConfirmIbercivisAccountLink = Future<bool> Function(IbercivisAccountLink
 ///
 /// Throws [IbercivisAccountCancelled] when the person backs out, and whatever
 /// `flutter_appauth` throws when the service or the network refuses.
-Future<IbercivisAccountCode> startIbercivisAccountSignIn() async {
+Future<IbercivisAccountCode> startIbercivisAccountSignIn(
+  IbercivisAccountService service,
+) async {
   final redirectUri = AppConfig.ibercivisAccountRedirectUri;
   final request = AuthorizationRequest(
-    AppConfig.ibercivisAccountClientId,
+    service.clientId,
     redirectUri,
     // The issuer alone: AppAuth reads the endpoints out of the service's
     // discovery document, so this app keeps no copy of them to go stale.
-    issuer: AppConfig.ibercivisAccountIssuer,
+    issuer: service.issuer,
     scopes: _scopes,
     // A service on a development machine is reached over plain HTTP; a deployed
     // one never is, and this stays false for it without anybody remembering to
     // set it back.
-    allowInsecureConnections:
-        !AppConfig.ibercivisAccountIssuer.startsWith('https://'),
+    allowInsecureConnections: !service.issuer.startsWith('https://'),
     // `externalUserAgent` is left at its default, which is the system browser on
     // both platforms. Changing it is what would put this sign-in in a WebView.
   );

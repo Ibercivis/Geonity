@@ -9,7 +9,9 @@ import 'package:provider/provider.dart';
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/update_required_screen.dart';
 import 'services/auth_service.dart';
+import 'services/installed_app.dart';
 import 'services/locale_service.dart';
 import 'services/offline_service.dart';
 import 'services/sync_service.dart';
@@ -143,10 +145,6 @@ class _GeonityAppState extends State<GeonityApp> {
   @override
   void initState() {
     super.initState();
-    // Start sync service once the widget tree is fully built.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<SyncService>().start();
-    });
     // Redirect to login whenever any service receives a 401 (session expired).
     _unauthorizedSub = AuthService.onUnauthorized.listen((_) {
       appNavigatorKey.currentState?.pushAndRemoveUntil(
@@ -187,13 +185,20 @@ class _GeonityAppState extends State<GeonityApp> {
       theme: _lightTheme,
       darkTheme: _darkTheme,
       themeMode: themeService.themeMode,
-      home: const AuthCheck(),
+      home: AuthCheck(
+        onBuildAccepted: () => context.read<SyncService>().start(),
+      ),
     );
   }
 }
 
 class AuthCheck extends StatefulWidget {
-  const AuthCheck({super.key});
+  const AuthCheck({super.key, required this.onBuildAccepted});
+
+  /// Called once, when the API accepts this build. Whatever sends the stored
+  /// token waits for it: a 401 opens the sign-in screen, and that would replace
+  /// the message to update.
+  final VoidCallback onBuildAccepted;
 
   @override
   State<AuthCheck> createState() => _AuthCheckState();
@@ -203,6 +208,7 @@ class _AuthCheckState extends State<AuthCheck> {
   final _authService = AuthService();
   bool _isChecking = true;
   bool _isLoggedIn = false;
+  RequiredUpdate? _requiredUpdate;
 
   @override
   void initState() {
@@ -211,9 +217,12 @@ class _AuthCheckState extends State<AuthCheck> {
   }
 
   Future<void> _checkAuth() async {
+    final update = await requiredUpdate();
     final loggedIn = await _authService.isLoggedIn();
     if (!mounted) return;
+    if (update == null) widget.onBuildAccepted();
     setState(() {
+      _requiredUpdate = update;
       _isLoggedIn = loggedIn;
       _isChecking = false;
     });
@@ -228,6 +237,9 @@ class _AuthCheckState extends State<AuthCheck> {
         ),
       );
     }
+
+    final update = _requiredUpdate;
+    if (update != null) return UpdateRequiredScreen(update: update);
 
     return _isLoggedIn ? const HomeScreen() : const LoginScreen();
   }

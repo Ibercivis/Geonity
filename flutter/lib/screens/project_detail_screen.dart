@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../l10n/app_localizations.dart';
+import '../services/installed_app.dart';
 import '../services/auth_service.dart';
 import '../services/observation_service.dart';
 import '../services/offline_service.dart';
@@ -66,6 +67,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
         Uri.parse('${AppConfig.apiUrl}/project/${widget.projectId}/download_observations/'),
         headers: {
           if (token != null) 'Authorization': 'Token $token',
+          ...await installedAppHeader(),
         },
       ).timeout(const Duration(seconds: 30));
 
