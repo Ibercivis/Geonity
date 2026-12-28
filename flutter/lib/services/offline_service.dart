@@ -380,7 +380,7 @@ class OfflineService {
       'data_json': jsonEncode(data),
       'image_paths_json': jsonEncode(imagePathsMap),
       'audio_paths_json': jsonEncode(audioPathsMap),
-      'created_at': DateTime.now().toIso8601String(),
+      'created_at': DateTime.now().toUtc().toIso8601String(),
       'attempts': 0,
     });
 

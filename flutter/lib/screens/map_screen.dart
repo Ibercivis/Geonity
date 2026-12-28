@@ -315,7 +315,7 @@ class _MapScreenState extends State<MapScreen> {
       id: -(row['id'] as int), // negative to distinguish from server obs
       latitude: row['latitude'] as double,
       longitude: row['longitude'] as double,
-      createdAt: DateTime.parse(row['created_at'] as String),
+      createdAt: DateTime.parse(row['created_at'] as String).toLocal(),
       fieldFormId: row['field_form_id'] as int,
       data: Map<String, dynamic>.from(
           jsonDecode(row['data_json'] as String) as Map),
