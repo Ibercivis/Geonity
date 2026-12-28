@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../l10n/app_localizations.dart';
 import '../services/auth_service.dart';
 import '../services/ibercivis_account.dart';
+import '../services/sync_service.dart';
 import '../widgets/ibercivis_account_link_dialog.dart';
 import 'consent_screen.dart';
 import 'forgot_password_screen.dart';
@@ -39,7 +41,8 @@ class _LoginScreenState extends State<LoginScreen> {
   void initState() {
     super.initState();
     _authService.signInOptions().then((options) {
-      if (mounted) setState(() => _options = options);
+      // The hidden gesture may have had its answer first.
+      if (mounted && _options == null) setState(() => _options = options);
     });
   }
 
@@ -86,6 +89,8 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _navigateAfterLogin() async {
+    // The observations kept on the phone waited for somebody to sign in.
+    unawaited(SyncService().syncPendingObservations());
     final userInfo = await _authService.getUserInfo();
     if (!mounted) return;
     final needsConsent = userInfo == null || userInfo['terms_accepted_at'] == null;

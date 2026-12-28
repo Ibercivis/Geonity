@@ -101,9 +101,9 @@ class OfflineService {
             debugPrint('DB upgrade v$oldVersion→$newVersion: $e');
           }
         }
-        // Version 4→5: try the pending observations again. The API refuses the
-        // uploads of an older build once it accepts only an Ibercivis account, and
-        // SyncService skips an observation after 5 failed attempts.
+        // Version 4→5: try the pending observations again. Older builds counted
+        // every failure, also with no network, and SyncService skips an
+        // observation after 5.
         if (oldVersion < 5) {
           try {
             await db.execute('UPDATE pending_observations SET attempts = 0');

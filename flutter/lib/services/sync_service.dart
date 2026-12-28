@@ -6,7 +6,6 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import 'auth_service.dart';
 import 'observation_service.dart';
 import 'offline_service.dart';
 
@@ -76,9 +75,6 @@ class SyncService extends ChangeNotifier with WidgetsBindingObserver {
   /// Uploads every pending observation silently in the background.
   Future<void> syncPendingObservations() async {
     if (kIsWeb) return;
-    // Signed out, every upload fails, and an observation is skipped after 5
-    // failed attempts.
-    if (!await AuthService().isLoggedIn()) return;
     // C3: Atomic lock — if already syncing, wait for it to finish then return.
     if (_syncLock != null && !_syncLock!.isCompleted) return;
 
@@ -91,7 +87,7 @@ class SyncService extends ChangeNotifier with WidgetsBindingObserver {
     int synced = 0;
     try {
       for (final obs in pending) {
-        // M3: Skip observations that have failed too many times.
+        // M3: Skip observations that the API has refused too many times.
         final attempts = obs['attempts'] as int? ?? 0;
         if (attempts >= 5) {
           debugPrint('SyncService: skipping observation ${obs['id']} after $attempts failed attempts');
@@ -124,7 +120,7 @@ class SyncService extends ChangeNotifier with WidgetsBindingObserver {
             if (f.existsSync()) audios[entry.key] = f;
           }
 
-          final success = await _observationService.createObservation(
+          final result = await _observationService.uploadObservation(
             fieldFormId: obs['field_form_id'] as int,
             latitude: obs['latitude'] as double,
             longitude: obs['longitude'] as double,
@@ -133,11 +129,14 @@ class SyncService extends ChangeNotifier with WidgetsBindingObserver {
             audios: audios.isEmpty ? null : audios,
           );
 
-          if (success) {
-            await _offlineService.removePendingObservation(obs['id'] as int);
-            synced++;
-          } else {
-            await _offlineService.incrementAttempts(obs['id'] as int);
+          switch (result) {
+            case UploadResult.sent:
+              await _offlineService.removePendingObservation(obs['id'] as int);
+              synced++;
+            case UploadResult.refused:
+              await _offlineService.incrementAttempts(obs['id'] as int);
+            case UploadResult.tryLater:
+              break;
           }
         } catch (e) {
           debugPrint('Error syncing observation ${obs['id']}: $e');

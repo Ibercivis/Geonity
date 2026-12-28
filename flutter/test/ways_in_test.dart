@@ -1,6 +1,7 @@
 // Which ways in the sign-in screen shows for each answer of the API, and the
 // hidden gesture: pressing and holding the logo adds the Ibercivis button for
 // the people who test it, while the other ways in are still open.
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -17,6 +18,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'installed_version.dart';
 
 const service = {'issuer': 'https://sign-in.geonity.test/realms/a', 'client_id': 'geonity-app'};
+
+const loginScreen = MaterialApp(
+  locale: Locale('en'),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  home: LoginScreen(),
+);
 
 final ibercivisButton = find.text('Sign in with your Ibercivis account');
 final googleButton = find.text('Continuar con Google');
@@ -60,14 +68,7 @@ void main() {
     Future<void> Function()? then,
   }) =>
       http.runWithClient(() async {
-        await tester.pumpWidget(
-          const MaterialApp(
-            locale: Locale('en'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: LoginScreen(),
-          ),
-        );
+        await tester.pumpWidget(loginScreen);
         await tester.pumpAndSettle();
         await then?.call();
       }, () => MockClient((request) async =>
@@ -185,6 +186,21 @@ void main() {
         tester.getTopLeft(testNote).dy,
         lessThan(tester.getTopLeft(ibercivisButton).dy),
       );
+    });
+
+    testWidgets('keeps the button when the first question fails after it', (tester) async {
+      final first = Completer<http.Response>();
+      var questions = 0;
+      await http.runWithClient(() async {
+        await tester.pumpWidget(loginScreen);
+        await tester.longPress(find.byType(Image));
+        await tester.pump();
+        first.complete(notFound());
+        await tester.pumpAndSettle();
+        await press(tester, ibercivisButton);
+      }, () => MockClient((_) async => questions++ == 0 ? first.future : options(only: false)));
+
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('says so when the API names no service', (tester) async {

@@ -9,6 +9,25 @@ import '../models/project.dart';
 import 'auth_service.dart';
 import '../utils/multilingual_utils.dart';
 
+/// What the answer to an upload means for an observation kept on the phone.
+enum UploadResult {
+  sent,
+
+  /// The API refused this observation, and would refuse it again.
+  refused,
+
+  /// Nothing is wrong with the observation: no network, nobody signed in, or an
+  /// API that accepts no uploads now.
+  tryLater;
+
+  static UploadResult fromStatus(int status) => switch (status) {
+        200 || 201 => sent,
+        401 || 403 || 408 || 429 => tryLater,
+        >= 400 && < 500 => refused,
+        _ => tryLater,
+      };
+}
+
 class ObservationService {
   final _authService = AuthService();
 
@@ -254,12 +273,30 @@ class ObservationService {
     required Map<String, dynamic> data,
     Map<String, List<File>>? images,
     Map<String, File>? audios,
+  }) async =>
+      await uploadObservation(
+        fieldFormId: fieldFormId,
+        latitude: latitude,
+        longitude: longitude,
+        data: data,
+        images: images,
+        audios: audios,
+      ) ==
+      UploadResult.sent;
+
+  Future<UploadResult> uploadObservation({
+    required int fieldFormId,
+    required double latitude,
+    required double longitude,
+    required Map<String, dynamic> data,
+    Map<String, List<File>>? images,
+    Map<String, File>? audios,
   }) async {
     try {
       final key = await _authService.getToken();
       if (key == null) {
         debugPrint('No auth token available');
-        return false;
+        return UploadResult.tryLater;
       }
 
       var request = http.MultipartRequest(
@@ -322,10 +359,10 @@ class ObservationService {
         debugPrint('Response body (truncated): ${response.body.substring(0, response.body.length > 200 ? 200 : response.body.length)}');
       }
 
-      return response.statusCode == 201 || response.statusCode == 200;
+      return UploadResult.fromStatus(response.statusCode);
     } catch (e) {
       debugPrint('Error creating observation: $e');
-      return false;
+      return UploadResult.tryLater;
     }
   }
 }
