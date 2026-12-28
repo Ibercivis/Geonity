@@ -185,7 +185,7 @@ If the API does not answer within five seconds, or has no such route, the app st
 - `ibercivis_account_only` is `false`, or there is no answer: the screen shows the email and
   password, the registration, the password reset and, on Android, Google.
 - It is `true`: the screen shows the button "Sign in with your Ibercivis account" alone.
-- `app_sign_in` says where the app opens that sign-in, so no build needs to be told.
+- `app_sign_in` says where the app opens that sign-in, so the address is not in the build.
 
 **To use the Ibercivis account before it is the only way in, press and hold the logo** on the
 sign-in screen. The button appears at the bottom of the screen. If `app_sign_in` is null, a message

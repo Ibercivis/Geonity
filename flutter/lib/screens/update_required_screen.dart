@@ -4,8 +4,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../l10n/app_localizations.dart';
 import '../services/installed_app.dart';
 
-/// What a build the API no longer accepts shows at launch. It has no way past it:
-/// the only way on is to install a newer build.
+/// What a build the API no longer accepts shows at launch. Its user
+/// cannot skip it, and has to install a newer build.
 class UpdateRequiredScreen extends StatelessWidget {
   const UpdateRequiredScreen({super.key, required this.update});
 

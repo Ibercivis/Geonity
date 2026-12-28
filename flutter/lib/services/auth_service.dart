@@ -64,8 +64,8 @@ class AuthService {
     }
   }
 
-  /// The ways in the API reports open. After any doubt, the app's own: an API
-  /// without the route, no network, or an answer that makes no sense.
+  /// The ways in the API reports open. Without an answer that this build
+  /// understands, the app's own.
   Future<SignInOptions> signInOptions() async {
     try {
       final response = await http.get(

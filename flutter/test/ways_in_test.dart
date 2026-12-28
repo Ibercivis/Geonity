@@ -86,7 +86,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  void expectTodaysWaysIn() {
+  void expectOwnWaysIn() {
     expect(password, findsOneWidget);
     expect(forgotPassword, findsOneWidget);
     expect(googleButton, findsOneWidget);
@@ -107,10 +107,10 @@ void main() {
     expectIbercivisAlone();
   });
 
-  testWidgets("today's ways in alone, while the API accepts them", (tester) async {
+  testWidgets("the app's own ways in alone, while the API accepts them", (tester) async {
     await open(tester, () => options(only: false));
 
-    expectTodaysWaysIn();
+    expectOwnWaysIn();
     expect(ibercivisButton, findsNothing);
   });
 
@@ -121,10 +121,10 @@ void main() {
     'a service with no address': () => options(only: true, appSignIn: {'client_id': 'geonity'}),
   };
   for (final MapEntry(key: name, value: answer) in noUsableAnswer.entries) {
-    testWidgets("today's ways in with $name", (tester) async {
+    testWidgets("the app's own ways in with $name", (tester) async {
       await open(tester, answer);
 
-      expectTodaysWaysIn();
+      expectOwnWaysIn();
       expect(ibercivisButton, findsNothing);
     });
   }
@@ -136,9 +136,10 @@ void main() {
     await open(tester, () => options(only: true), then: () => press(tester, ibercivisButton));
 
     final request = browser.opened.single;
-    expect(request.issuer, service['issuer']);
-    expect(request.clientId, service['client_id']);
-    expect(request.redirectUrl, 'es.ibercivis.geonity:/oauth2redirect');
+    expect(
+      (request.issuer, request.clientId, request.redirectUrl),
+      (service['issuer'], service['client_id'], 'es.ibercivis.geonity:/oauth2redirect'),
+    );
   });
 
   group('the screen asks again', () {
@@ -179,7 +180,7 @@ void main() {
     testWidgets('adds the Ibercivis button, after a note', (tester) async {
       await open(tester, () => options(only: false), then: () => holdLogo(tester));
 
-      expectTodaysWaysIn();
+      expectOwnWaysIn();
       expect(
         tester.getTopLeft(testNote).dy,
         lessThan(tester.getTopLeft(ibercivisButton).dy),

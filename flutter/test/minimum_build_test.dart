@@ -79,8 +79,11 @@ void main() {
       expect(await asked((_) => http.Response('Not found', 404)), isNull);
     });
 
-    test('no answer, or one that makes no sense, stops nobody', () async {
+    test('no answer stops nobody', () async {
       expect(await asked((_) => throw http.ClientException('no route to host')), isNull);
+    });
+
+    test('an answer that makes no sense stops nobody', () async {
       expect(await asked((_) => http.Response('<html>', 200)), isNull);
       expect(await asked((_) => minimum('soon')), isNull);
     });
