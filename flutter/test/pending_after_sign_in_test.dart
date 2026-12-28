@@ -9,6 +9,7 @@ import 'package:geonity/l10n/app_localizations.dart';
 import 'package:geonity/screens/consent_screen.dart';
 import 'package:geonity/screens/home_screen.dart';
 import 'package:geonity/screens/login_screen.dart';
+import 'package:geonity/services/sync_service.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -113,6 +114,12 @@ void main() {
 
   testWidgets('a user who has not accepted the terms sends nothing until they do', (tester) async {
     await signIn(tester, termsAcceptedAt: null, then: () async {
+      expect(find.byType(ConsentScreen), findsOneWidget);
+      expect(uploads, 0);
+
+      // The link to the terms opens the browser, and the user comes back.
+      SyncService().didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await nextScreen(tester);
       expect(find.byType(ConsentScreen), findsOneWidget);
       expect(uploads, 0);
 

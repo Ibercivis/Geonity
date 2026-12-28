@@ -25,6 +25,10 @@ class SyncService extends ChangeNotifier with WidgetsBindingObserver {
 
   int _pendingCount = 0;
 
+  /// True from a sign-in until the app knows that the user has accepted the
+  /// terms. Nothing is sent meanwhile, whatever asks for it.
+  bool waitsForTerms = false;
+
   bool get isSyncing => _syncLock != null && !_syncLock!.isCompleted;
   int get pendingCount => _pendingCount;
 
@@ -74,7 +78,7 @@ class SyncService extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Uploads every pending observation silently in the background.
   Future<void> syncPendingObservations() async {
-    if (kIsWeb) return;
+    if (kIsWeb || waitsForTerms) return;
     // C3: Atomic lock — if already syncing, wait for it to finish then return.
     if (_syncLock != null && !_syncLock!.isCompleted) return;
 

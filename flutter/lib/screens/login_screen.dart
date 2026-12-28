@@ -90,12 +90,14 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _navigateAfterLogin() async {
+    final sync = SyncService()..waitsForTerms = true;
     final userInfo = await _authService.getUserInfo();
     if (!mounted) return;
     final needsConsent = userInfo == null || userInfo['terms_accepted_at'] == null;
+    sync.waitsForTerms = needsConsent;
     // The observations kept on the phone waited for somebody to sign in. If the
     // user has not accepted the terms, ConsentScreen sends them afterwards.
-    if (!needsConsent) unawaited(SyncService().syncPendingObservations());
+    if (!needsConsent) unawaited(sync.syncPendingObservations());
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (_) => needsConsent ? const ConsentScreen() : const HomeScreen(),
