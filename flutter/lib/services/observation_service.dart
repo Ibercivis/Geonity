@@ -286,6 +286,9 @@ class ObservationService {
 
   /// [recordedAt] is when the user made an observation kept on the phone.
   /// Without it, the observation is from now.
+  ///
+  /// [clientUuid] is the same in every attempt to send that observation, so the
+  /// API can recognise one that it has already saved.
   Future<UploadResult> uploadObservation({
     required int fieldFormId,
     required double latitude,
@@ -294,6 +297,7 @@ class ObservationService {
     Map<String, List<File>>? images,
     Map<String, File>? audios,
     DateTime? recordedAt,
+    String? clientUuid,
   }) async {
     try {
       final key = await _authService.getToken();
@@ -314,6 +318,7 @@ class ObservationService {
       request.fields['geoposition'] = 'POINT($longitude $latitude)';
       request.fields['timestamp'] =
           (recordedAt ?? DateTime.now()).toUtc().toIso8601String();
+      if (clientUuid != null) request.fields['client_uuid'] = clientUuid;
 
       // Solo claves numéricas (ids de pregunta): _formData también contiene
       // claves de control de la UI (_selected, _is_other, _other_text) que no

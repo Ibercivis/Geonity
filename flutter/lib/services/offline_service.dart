@@ -6,6 +6,7 @@ import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:uuid/uuid.dart';
 
 import '../models/observation_field.dart';
 
@@ -61,7 +62,8 @@ class OfflineService {
             image_paths_json TEXT  NOT NULL,
             audio_paths_json TEXT  NOT NULL DEFAULT '{}',
             created_at     TEXT    NOT NULL,
-            attempts       INTEGER DEFAULT 0
+            attempts       INTEGER DEFAULT 0,
+            client_uuid    TEXT
           )
         ''');
         // L1: Indexes for query performance
@@ -110,9 +112,30 @@ class OfflineService {
           } catch (e) {
             debugPrint('DB upgrade v$oldVersion→$newVersion: $e');
           }
+          await _addClientUuid(db);
         }
       },
     );
+  }
+
+  /// Adds the client_uuid column and gives an identifier to each observation
+  /// already on the phone. An error here stops the upgrade, and the next start
+  /// tries it again: without the column, the app could not store observations.
+  static Future<void> _addClientUuid(DatabaseExecutor db) async {
+    try {
+      await db.execute(
+          'ALTER TABLE pending_observations ADD COLUMN client_uuid TEXT');
+    } on DatabaseException catch (e) {
+      // The column is there if the user went back to an older build and then
+      // updated again.
+      if (!e.isDuplicateColumnError()) rethrow;
+    }
+    final rows = await db.query('pending_observations',
+        columns: ['id'], where: 'client_uuid IS NULL');
+    for (final row in rows) {
+      await db.update('pending_observations', {'client_uuid': const Uuid().v4()},
+          where: 'id = ?', whereArgs: [row['id']]);
+    }
   }
 
   // ─── Offline Projects ──────────────────────────────────────────────────────
@@ -382,6 +405,7 @@ class OfflineService {
       'audio_paths_json': jsonEncode(audioPathsMap),
       'created_at': DateTime.now().toUtc().toIso8601String(),
       'attempts': 0,
+      'client_uuid': const Uuid().v4(),
     });
 
     return id;

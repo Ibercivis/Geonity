@@ -149,6 +149,7 @@ class SyncService extends ChangeNotifier with WidgetsBindingObserver {
             images: images.isEmpty ? null : images,
             audios: audios.isEmpty ? null : audios,
             recordedAt: DateTime.parse(obs['created_at'] as String),
+            clientUuid: obs['client_uuid'] as String?,
           );
 
           switch (result) {
