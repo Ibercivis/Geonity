@@ -208,7 +208,7 @@ class _AuthCheckState extends State<AuthCheck> {
   final _authService = AuthService();
   bool _isChecking = true;
   bool _isLoggedIn = false;
-  RequiredUpdate? _requiredUpdate;
+  bool _mustUpdate = false;
 
   @override
   void initState() {
@@ -217,12 +217,12 @@ class _AuthCheckState extends State<AuthCheck> {
   }
 
   Future<void> _checkAuth() async {
-    final update = await requiredUpdate();
+    final mustUpdate = await updateRequired();
     final loggedIn = await _authService.isLoggedIn();
     if (!mounted) return;
-    if (update == null) widget.onBuildAccepted();
+    if (!mustUpdate) widget.onBuildAccepted();
     setState(() {
-      _requiredUpdate = update;
+      _mustUpdate = mustUpdate;
       _isLoggedIn = loggedIn;
       _isChecking = false;
     });
@@ -238,8 +238,7 @@ class _AuthCheckState extends State<AuthCheck> {
       );
     }
 
-    final update = _requiredUpdate;
-    if (update != null) return UpdateRequiredScreen(update: update);
+    if (_mustUpdate) return const UpdateRequiredScreen();
 
     return _isLoggedIn ? const HomeScreen() : const LoginScreen();
   }

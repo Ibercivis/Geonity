@@ -14,19 +14,10 @@ Future<Map<String, String>> installedAppHeader() async {
   return {'X-Citsci-App': 'geonity/${installed.version}+${installed.buildNumber}'};
 }
 
-/// The API no longer accepts this build.
-class RequiredUpdate {
-  const RequiredUpdate({this.downloadPage});
-
-  /// The page the API names for the Android app, or null when it names no
-  /// https page. The app then opens its page in the store.
-  final Uri? downloadPage;
-}
-
-/// Asks the API for the oldest build it accepts. Null when this build can go on,
-/// and also after any doubt: an API without the route, no network, or an answer
+/// Asks the API for the oldest build it accepts. True when this build is older.
+/// False after any doubt: an API without the route, no network, or an answer
 /// that makes no sense. Observations are also made with no network.
-Future<RequiredUpdate?> requiredUpdate() async {
+Future<bool> updateRequired() async {
   try {
     final response = await http
         .get(
@@ -34,14 +25,11 @@ Future<RequiredUpdate?> requiredUpdate() async {
           headers: await installedAppHeader(),
         )
         .timeout(const Duration(seconds: 5));
-    if (response.statusCode != 200) return null;
+    if (response.statusCode != 200) return false;
     final answer = jsonDecode(response.body) as Map;
     final installed = int.parse((await PackageInfo.fromPlatform()).buildNumber);
-    if (installed >= (answer['minimum_build'] as int)) return null;
-    final address = answer['download_url'];
-    final page = address is String ? Uri.tryParse(address) : null;
-    return RequiredUpdate(downloadPage: page?.scheme == 'https' ? page : null);
+    return installed < (answer['minimum_build'] as int);
   } catch (_) {
-    return null;
+    return false;
   }
 }

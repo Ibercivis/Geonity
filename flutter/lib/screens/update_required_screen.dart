@@ -2,14 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_localizations.dart';
-import '../services/installed_app.dart';
 
 /// What a build the API no longer accepts shows at launch. Its user
 /// cannot skip it, and has to install a newer build.
 class UpdateRequiredScreen extends StatelessWidget {
-  const UpdateRequiredScreen({super.key, required this.update});
-
-  final RequiredUpdate update;
+  const UpdateRequiredScreen({super.key});
 
   static final _googlePlay =
       Uri.parse('https://play.google.com/store/apps/details?id=es.ibercivis.geonity');
@@ -30,10 +27,8 @@ class UpdateRequiredScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    // An iPhone installs from the App Store only, whatever page the API names.
-    final page = Theme.of(context).platform == TargetPlatform.iOS
-        ? _appStore
-        : update.downloadPage ?? _googlePlay;
+    final page =
+        Theme.of(context).platform == TargetPlatform.iOS ? _appStore : _googlePlay;
 
     return Scaffold(
       body: SafeArea(

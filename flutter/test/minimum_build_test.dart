@@ -21,8 +21,6 @@ import 'package:url_launcher_platform_interface/url_launcher_platform_interface.
 
 import 'installed_version.dart';
 
-const downloadPage = 'https://geonity.test/app/';
-
 /// Records the address of each page the app opens.
 class OpenedPages extends UrlLauncherPlatform {
   final addresses = <String>[];
@@ -37,10 +35,8 @@ class OpenedPages extends UrlLauncherPlatform {
   }
 }
 
-http.Response minimum(Object? build, {Object? page = ''}) => http.Response(
-      jsonEncode({'minimum_build': build, 'download_url': page}),
-      200,
-    );
+http.Response minimum(Object? build) =>
+    http.Response(jsonEncode({'minimum_build': build}), 200);
 
 void main() {
   setUp(() {
@@ -52,40 +48,29 @@ void main() {
       http.runWithClient(body, () => MockClient((request) async => answer(request)));
 
   group('the update the server requires', () {
-    Future<RequiredUpdate?> asked(http.Response Function(http.Request) answer) =>
-        against(answer, requiredUpdate);
+    Future<bool> asked(http.Response Function(http.Request) answer) =>
+        against(answer, updateRequired);
 
-    test('a lower build number has to update, and is told where', () async {
-      final update = await asked((_) => minimum(16, page: downloadPage));
-
-      expect(update?.downloadPage, Uri.parse(downloadPage));
+    test('a lower build number has to update', () async {
+      expect(await asked((_) => minimum(16)), isTrue);
     });
 
     test('the minimum itself and any later build start', () async {
-      expect(await asked((_) => minimum(15)), isNull);
-      expect(await asked((_) => minimum(0)), isNull);
-    });
-
-    test('an update is required even with no usable address to offer', () async {
-      for (final page in [null, '', 'javascript:alert(1)']) {
-        final update = await asked((_) => minimum(16, page: page));
-
-        expect(update, isNotNull);
-        expect(update!.downloadPage, isNull);
-      }
+      expect(await asked((_) => minimum(15)), isFalse);
+      expect(await asked((_) => minimum(0)), isFalse);
     });
 
     test('a server without the route stops nobody', () async {
-      expect(await asked((_) => http.Response('Not found', 404)), isNull);
+      expect(await asked((_) => http.Response('Not found', 404)), isFalse);
     });
 
     test('no answer stops nobody', () async {
-      expect(await asked((_) => throw http.ClientException('no route to host')), isNull);
+      expect(await asked((_) => throw http.ClientException('no route to host')), isFalse);
     });
 
     test('an answer that makes no sense stops nobody', () async {
-      expect(await asked((_) => http.Response('<html>', 200)), isNull);
-      expect(await asked((_) => minimum('soon')), isNull);
+      expect(await asked((_) => http.Response('<html>', 200)), isFalse);
+      expect(await asked((_) => minimum('soon')), isFalse);
     });
 
     test('it sends the header that names this build', () async {
@@ -118,9 +103,9 @@ void main() {
           await tester.pumpAndSettle();
         });
 
-    http.Response Function(http.Request) withMinimum(int build, {String page = ''}) =>
+    http.Response Function(http.Request) withMinimum(int build) =>
         (request) => request.url.path == '/api/minimum-app-build/'
-            ? minimum(build, page: page)
+            ? minimum(build)
             : http.Response('Not found', 404);
 
     testWidgets('too old a build stops at the message to update', (tester) async {
@@ -159,8 +144,8 @@ void main() {
       late OpenedPages opened;
       setUp(() => UrlLauncherPlatform.instance = opened = OpenedPages());
 
-      Future<String> pageOpened(WidgetTester tester, {String page = ''}) async {
-        await launch(tester, withMinimum(16, page: page));
+      Future<String> pageOpened(WidgetTester tester) async {
+        await launch(tester, withMinimum(16));
         await tester.tap(find.text('Update Geonity'));
         await tester.pumpAndSettle();
         return opened.addresses.single;
@@ -176,13 +161,9 @@ void main() {
         );
       }, variant: android);
 
-      testWidgets('the page the server names, on Android', (tester) async {
-        expect(await pageOpened(tester, page: downloadPage), downloadPage);
-      }, variant: android);
-
-      testWidgets('the App Store on an iPhone, whatever the server names', (tester) async {
+      testWidgets('the App Store on an iPhone', (tester) async {
         expect(
-          await pageOpened(tester, page: downloadPage),
+          await pageOpened(tester),
           'https://apps.apple.com/app/id6478667802',
         );
       }, variant: iPhone);
