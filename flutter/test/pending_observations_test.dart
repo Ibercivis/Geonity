@@ -9,8 +9,11 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:uuid/uuid.dart';
 
 import 'installed_version.dart';
+
+const clientUuid = '0b8f6f0e-3c55-4d0e-9a53-6c1f8f0f7a21';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -57,6 +60,7 @@ void main() {
             'audio_paths_json': '{}',
             'created_at': '2026-11-03T09:30:00.000Z',
             'attempts': attempts,
+            'client_uuid': clientUuid,
           };
           return {
             'columns': row.keys.toList(),
@@ -89,6 +93,28 @@ void main() {
     expect(stored.difference(before).inMinutes, 0);
   });
 
+  test('each observation gets its own identifier', () async {
+    for (var i = 0; i < 2; i++) {
+      await OfflineService().enqueueObservation(
+        fieldFormId: 1,
+        projectId: 1,
+        latitude: 41.6,
+        longitude: -0.9,
+        data: {},
+      );
+    }
+
+    final identifiers = [
+      for (final write in writes)
+        (write.arguments['arguments'] as List)
+            .whereType<String>()
+            .where((value) => Uuid.isValidUUID(fromString: value))
+            .single,
+    ];
+    expect(identifiers, hasLength(2));
+    expect(identifiers.toSet(), hasLength(2));
+  });
+
   group('sending the observation', () {
     /// Sends what is on the phone to an API that answers with [status]. Returns
     /// the bodies of the uploads.
@@ -106,6 +132,13 @@ void main() {
 
     test('uses the date it was made', () async {
       expect(await sync(201), [contains('2026-11-03T09:30:00.000Z')]);
+    });
+
+    test('uses the same identifier in each attempt', () async {
+      final uploads = [...await sync(503), ...await sync(201)];
+
+      expect(uploads, hasLength(2));
+      expect(uploads, everyElement(contains('name="client_uuid"\r\n\r\n$clientUuid\r\n')));
     });
 
     for (final (status, result, write) in [
