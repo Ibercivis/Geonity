@@ -28,11 +28,13 @@ void main() {
     expect(await upload(() => http.Response('{}', 201)), UploadResult.sent);
   });
 
-  test('a 400 is a refusal of the observation', () async {
-    expect(await upload(() => http.Response('{}', 400)), UploadResult.refused);
-  });
+  for (final status in [400, 403]) {
+    test('a $status is a refusal of the observation', () async {
+      expect(await upload(() => http.Response('{}', status)), UploadResult.refused);
+    });
+  }
 
-  for (final status in [401, 403, 429, 500, 503]) {
+  for (final status in [401, 429, 500, 503]) {
     test('a $status leaves the observation for later', () async {
       expect(await upload(() => http.Response('{}', status)), UploadResult.tryLater);
     });

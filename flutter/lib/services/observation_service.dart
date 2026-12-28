@@ -22,7 +22,7 @@ enum UploadResult {
 
   static UploadResult fromStatus(int status) => switch (status) {
         200 || 201 => sent,
-        401 || 403 || 408 || 429 => tryLater,
+        401 || 408 || 429 => tryLater,
         >= 400 && < 500 => refused,
         _ => tryLater,
       };
