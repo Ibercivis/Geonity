@@ -1,30 +1,69 @@
-// What the app stores about an observation that it keeps on the phone.
+// What the app stores about an observation that it keeps on the phone, and what
+// it does with it after each answer of the API.
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geonity/services/auth_service.dart';
 import 'package:geonity/services/offline_service.dart';
+import 'package:geonity/services/sync_service.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
+
+import 'installed_version.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  late MethodCall insert;
+  /// The failed attempts of the one observation on the phone.
+  late int attempts;
+
+  /// What the app writes in the database.
+  late List<MethodCall> writes;
 
   setUp(() {
+    installAsInPubspec();
+    SharedPreferences.setMockInitialValues({AuthService.keyStorageKey: 'a-token'});
+    attempts = 0;
+    writes = [];
     databaseFactory = databaseFactorySqflitePlugin;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(const MethodChannel('com.tekartik.sqflite'), (call) async {
+      final sql = (call.arguments is Map ? call.arguments['sql'] : null) as String? ?? '';
       switch (call.method) {
         case 'getDatabasesPath':
           return '/databases';
         case 'openDatabase':
           return 1;
-        case 'query':
+        case 'query' when sql.contains('user_version'):
           return {
             'columns': ['user_version'],
             'rows': [[5]],
           };
-        case 'insert':
-          insert = call;
+        case 'query' when sql.contains('COUNT'):
+          return {
+            'columns': ['count'],
+            'rows': [[1]],
+          };
+        case 'query':
+          final row = {
+            'id': 7,
+            'field_form_id': 1,
+            'project_id': 1,
+            'latitude': 41.6,
+            'longitude': -0.9,
+            'data_json': '{}',
+            'image_paths_json': '{}',
+            'audio_paths_json': '{}',
+            'created_at': '2026-11-03T09:30:00.000Z',
+            'attempts': attempts,
+          };
+          return {
+            'columns': row.keys.toList(),
+            'rows': [row.values.toList()],
+          };
+        case 'insert' || 'update':
+          writes.add(call);
           return 1;
       }
       return null;
@@ -41,12 +80,57 @@ void main() {
       data: {},
     );
 
-    final stored = (insert.arguments['arguments'] as List)
+    final stored = (writes.single.arguments['arguments'] as List)
         .whereType<String>()
         .map(DateTime.tryParse)
         .nonNulls
         .single;
     expect(stored.isUtc, isTrue);
     expect(stored.difference(before).inMinutes, 0);
+  });
+
+  group('sending the observation', () {
+    /// Sends what is on the phone to an API that answers with [status]. Returns
+    /// the bodies of the uploads.
+    Future<List<String>> sync(int status) async {
+      final uploads = <String>[];
+      await http.runWithClient(
+        () => SyncService().syncPendingObservations(),
+        () => MockClient((request) async {
+          uploads.add(request.body);
+          return http.Response('{}', status);
+        }),
+      );
+      return uploads;
+    }
+
+    test('uses the date it was made', () async {
+      expect(await sync(201), [contains('2026-11-03T09:30:00.000Z')]);
+    });
+
+    for (final (status, result, write) in [
+      (201, 'deletes it from the phone', 'DELETE FROM pending_observations'),
+      (403, 'counts one more failed attempt', 'SET attempts = attempts + 1'),
+    ]) {
+      test('$result after a $status', () async {
+        await sync(status);
+
+        expect(writes.single.arguments['sql'], contains(write));
+        expect(writes.single.arguments['arguments'], [7]);
+      });
+    }
+
+    for (final status in [401, 503]) {
+      test('leaves it as it was after a $status', () async {
+        expect(await sync(status), hasLength(1));
+        expect(writes, isEmpty);
+      });
+    }
+
+    test('skips it after five failed attempts', () async {
+      attempts = 5;
+      expect(await sync(201), isEmpty);
+      expect(writes, isEmpty);
+    });
   });
 }
