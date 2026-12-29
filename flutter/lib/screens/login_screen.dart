@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../l10n/app_localizations.dart';
 import '../services/auth_service.dart';
 import '../services/ibercivis_account.dart';
+import '../services/sync_service.dart';
 import '../widgets/ibercivis_account_link_dialog.dart';
 import 'consent_screen.dart';
 import 'forgot_password_screen.dart';
@@ -92,9 +94,18 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _navigateAfterLogin() async {
+    // A second sign-in now could change the wait for the terms after this one
+    // has opened the next screen.
+    setState(() => _isLoading = true);
+    final sync = SyncService();
+    await sync.setWaitsForTerms(true);
     final userInfo = await _authService.getUserInfo();
-    if (!mounted) return;
     final needsConsent = userInfo == null || userInfo['terms_accepted_at'] == null;
+    await sync.setWaitsForTerms(needsConsent);
+    if (!mounted) return;
+    // The observations kept on the phone waited for somebody to sign in. If the
+    // user has not accepted the terms, ConsentScreen sends them afterwards.
+    if (!needsConsent) unawaited(sync.syncPendingObservations(afterSignIn: true));
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (_) => needsConsent ? const ConsentScreen() : const HomeScreen(),

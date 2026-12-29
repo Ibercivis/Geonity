@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
@@ -8,6 +9,29 @@ import '../models/observation_field.dart';
 import '../models/project.dart';
 import 'auth_service.dart';
 import '../utils/multilingual_utils.dart';
+
+/// What the answer to an upload means for an observation kept on the phone.
+enum UploadResult {
+  sent,
+
+  /// The API refused this observation, and would refuse it again.
+  refused,
+
+  /// Nothing is wrong with the observation: no network, or an API that failed.
+  tryLater,
+
+  /// The API would answer the same to any other observation now: nobody is
+  /// signed in, the session has expired, or there were too many requests.
+  stopSync;
+
+  static UploadResult fromStatus(int status) => switch (status) {
+        200 || 201 => sent,
+        401 || 429 => stopSync,
+        408 => tryLater,
+        >= 400 && < 500 => refused,
+        _ => tryLater,
+      };
+}
 
 class ObservationService {
   final _authService = AuthService();
@@ -254,17 +278,51 @@ class ObservationService {
     required Map<String, dynamic> data,
     Map<String, List<File>>? images,
     Map<String, File>? audios,
+  }) async =>
+      await uploadObservation(
+        fieldFormId: fieldFormId,
+        latitude: latitude,
+        longitude: longitude,
+        data: data,
+        images: images,
+        audios: audios,
+      ) ==
+      UploadResult.sent;
+
+  /// How long an upload may take. Without a limit, one that gets no answer stops
+  /// every later sync until the app closes.
+  static const uploadLimit = Duration(minutes: 5);
+
+  /// [recordedAt] is when the user made an observation kept on the phone.
+  /// Without it, the observation is from now.
+  ///
+  /// [clientUuid] is the same in every attempt to send that observation, so the
+  /// API can recognise one that it has already saved.
+  Future<UploadResult> uploadObservation({
+    required int fieldFormId,
+    required double latitude,
+    required double longitude,
+    required Map<String, dynamic> data,
+    Map<String, List<File>>? images,
+    Map<String, File>? audios,
+    DateTime? recordedAt,
+    String? clientUuid,
   }) async {
+    // Cancels the request itself. With Future.timeout it would go on, beside the
+    // next attempt to send the same observation.
+    final tooLong = Completer<void>();
+    final limit = Timer(uploadLimit, tooLong.complete);
     try {
       final key = await _authService.getToken();
       if (key == null) {
         debugPrint('No auth token available');
-        return false;
+        return UploadResult.stopSync;
       }
 
-      var request = http.MultipartRequest(
+      var request = http.AbortableMultipartRequest(
         'POST',
         Uri.parse('${AppConfig.apiUrl}/observations/'),
+        abortTrigger: tooLong.future,
       );
 
       request.headers.addAll(await _authService.getMultipartHeaders());
@@ -272,7 +330,9 @@ class ObservationService {
 
       request.fields['field_form'] = fieldFormId.toString();
       request.fields['geoposition'] = 'POINT($longitude $latitude)';
-      request.fields['timestamp'] = DateTime.now().toUtc().toIso8601String();
+      request.fields['timestamp'] =
+          (recordedAt ?? DateTime.now()).toUtc().toIso8601String();
+      if (clientUuid != null) request.fields['client_uuid'] = clientUuid;
 
       // Solo claves numéricas (ids de pregunta): _formData también contiene
       // claves de control de la UI (_selected, _is_other, _other_text) que no
@@ -322,10 +382,12 @@ class ObservationService {
         debugPrint('Response body (truncated): ${response.body.substring(0, response.body.length > 200 ? 200 : response.body.length)}');
       }
 
-      return response.statusCode == 201 || response.statusCode == 200;
+      return UploadResult.fromStatus(response.statusCode);
     } catch (e) {
       debugPrint('Error creating observation: $e');
-      return false;
+      return UploadResult.tryLater;
+    } finally {
+      limit.cancel();
     }
   }
 }

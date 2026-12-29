@@ -6,6 +6,7 @@ import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:uuid/uuid.dart';
 
 import '../models/observation_field.dart';
 
@@ -16,7 +17,7 @@ class OfflineService {
 
   static Database? _db;
   static const _dbName = 'geonity_offline.db';
-  static const _dbVersion = 4;
+  static const _dbVersion = 5;
 
   // M12: Cache the TileStore so it is not recreated on every call.
   static Future<TileStore>? _tileStoreFuture;
@@ -61,7 +62,8 @@ class OfflineService {
             image_paths_json TEXT  NOT NULL,
             audio_paths_json TEXT  NOT NULL DEFAULT '{}',
             created_at     TEXT    NOT NULL,
-            attempts       INTEGER DEFAULT 0
+            attempts       INTEGER DEFAULT 0,
+            client_uuid    TEXT
           )
         ''');
         // L1: Indexes for query performance
@@ -101,8 +103,39 @@ class OfflineService {
             debugPrint('DB upgrade v$oldVersion→$newVersion: $e');
           }
         }
+        // Version 4→5: try the pending observations again. Older builds counted
+        // every failure, also with no network, and SyncService skips an
+        // observation after 5.
+        if (oldVersion < 5) {
+          try {
+            await db.execute('UPDATE pending_observations SET attempts = 0');
+          } catch (e) {
+            debugPrint('DB upgrade v$oldVersion→$newVersion: $e');
+          }
+          await _addClientUuid(db);
+        }
       },
     );
+  }
+
+  /// Adds the client_uuid column and gives an identifier to each observation
+  /// already on the phone. An error here stops the upgrade, and the next start
+  /// tries it again: without the column, the app could not store observations.
+  static Future<void> _addClientUuid(DatabaseExecutor db) async {
+    try {
+      await db.execute(
+          'ALTER TABLE pending_observations ADD COLUMN client_uuid TEXT');
+    } on DatabaseException catch (e) {
+      // The column is there if the user went back to an older build and then
+      // updated again.
+      if (!e.isDuplicateColumnError()) rethrow;
+    }
+    final rows = await db.query('pending_observations',
+        columns: ['id'], where: 'client_uuid IS NULL');
+    for (final row in rows) {
+      await db.update('pending_observations', {'client_uuid': const Uuid().v4()},
+          where: 'id = ?', whereArgs: [row['id']]);
+    }
   }
 
   // ─── Offline Projects ──────────────────────────────────────────────────────
@@ -370,8 +403,9 @@ class OfflineService {
       'data_json': jsonEncode(data),
       'image_paths_json': jsonEncode(imagePathsMap),
       'audio_paths_json': jsonEncode(audioPathsMap),
-      'created_at': DateTime.now().toIso8601String(),
+      'created_at': DateTime.now().toUtc().toIso8601String(),
       'attempts': 0,
+      'client_uuid': const Uuid().v4(),
     });
 
     return id;
@@ -380,7 +414,24 @@ class OfflineService {
   Future<List<Map<String, dynamic>>> getPendingObservations() async {
     if (kIsWeb) return [];
     final db = await database;
-    return db.query('pending_observations', orderBy: 'created_at ASC');
+    final rows =
+        await db.query('pending_observations', orderBy: 'created_at ASC');
+    if (rows.isEmpty) return rows;
+    // iOS moves the app's folder on every update, so the folder in the stored
+    // paths may be an old one.
+    final dir = await getApplicationDocumentsDirectory();
+    String inCurrentFolder(Object? json) =>
+        ((json as String?) ?? '{}').replaceAllMapped(
+            RegExp(r'"[^"]*/(offline_(?:images|audios)/)'),
+            (match) => '"${dir.path}/${match[1]}');
+    return [
+      for (final row in rows)
+        {
+          ...row,
+          'image_paths_json': inCurrentFolder(row['image_paths_json']),
+          'audio_paths_json': inCurrentFolder(row['audio_paths_json']),
+        },
+    ];
   }
 
   Future<void> removePendingObservation(int id) async {
