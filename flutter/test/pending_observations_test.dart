@@ -24,6 +24,9 @@ void main() {
   /// The failed attempts of the one observation on the phone.
   late int attempts;
 
+  /// How many observations like that one are on the phone.
+  late int kept;
+
   /// The photos of that observation, as the database stores them.
   late String imagePaths;
 
@@ -37,6 +40,7 @@ void main() {
     installAsInPubspec();
     SharedPreferences.setMockInitialValues({AuthService.keyStorageKey: 'a-token'});
     attempts = 0;
+    kept = 1;
     imagePaths = '{}';
     documents = Directory.systemTemp.createTempSync();
     addTearDown(() => documents.deleteSync(recursive: true));
@@ -79,7 +83,9 @@ void main() {
           };
           return {
             'columns': row.keys.toList(),
-            'rows': [row.values.toList()],
+            'rows': [
+              for (var i = 0; i < kept; i++) {...row, 'id': 7 + i}.values.toList(),
+            ],
           };
         case 'insert' || 'update':
           writes.add(call);
@@ -185,6 +191,21 @@ void main() {
         expect(writes, isEmpty);
       });
     }
+
+    test('stops when somebody signs in who has not accepted the terms', () async {
+      kept = 2;
+      addTearDown(() => SyncService().setWaitsForTerms(false));
+      var uploads = 0;
+      await http.runWithClient(
+        () => SyncService().syncPendingObservations(),
+        () => MockClient((request) async {
+          uploads++;
+          await SyncService().setWaitsForTerms(true);
+          return http.Response('{}', 401);
+        }),
+      );
+      expect(uploads, 1);
+    });
 
     test('skips it after five failed attempts', () async {
       attempts = 5;

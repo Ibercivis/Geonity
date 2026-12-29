@@ -108,6 +108,8 @@ class SyncService extends ChangeNotifier with WidgetsBindingObserver {
       notifyListeners();
 
       for (final obs in pending) {
+        // Somebody may have signed in since this run started.
+        if (_waitsForTerms) break;
         // M3: Skip observations that the API has refused too many times.
         final attempts = obs['attempts'] as int? ?? 0;
         if (attempts >= 5) {
