@@ -92,12 +92,20 @@ class SyncService extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  bool _syncAgain = false;
+
   /// Uploads every pending observation silently in the background.
-  Future<void> syncPendingObservations() async {
+  ///
+  /// A run that started before a sign-in uses the old session. So with
+  /// [afterSignIn], if one is still going, another run follows it.
+  Future<void> syncPendingObservations({bool afterSignIn = false}) async {
     if (kIsWeb || _waitsForTerms) return;
     // Take the lock before the first await. Otherwise two calls that overlap
     // both read the queue, and each observation is sent twice.
-    if (isSyncing) return;
+    if (isSyncing) {
+      if (afterSignIn) _syncAgain = true;
+      return;
+    }
     _syncLock = Completer<void>();
 
     var pending = const <Map<String, dynamic>>[];
@@ -173,6 +181,10 @@ class SyncService extends ChangeNotifier with WidgetsBindingObserver {
       await refreshPendingCount();
       debugPrint('SyncService: synced $synced / ${pending.length} pending observations');
       notifyListeners();
+      if (_syncAgain) {
+        _syncAgain = false;
+        await syncPendingObservations();
+      }
     }
   }
 }

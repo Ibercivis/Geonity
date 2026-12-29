@@ -30,7 +30,7 @@ class _ConsentScreenState extends State<ConsentScreen> {
     setState(() => _isLoading = false);
 
     if (error == null) {
-      unawaited(SyncService().syncPendingObservations());
+      unawaited(SyncService().syncPendingObservations(afterSignIn: true));
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const HomeScreen()),
       );

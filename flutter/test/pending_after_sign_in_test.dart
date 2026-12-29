@@ -60,12 +60,16 @@ Future<Object?> database(MethodCall call) async {
 void main() {
   late int uploads;
 
+  /// The answer to the next upload, if a test holds it back.
+  Completer<http.Response>? answer;
+
   setUpAll(() => databaseFactory = databaseFactorySqflitePlugin);
 
   setUp(() {
     installAsInPubspec();
     SharedPreferences.setMockInitialValues({});
     uploads = 0;
+    answer = null;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(const MethodChannel('com.tekartik.sqflite'), database);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -82,13 +86,15 @@ void main() {
   }
 
   /// Signs in with a password as a user who accepted the terms at
-  /// [termsAcceptedAt], then runs [then].
+  /// [termsAcceptedAt], then runs [then]. [before] runs before the sign-in.
   Future<void> signIn(
     WidgetTester tester, {
     required String? termsAcceptedAt,
+    void Function()? before,
     required Future<void> Function() then,
   }) =>
       http.runWithClient(() async {
+        before?.call();
         await tester.pumpWidget(const MaterialApp(
           locale: Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -113,7 +119,9 @@ void main() {
             return http.Response('{}', 200);
           case '/api/observations/':
             uploads++;
-            return http.Response('{}', 201);
+            final held = answer;
+            answer = null;
+            return held?.future ?? http.Response('{}', 201);
         }
         return http.Response('{}', 400);
       }));
@@ -175,6 +183,24 @@ void main() {
         expect(find.byType(HomeScreen), findsOneWidget);
       });
     });
+  });
+
+  testWidgets('a sync from before the sign-in does not stop the one after it', (tester) async {
+    SharedPreferences.setMockInitialValues({AuthService.keyStorageKey: 'an-expired-token'});
+    final slow = answer = Completer<http.Response>();
+    await signIn(
+      tester,
+      before: () => unawaited(SyncService().syncPendingObservations()),
+      termsAcceptedAt: '2026-10-01T10:00:00Z',
+      then: () async {
+        expect(find.byType(HomeScreen), findsOneWidget);
+        expect(uploads, 1);
+
+        slow.complete(http.Response('{}', 401));
+        await nextScreen(tester);
+        expect(uploads, 2);
+      },
+    );
   });
 
   testWidgets('two requests to sync at the same time send each observation once', (tester) async {

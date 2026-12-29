@@ -102,7 +102,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
     // The observations kept on the phone waited for somebody to sign in. If the
     // user has not accepted the terms, ConsentScreen sends them afterwards.
-    if (!needsConsent) unawaited(sync.syncPendingObservations());
+    if (!needsConsent) unawaited(sync.syncPendingObservations(afterSignIn: true));
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (_) => needsConsent ? const ConsentScreen() : const HomeScreen(),
