@@ -665,5 +665,13 @@
   "consentAcceptButton": "Accetta e continua",
   "consentError": "Errore nel salvataggio del consenso. Riprova.",
   "registerTermsAccept": "Accetto i Termini di utilizzo e l'Informativa sulla privacy",
-  "registerTermsRequired": "Devi accettare i termini per registrarti"
+  "registerTermsRequired": "Devi accettare i termini per registrarti",
+  "updateRequiredTitle": "C'è una nuova versione di Geonity",
+  "updateRequiredBody": "Questa versione dell'app non funziona più con Geonity. Installa l'ultima versione per continuare a usarla.",
+  "updateRequiredKeepObservations": "Non disinstallare l'app. Le osservazioni non ancora inviate sono su questo telefono e saranno ancora lì dopo l'aggiornamento.",
+  "updateRequiredButton": "Aggiorna Geonity",
+  "ibercivisSignIn": "Accedi con il tuo account Ibercivis",
+  "ibercivisOnlyWayIn": "Geonity usa gli account Ibercivis per l'accesso. Se hai già un account Geonity, usa lo stesso indirizzo email. Se non hai ancora un account Ibercivis, puoi crearlo nella pagina successiva.",
+  "ibercivisTestNote": "Stiamo provando l'accesso con un account Ibercivis. Se non partecipi alla prova, accedi come sempre.",
+  "ibercivisNotAvailable": "Su questo server non è ancora possibile accedere con un account Ibercivis."
 }

@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../config/app_config.dart';
 import '../config/secrets.dart';
 import 'ibercivis_account.dart';
+import 'installed_app.dart';
 import 'locale_service.dart';
 
 class AuthService {
@@ -39,7 +40,7 @@ class AuthService {
     try {
       final response = await http.post(
         Uri.parse('$baseUrl/login/'),
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', ...await installedAppHeader()},
         body: jsonEncode({
           'email': email,
           'password': password,
@@ -63,6 +64,22 @@ class AuthService {
     }
   }
 
+  /// The ways in the API reports open, or null without an answer that this
+  /// build understands. An API without the route has only the app's own.
+  Future<SignInOptions?> signInOptions() async {
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/sign-in-options/'),
+        headers: await installedAppHeader(),
+      ).timeout(const Duration(seconds: 10));
+      if (response.statusCode == 404) return SignInOptions.ownWaysIn;
+      if (response.statusCode != 200) return null;
+      return SignInOptions.fromJson(jsonDecode(response.body) as Map);
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<bool> isLoggedIn() async {
     final prefs = await SharedPreferences.getInstance();
     final key = prefs.getString(keyStorageKey);
@@ -74,22 +91,26 @@ class AuthService {
     return prefs.getString(keyStorageKey);
   }
 
-  /// Standard JSON request headers: Content-Type + Authorization + Accept-Language.
+  /// Standard JSON request headers: Content-Type + Authorization + Accept-Language
+  /// + the app's version.
   Future<Map<String, String>> getHeaders() async {
     final token = await getToken();
     return {
       'Content-Type': 'application/json',
       if (token != null) 'Authorization': 'Token $token',
       'Accept-Language': LocaleService.acceptLanguage,
+      ...await installedAppHeader(),
     };
   }
 
-  /// Headers for multipart requests (no Content-Type): Authorization + Accept-Language.
+  /// Headers for multipart requests (no Content-Type): Authorization + Accept-Language
+  /// + the app's version.
   Future<Map<String, String>> getMultipartHeaders() async {
     final token = await getToken();
     return {
       if (token != null) 'Authorization': 'Token $token',
       'Accept-Language': LocaleService.acceptLanguage,
+      ...await installedAppHeader(),
     };
   }
 
@@ -115,7 +136,7 @@ class AuthService {
     try {
       final response = await http.post(
         Uri.parse('${AppConfig.apiUrl}/users/registration/'),
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', ...await installedAppHeader()},
         body: jsonEncode({
           'email': email,
           'password1': password1,
@@ -156,6 +177,7 @@ class AuthService {
         headers: {
           'Content-Type': 'application/json',
           'Accept-Language': LocaleService.acceptLanguage,
+          ...await installedAppHeader(),
         },
         body: jsonEncode({'email': email}),
       ).timeout(const Duration(seconds: 15));
@@ -286,7 +308,7 @@ class AuthService {
 
       final response = await http.post(
         Uri.parse(AppConfig.googleAuthUrl),
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', ...await installedAppHeader()},
         body: body,
       ).timeout(const Duration(seconds: 15));
 
@@ -318,12 +340,13 @@ class AuthService {
   ///
   /// [confirmLink] answers an [IbercivisAccountLinkOffer], if the backend makes
   /// one, and the accounts are linked only if it answers true.
-  Future<String?> loginWithIbercivis({
+  Future<String?> loginWithIbercivis(
+    IbercivisAccountService service, {
     required ConfirmIbercivisAccountLink confirmLink,
   }) async {
     final IbercivisAccountCode signIn;
     try {
-      signIn = await startIbercivisAccountSignIn();
+      signIn = await startIbercivisAccountSignIn(service);
     } on IbercivisAccountCancelled {
       return 'Inicio de sesión cancelado';
     } catch (e) {
@@ -344,6 +367,7 @@ class AuthService {
         headers: {
           'Content-Type': 'application/json',
           'Accept-Language': LocaleService.acceptLanguage,
+          ...await installedAppHeader(),
         },
         body: jsonEncode({
           'code': signIn.code,
@@ -371,6 +395,7 @@ class AuthService {
           headers: {
             'Content-Type': 'application/json',
             'Accept-Language': LocaleService.acceptLanguage,
+            ...await installedAppHeader(),
           },
           body: jsonEncode({
             'link_ticket': offer.linkTicket,
