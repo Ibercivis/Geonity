@@ -2693,6 +2693,54 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Debes aceptar los términos para registrarte'**
   String get registerTermsRequired;
+
+  /// No description provided for @updateRequiredTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay una versión nueva de Geonity'**
+  String get updateRequiredTitle;
+
+  /// No description provided for @updateRequiredBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta versión de la app ya no funciona con Geonity. Instala la última versión para seguir usándola.'**
+  String get updateRequiredBody;
+
+  /// No description provided for @updateRequiredKeepObservations.
+  ///
+  /// In es, this message translates to:
+  /// **'No desinstales la app. Las observaciones que aún no se han enviado están en este teléfono, y seguirán ahí después de actualizar.'**
+  String get updateRequiredKeepObservations;
+
+  /// No description provided for @updateRequiredButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar Geonity'**
+  String get updateRequiredButton;
+
+  /// No description provided for @ibercivisSignIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicia sesión con tu cuenta de Ibercivis'**
+  String get ibercivisSignIn;
+
+  /// No description provided for @ibercivisOnlyWayIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Geonity usa las cuentas de Ibercivis para iniciar sesión. Si ya tienes una cuenta de Geonity, entra con la misma dirección de correo. Si aún no tienes cuenta de Ibercivis, puedes crearla en la página siguiente.'**
+  String get ibercivisOnlyWayIn;
+
+  /// No description provided for @ibercivisTestNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Estamos probando el inicio de sesión con una cuenta de Ibercivis. Si no participas en la prueba, entra como siempre.'**
+  String get ibercivisTestNote;
+
+  /// No description provided for @ibercivisNotAvailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Este servidor todavía no permite iniciar sesión con una cuenta de Ibercivis.'**
+  String get ibercivisNotAvailable;
 }
 
 class _AppLocalizationsDelegate

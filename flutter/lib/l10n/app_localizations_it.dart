@@ -1442,4 +1442,33 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get registerTermsRequired =>
       'Devi accettare i termini per registrarti';
+
+  @override
+  String get updateRequiredTitle => 'C\'è una nuova versione di Geonity';
+
+  @override
+  String get updateRequiredBody =>
+      'Questa versione dell\'app non funziona più con Geonity. Installa l\'ultima versione per continuare a usarla.';
+
+  @override
+  String get updateRequiredKeepObservations =>
+      'Non disinstallare l\'app. Le osservazioni non ancora inviate sono su questo telefono e saranno ancora lì dopo l\'aggiornamento.';
+
+  @override
+  String get updateRequiredButton => 'Aggiorna Geonity';
+
+  @override
+  String get ibercivisSignIn => 'Accedi con il tuo account Ibercivis';
+
+  @override
+  String get ibercivisOnlyWayIn =>
+      'Geonity usa gli account Ibercivis per l\'accesso. Se hai già un account Geonity, usa lo stesso indirizzo email. Se non hai ancora un account Ibercivis, puoi crearlo nella pagina successiva.';
+
+  @override
+  String get ibercivisTestNote =>
+      'Stiamo provando l\'accesso con un account Ibercivis. Se non partecipi alla prova, accedi come sempre.';
+
+  @override
+  String get ibercivisNotAvailable =>
+      'Su questo server non è ancora possibile accedere con un account Ibercivis.';
 }

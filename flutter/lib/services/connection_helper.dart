@@ -3,6 +3,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../config/app_config.dart';
+import 'installed_app.dart';
 
 class ConnectionHelper {
   static final Connectivity _connectivity = Connectivity();
@@ -26,7 +27,7 @@ class ConnectionHelper {
   static Future<bool> isServerReachable() async {
     try {
       final response = await http
-          .get(Uri.parse('${AppConfig.apiUrl}/'))
+          .get(Uri.parse('${AppConfig.apiUrl}/'), headers: await installedAppHeader())
           .timeout(const Duration(seconds: 5));
       return response.statusCode < 500;
     } on SocketException {

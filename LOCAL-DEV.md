@@ -142,8 +142,9 @@ to the console. Any token from a free Mapbox account, in `VITE_MAPBOX_TOKEN`, is
 
 ## The mobile client
 
-The Flutter app signs in with an Ibercivis account as well. It is a **worked example** rather than
-something shipped: the point is that whoever wires up the next mobile client has one to read.
+The app asks the API which ways to sign in are open, and shows those. So a change of the API's
+settings changes the sign-in screen of the builds already installed. `STORE-REVIEW.md` tells the
+stores' reviewers about it.
 
 ### Before the first build
 
@@ -162,25 +163,43 @@ stays blank without a Mapbox token, as above, and `observationsApiKey` has to be
 locally — that is `CLIENT_API_KEY_MOBILE` in the API's `compose.yaml`, and the API refuses to
 create an observation whose `X-Api-Key` matches neither of its two client keys.
 
-Two `--dart-define`s turn it on, and `API_BASE_URL` points the app at a local API:
+`API_BASE_URL` points the app at a local API:
 
 ```sh
 cd flutter
-flutter run \
-  --dart-define=API_BASE_URL=http://geonity-api.localhost:8080 \
-  --dart-define=IBERCIVIS_ACCOUNT_ISSUER=https://broker.localtest.me:8443/realms/citsci \
-  --dart-define=IBERCIVIS_ACCOUNT_CLIENT_ID=geonity
+flutter run --dart-define=API_BASE_URL=http://geonity-api.localhost:8080
 ```
 
-With both of the last two set, **"Continuar con una cuenta de Ibercivis"** appears on the login
-screen, under the same paragraph the web app shows: an address with no account here gets a new and
-separate Geonity account, and an address that already has one is refused. An offer to link it is
-asked about in a dialog, as on the web, with the text the API sends. A refusal shows the API's
-message. Without them the button is
-not shown and nothing else changes. The email-and-password sign-in and the Google button are
-untouched either way.
+### What the app asks the API
 
-What happens when it is pressed:
+Every request sends `X-Citsci-App: geonity/<version>+<build>`, with the version in `pubspec.yaml`.
+The API answers in a different way to a build that does not send it.
+
+**At launch, `GET /api/minimum-app-build/`.** A build with a lower number than `minimum_build` shows
+"Geonity has a new version" and stops there. It sends no observation kept on the phone: the new
+version does.
+If the API does not answer within five seconds, or has no such route, the app starts as usual.
+
+**On the sign-in screen, `GET /api/users/authentication/sign-in-options/`.**
+
+- `ibercivis_account_only` is `false`, or there is no answer: the screen shows the email and
+  password, the registration, the password reset and, on Android, Google.
+- It is `true`, and `app_sign_in` is not null: the screen shows the button "Sign in with your
+  Ibercivis account" alone.
+- It is `true`, and `app_sign_in` is null: the screen shows the same as with `false`, but the API
+  refuses those ways in. The API needs the configuration of the Ibercivis sign-in.
+- `app_sign_in` says where the app opens that sign-in, so the address is not in the build.
+
+**To use the Ibercivis account before it is the only way in, press and hold the logo** on the
+sign-in screen. The button appears at the bottom of the screen. If `app_sign_in` is null, a message
+says that this server does not have that sign-in.
+
+If the API offers to link an account that already exists, the app asks in a dialog, as the web app
+does. The dialog shows the text that the API sends. So does a refusal.
+
+### Signing in with an Ibercivis account from the app
+
+What happens when the button is pressed:
 
 - The sign-in happens in the **system browser** — a Custom Tab on Android, an
   `ASWebAuthenticationSession` on iOS — and never in a WebView. `flutter_appauth` puts the PKCE
@@ -272,10 +291,7 @@ Finally, build with the API on the same name the stack now serves:
 
 ```sh
 cd flutter
-flutter run \
-  --dart-define=API_BASE_URL=http://geonity-api.localtest.me:8080 \
-  --dart-define=IBERCIVIS_ACCOUNT_ISSUER=https://broker.localtest.me:8443/realms/citsci \
-  --dart-define=IBERCIVIS_ACCOUNT_CLIENT_ID=geonity
+flutter run --dart-define=API_BASE_URL=http://geonity-api.localtest.me:8080
 ```
 
 Two things to expect while testing, neither of them a defect. The sign-in service ends the
@@ -286,12 +302,6 @@ this app's.
 
 **The two paths above it are still unexercised.** The iOS simulator and the Android emulator were
 not run; only this one was, on a Pixel 9a.
-
-### Registration is still open
-
-`POST /api/users/registration/` and `POST /api/users/auth/google/` are unchanged, and the app's own
-sign-up screen and Google button still use them. Closing mobile registration is a separate change
-and is not this one.
 
 ## The test suites
 
