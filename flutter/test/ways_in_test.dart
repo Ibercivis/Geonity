@@ -122,6 +122,10 @@ void main() {
     'no network': noNetwork,
     'an API that names no service to open': () => options(only: true, appSignIn: null),
     'a service with no address': () => options(only: true, appSignIn: {'client_id': 'geonity'}),
+    'a service over plain HTTP': () => options(
+          only: true,
+          appSignIn: {...service, 'issuer': 'http://sign-in.geonity.test/realms/a'},
+        ),
   };
   for (final MapEntry(key: name, value: answer) in noUsableAnswer.entries) {
     testWidgets("the app's own ways in with $name", (tester) async {
