@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'auth_service.dart';
 import 'observation_service.dart';
 import 'offline_service.dart';
 
@@ -43,6 +44,15 @@ class SyncService extends ChangeNotifier with WidgetsBindingObserver {
   Future<bool> closedBeforeTerms() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_waitsForTermsKey) ?? false;
+  }
+
+  /// Asks the API again, because the app may be waiting only for an answer that
+  /// it did not get at the sign-in. Ends the wait if the user has accepted.
+  Future<bool> _termsAccepted() async {
+    final userInfo = await AuthService().getUserInfo();
+    if (userInfo?['terms_accepted_at'] == null) return false;
+    await setWaitsForTerms(false);
+    return true;
   }
 
   bool get isSyncing => _syncLock != null && !_syncLock!.isCompleted;
@@ -99,8 +109,9 @@ class SyncService extends ChangeNotifier with WidgetsBindingObserver {
   /// A run that started before a sign-in uses the old session. So with
   /// [afterSignIn], if one is still going, another run follows it.
   Future<void> syncPendingObservations({bool afterSignIn = false}) async {
-    if (kIsWeb || _waitsForTerms) return;
-    // Take the lock before the first await. Otherwise two calls that overlap
+    if (kIsWeb) return;
+    if (_waitsForTerms && !await _termsAccepted()) return;
+    // Take the lock before the next await. Otherwise two calls that overlap
     // both read the queue, and each observation is sent twice.
     if (isSyncing) {
       if (afterSignIn) _syncAgain = true;

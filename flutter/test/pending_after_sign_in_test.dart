@@ -206,6 +206,22 @@ void main() {
       });
     });
 
+    testWidgets('sends the observations as soon as the API says that the user had accepted',
+        (tester) async {
+      userInfoStatus = 503;
+      await signIn(tester, termsAcceptedAt: '2026-10-01T10:00:00Z', then: () async {
+        await relaunch(tester);
+        SyncService().didChangeAppLifecycleState(AppLifecycleState.resumed);
+        await nextScreen(tester);
+        expect(uploads, 0);
+
+        userInfoStatus = 200;
+        SyncService().didChangeAppLifecycleState(AppLifecycleState.resumed);
+        await nextScreen(tester);
+        expect(uploads, 1);
+      });
+    });
+
     testWidgets('keeps the user signed in once they accept', (tester) async {
       await signIn(tester, termsAcceptedAt: null, then: () async {
         await tester.tap(find.text('Accept and continue'));
