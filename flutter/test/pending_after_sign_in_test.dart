@@ -191,6 +191,21 @@ void main() {
       });
     });
 
+    testWidgets('keeps the user signed in and sends nothing while the API does not answer',
+        (tester) async {
+      userInfoStatus = 503;
+      await signIn(tester, termsAcceptedAt: null, then: () async {
+        // A new launch has only what the phone stored.
+        await SyncService().setWaitsForTerms(false);
+        await (await SharedPreferences.getInstance()).setBool('waits_for_terms', true);
+
+        expect(await relaunch(tester), 'a-token');
+        expect(find.byType(HomeScreen), findsOneWidget);
+        await SyncService().syncPendingObservations();
+        expect(uploads, 0);
+      });
+    });
+
     testWidgets('keeps the user signed in once they accept', (tester) async {
       await signIn(tester, termsAcceptedAt: null, then: () async {
         await tester.tap(find.text('Accept and continue'));

@@ -225,7 +225,11 @@ class _AuthCheckState extends State<AuthCheck> {
     // screen has no way out.
     if (!mustUpdate && loggedIn && await SyncService().closedBeforeTerms()) {
       final userInfo = await _authService.getUserInfo();
-      if (userInfo?['terms_accepted_at'] != null) {
+      if (userInfo == null) {
+        // No answer, for example with no network. The user keeps the session,
+        // to work offline, and the pending observations keep waiting.
+        await SyncService().setWaitsForTerms(true);
+      } else if (userInfo['terms_accepted_at'] != null) {
         await SyncService().setWaitsForTerms(false);
       } else {
         await _authService.logout();
