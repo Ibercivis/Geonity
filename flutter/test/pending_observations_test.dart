@@ -192,6 +192,14 @@ void main() {
       });
     }
 
+    for (final (status, uploads) in [(401, 1), (429, 1), (503, 2)]) {
+      test('with two observations, a $status means $uploads upload(s)', () async {
+        kept = 2;
+        expect(await sync(status), hasLength(uploads));
+        expect(writes, isEmpty);
+      });
+    }
+
     test('stops when somebody signs in who has not accepted the terms', () async {
       kept = 2;
       addTearDown(() => SyncService().setWaitsForTerms(false));
@@ -201,7 +209,7 @@ void main() {
         () => MockClient((request) async {
           uploads++;
           await SyncService().setWaitsForTerms(true);
-          return http.Response('{}', 401);
+          return http.Response('{}', 503);
         }),
       );
       expect(uploads, 1);

@@ -36,9 +36,15 @@ void main() {
     });
   }
 
-  for (final status in [401, 429, 500, 503]) {
+  for (final status in [408, 500, 503]) {
     test('a $status leaves the observation for later', () async {
       expect(await upload(() => http.Response('{}', status)), UploadResult.tryLater);
+    });
+  }
+
+  for (final status in [401, 429]) {
+    test('a $status leaves every observation for later', () async {
+      expect(await upload(() => http.Response('{}', status)), UploadResult.stopSync);
     });
   }
 
@@ -74,10 +80,10 @@ void main() {
     expect(result, UploadResult.tryLater);
   });
 
-  test('without a signed-in user the observation is left for later', () async {
+  test('without a signed-in user every observation is left for later', () async {
     expect(
       await upload(() => http.Response('{}', 201), token: null),
-      UploadResult.tryLater,
+      UploadResult.stopSync,
     );
   });
 

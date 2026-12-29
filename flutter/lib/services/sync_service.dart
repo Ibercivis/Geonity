@@ -188,6 +188,8 @@ class SyncService extends ChangeNotifier with WidgetsBindingObserver {
               await _offlineService.incrementAttempts(obs['id'] as int);
             case UploadResult.tryLater:
               break;
+            case UploadResult.stopSync:
+              return;
           }
         } catch (e) {
           debugPrint('Error syncing observation ${obs['id']}: $e');

@@ -17,13 +17,17 @@ enum UploadResult {
   /// The API refused this observation, and would refuse it again.
   refused,
 
-  /// Nothing is wrong with the observation: no network, nobody signed in, or an
-  /// API that accepts no uploads now.
-  tryLater;
+  /// Nothing is wrong with the observation: no network, or an API that failed.
+  tryLater,
+
+  /// The API would answer the same to any other observation now: nobody is
+  /// signed in, the session has expired, or there were too many requests.
+  stopSync;
 
   static UploadResult fromStatus(int status) => switch (status) {
         200 || 201 => sent,
-        401 || 408 || 429 => tryLater,
+        401 || 429 => stopSync,
+        408 => tryLater,
         >= 400 && < 500 => refused,
         _ => tryLater,
       };
@@ -312,7 +316,7 @@ class ObservationService {
       final key = await _authService.getToken();
       if (key == null) {
         debugPrint('No auth token available');
-        return UploadResult.tryLater;
+        return UploadResult.stopSync;
       }
 
       var request = http.AbortableMultipartRequest(
