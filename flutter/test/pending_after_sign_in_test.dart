@@ -63,6 +63,9 @@ void main() {
   /// The status of the answer that says if the user accepted the terms.
   late int userInfoStatus;
 
+  /// Holds that answer back until a test completes it.
+  Completer<void>? userInfoHeld;
+
   /// The answer to the next upload, if a test holds it back.
   Completer<http.Response>? answer;
 
@@ -73,6 +76,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     uploads = 0;
     userInfoStatus = 200;
+    userInfoHeld = null;
     answer = null;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(const MethodChannel('com.tekartik.sqflite'), database);
@@ -118,6 +122,7 @@ void main() {
           case '/api/users/authentication/login/':
             return http.Response(jsonEncode({'key': 'a-token'}), 200);
           case '/api/users/authentication/user/':
+            await userInfoHeld?.future;
             return http.Response(jsonEncode({'pk': 1, 'terms_accepted_at': termsAcceptedAt}),
                 userInfoStatus);
           case '/api/users/consent/':
@@ -243,6 +248,18 @@ void main() {
         expect(await relaunch(tester), 'a-token');
         expect(find.byType(HomeScreen), findsOneWidget);
       });
+    });
+  });
+
+  testWidgets('nobody can sign in again while the app asks about the terms', (tester) async {
+    final held = userInfoHeld = Completer<void>();
+    await signIn(tester, termsAcceptedAt: '2026-10-01T10:00:00Z', then: () async {
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(tester.widget<ElevatedButton>(find.byType(ElevatedButton).first).onPressed, isNull);
+
+      held.complete();
+      await nextScreen(tester);
+      expect(find.byType(HomeScreen), findsOneWidget);
     });
   });
 

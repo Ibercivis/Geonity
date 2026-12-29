@@ -94,6 +94,9 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _navigateAfterLogin() async {
+    // A second sign-in now could change the wait for the terms after this one
+    // has opened the next screen.
+    setState(() => _isLoading = true);
     final sync = SyncService();
     await sync.setWaitsForTerms(true);
     final userInfo = await _authService.getUserInfo();
