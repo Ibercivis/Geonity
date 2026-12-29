@@ -56,6 +56,19 @@ class ClosedBrowser extends FlutterAppAuthPlatform {
   }
 }
 
+/// The system browser: stays open until the test closes it.
+class OpenBrowser extends FlutterAppAuthPlatform {
+  final _closed = Completer<AuthorizationResponse>();
+
+  @override
+  Future<AuthorizationResponse> authorize(AuthorizationRequest request) => _closed.future;
+
+  void close() => _closed.completeError(FlutterAppAuthUserCancelledException(
+        code: 'closed',
+        platformErrorDetails: FlutterAppAuthPlatformErrorDetails(),
+      ));
+}
+
 void main() {
   setUp(() {
     installAsInPubspec();
@@ -147,6 +160,24 @@ void main() {
       (request.issuer, request.clientId, request.redirectUrl),
       (service['issuer'], service['client_id'], 'es.ibercivis.geonity:/oauth2redirect'),
     );
+  });
+
+  testWidgets('the button shows progress until the sign-in ends', (tester) async {
+    final browser = OpenBrowser();
+    FlutterAppAuthPlatform.instance = browser;
+
+    await open(tester, () => options(only: true), then: () async {
+      await tester.tap(ibercivisButton);
+      await tester.pump();
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(ibercivisButton, findsNothing);
+
+      browser.close();
+      await tester.pumpAndSettle();
+    });
+
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(ibercivisButton, findsOneWidget);
   });
 
   group('the screen asks again', () {

@@ -273,7 +273,13 @@ class _LoginScreenState extends State<LoginScreen> {
             borderRadius: BorderRadius.circular(12),
           ),
         ),
-        child: Text(l10n.ibercivisSignIn, style: const TextStyle(fontSize: 15)),
+        child: _isLoading
+            ? const SizedBox(
+                height: 20,
+                width: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : Text(l10n.ibercivisSignIn, style: const TextStyle(fontSize: 15)),
       ),
     );
   }
