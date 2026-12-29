@@ -222,6 +222,19 @@ void main() {
       });
     });
 
+    testWidgets('asks to sign in again if an older build let the user in without accepting',
+        (tester) async {
+      await signIn(tester, termsAcceptedAt: null, then: () async {
+        // The older build stored the token and nothing about the terms.
+        await SyncService().setWaitsForTerms(false);
+        await (await SharedPreferences.getInstance()).remove('waits_for_terms');
+
+        expect(await relaunch(tester), isNull);
+        expect(find.byType(LoginScreen), findsOneWidget);
+        expect(uploads, 0);
+      });
+    });
+
     testWidgets('keeps the user signed in once they accept', (tester) async {
       await signIn(tester, termsAcceptedAt: null, then: () async {
         await tester.tap(find.text('Accept and continue'));

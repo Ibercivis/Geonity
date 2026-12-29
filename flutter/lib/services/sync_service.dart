@@ -40,10 +40,11 @@ class SyncService extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   /// Whether the last sign-in was still waiting for the user to accept the terms
-  /// when the app closed.
+  /// when the app closed. Also true after an update from a build that did not
+  /// store it, so that the app asks the API once.
   Future<bool> closedBeforeTerms() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_waitsForTermsKey) ?? false;
+    return prefs.getBool(_waitsForTermsKey) ?? true;
   }
 
   /// Asks the API again, because the app may be waiting only for an answer that
