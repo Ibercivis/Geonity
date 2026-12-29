@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
@@ -284,6 +285,10 @@ class ObservationService {
       ) ==
       UploadResult.sent;
 
+  /// How long an upload may take. Without a limit, one that gets no answer stops
+  /// every later sync until the app closes.
+  static const uploadLimit = Duration(minutes: 5);
+
   /// [recordedAt] is when the user made an observation kept on the phone.
   /// Without it, the observation is from now.
   ///
@@ -299,6 +304,10 @@ class ObservationService {
     DateTime? recordedAt,
     String? clientUuid,
   }) async {
+    // Cancels the request itself. With Future.timeout it would go on, beside the
+    // next attempt to send the same observation.
+    final tooLong = Completer<void>();
+    final limit = Timer(uploadLimit, tooLong.complete);
     try {
       final key = await _authService.getToken();
       if (key == null) {
@@ -306,9 +315,10 @@ class ObservationService {
         return UploadResult.tryLater;
       }
 
-      var request = http.MultipartRequest(
+      var request = http.AbortableMultipartRequest(
         'POST',
         Uri.parse('${AppConfig.apiUrl}/observations/'),
+        abortTrigger: tooLong.future,
       );
 
       request.headers.addAll(await _authService.getMultipartHeaders());
@@ -372,6 +382,8 @@ class ObservationService {
     } catch (e) {
       debugPrint('Error creating observation: $e');
       return UploadResult.tryLater;
+    } finally {
+      limit.cancel();
     }
   }
 }

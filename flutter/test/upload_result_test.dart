@@ -1,6 +1,8 @@
 // What the app understands from the answer to an upload. An observation kept on
 // the phone is skipped after five refusals, so only a refusal of the
 // observation itself may count as one.
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geonity/services/auth_service.dart';
 import 'package:geonity/services/observation_service.dart';
@@ -45,6 +47,31 @@ void main() {
       await upload(() => throw http.ClientException('no route to host')),
       UploadResult.tryLater,
     );
+  });
+
+  testWidgets('an upload with no answer is cancelled and left for later', (tester) async {
+    SharedPreferences.setMockInitialValues({AuthService.keyStorageKey: 'a-token'});
+    var cancelled = false;
+    UploadResult? result;
+    await http.runWithClient(
+      () async {
+        unawaited(ObservationService()
+            .uploadObservation(fieldFormId: 1, latitude: 41.6, longitude: -0.9, data: {})
+            .then((r) => result = r));
+        await tester.pump(ObservationService.uploadLimit - const Duration(seconds: 1));
+        expect(result, isNull);
+
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump();
+      },
+      () => MockClient.streaming((request, _) async {
+        await (request as http.Abortable).abortTrigger;
+        cancelled = true;
+        throw http.RequestAbortedException(request.url);
+      }),
+    );
+    expect(cancelled, isTrue);
+    expect(result, UploadResult.tryLater);
   });
 
   test('without a signed-in user the observation is left for later', () async {
