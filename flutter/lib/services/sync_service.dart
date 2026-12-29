@@ -29,11 +29,13 @@ class SyncService extends ChangeNotifier with WidgetsBindingObserver {
 
   static const _waitsForTermsKey = 'waits_for_terms';
   bool _waitsForTerms = false;
+  int _termsEpoch = 0;
 
   /// True from a sign-in until the app knows that the user has accepted the
   /// terms. Nothing is sent meanwhile, whatever asks for it. The phone stores it
   /// too, for [closedBeforeTerms].
   Future<void> setWaitsForTerms(bool waits) async {
+    _termsEpoch++;
     _waitsForTerms = waits;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_waitsForTermsKey, waits);
@@ -48,9 +50,13 @@ class SyncService extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   /// Asks the API again, because the app may be waiting only for an answer that
-  /// it did not get at the sign-in. Ends the wait if the user has accepted.
+  /// it did not get at the sign-in. Ends the wait if the user has accepted. An
+  /// answer that arrives after another sign-in is about the earlier session, so
+  /// it does not count.
   Future<bool> _termsAccepted() async {
+    final epoch = _termsEpoch;
     final userInfo = await AuthService().getUserInfo();
+    if (epoch != _termsEpoch) return false;
     if (userInfo?['terms_accepted_at'] == null) return false;
     await setWaitsForTerms(false);
     return true;

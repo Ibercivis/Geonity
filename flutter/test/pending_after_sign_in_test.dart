@@ -66,6 +66,9 @@ void main() {
   /// Holds that answer back until a test completes it.
   Completer<void>? userInfoHeld;
 
+  /// The answer to the next question about the terms, if a test holds it back.
+  Completer<http.Response>? userInfoAnswer;
+
   /// The answer to the next upload, if a test holds it back.
   Completer<http.Response>? answer;
 
@@ -77,6 +80,7 @@ void main() {
     uploads = 0;
     userInfoStatus = 200;
     userInfoHeld = null;
+    userInfoAnswer = null;
     answer = null;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(const MethodChannel('com.tekartik.sqflite'), database);
@@ -122,6 +126,9 @@ void main() {
           case '/api/users/authentication/login/':
             return http.Response(jsonEncode({'key': 'a-token'}), 200);
           case '/api/users/authentication/user/':
+            final earlier = userInfoAnswer;
+            userInfoAnswer = null;
+            if (earlier != null) return earlier.future;
             await userInfoHeld?.future;
             return http.Response(jsonEncode({'pk': 1, 'terms_accepted_at': termsAcceptedAt}),
                 userInfoStatus);
@@ -277,6 +284,30 @@ void main() {
         slow.complete(http.Response('{}', 401));
         await nextScreen(tester);
         expect(uploads, 2);
+      },
+    );
+  });
+
+  testWidgets('an answer about an earlier session does not end the wait of a new sign-in',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({AuthService.keyStorageKey: 'an-earlier-token'});
+    addTearDown(() => SyncService().setWaitsForTerms(false));
+    final slow = userInfoAnswer = Completer<http.Response>();
+    await signIn(
+      tester,
+      before: () {
+        unawaited(SyncService().setWaitsForTerms(true));
+        unawaited(SyncService().syncPendingObservations());
+      },
+      termsAcceptedAt: null,
+      then: () async {
+        expect(find.byType(ConsentScreen), findsOneWidget);
+
+        slow.complete(http.Response(
+            jsonEncode({'pk': 2, 'terms_accepted_at': '2026-10-01T10:00:00Z'}), 200));
+        await nextScreen(tester);
+        expect(uploads, 0);
+        expect(await SyncService().closedBeforeTerms(), isTrue);
       },
     );
   });
