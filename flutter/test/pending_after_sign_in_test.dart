@@ -1,0 +1,150 @@
+// When the observations kept on the phone are sent after a sign-in: at once if
+// the user has accepted the terms, and only after they accept them if not.
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:geonity/l10n/app_localizations.dart';
+import 'package:geonity/screens/consent_screen.dart';
+import 'package:geonity/screens/home_screen.dart';
+import 'package:geonity/screens/login_screen.dart';
+import 'package:geonity/services/sync_service.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart';
+
+import 'installed_version.dart';
+
+/// One row of `pending_observations`, as the app stores it.
+const pending = {
+  'id': 1,
+  'field_form_id': 1,
+  'project_id': 1,
+  'latitude': 41.6,
+  'longitude': -0.9,
+  'data_json': '{}',
+  'image_paths_json': '{}',
+  'audio_paths_json': '{}',
+  'created_at': '2026-11-03T09:30:00.000Z',
+  'attempts': 0,
+};
+
+/// Answers for the phone's database, which has [pending] in its queue.
+Future<Object?> database(MethodCall call) async {
+  final sql = (call.arguments is Map ? call.arguments['sql'] : null) as String? ?? '';
+  return switch (call.method) {
+    'getDatabasesPath' => '/databases',
+    'openDatabase' => 1,
+    'query' when sql.contains('user_version') => {
+        'columns': ['user_version'],
+        'rows': [[5]],
+      },
+    'query' when sql.contains('COUNT') => {
+        'columns': ['count'],
+        'rows': [[0]],
+      },
+    'query' when sql.contains('pending_observations') => {
+        'columns': pending.keys.toList(),
+        'rows': [pending.values.toList()],
+      },
+    'query' => {'columns': <String>[], 'rows': <List<Object?>>[]},
+    _ => null,
+  };
+}
+
+void main() {
+  late int uploads;
+
+  setUpAll(() => databaseFactory = databaseFactorySqflitePlugin);
+
+  setUp(() {
+    installAsInPubspec();
+    SharedPreferences.setMockInitialValues({});
+    uploads = 0;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('com.tekartik.sqflite'), database);
+  });
+
+  /// Waits for the next screen. pumpAndSettle would time out: HomeScreen keeps
+  /// an animation running.
+  Future<void> nextScreen(WidgetTester tester) async {
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  /// Signs in with a password as a user who accepted the terms at
+  /// [termsAcceptedAt], then runs [then].
+  Future<void> signIn(
+    WidgetTester tester, {
+    required String? termsAcceptedAt,
+    required Future<void> Function() then,
+  }) =>
+      http.runWithClient(() async {
+        await tester.pumpWidget(const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: LoginScreen(),
+        ));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextFormField).first, 'ana@geonity.test');
+        await tester.enterText(find.widgetWithText(TextFormField, 'Password'), 'a-password');
+        final button = find.widgetWithText(ElevatedButton, 'Sign in');
+        await tester.ensureVisible(button);
+        await tester.tap(button);
+        await nextScreen(tester);
+        await then();
+      }, () => MockClient((request) async {
+        switch (request.url.path) {
+          case '/api/users/authentication/login/':
+            return http.Response(jsonEncode({'key': 'a-token'}), 200);
+          case '/api/users/authentication/user/':
+            return http.Response(jsonEncode({'pk': 1, 'terms_accepted_at': termsAcceptedAt}), 200);
+          case '/api/users/consent/':
+            return http.Response('{}', 200);
+          case '/api/observations/':
+            uploads++;
+            return http.Response('{}', 201);
+        }
+        return http.Response('{}', 400);
+      }));
+
+  testWidgets('a user who has not accepted the terms sends nothing until they do', (tester) async {
+    await signIn(tester, termsAcceptedAt: null, then: () async {
+      expect(find.byType(ConsentScreen), findsOneWidget);
+      expect(uploads, 0);
+
+      // The link to the terms opens the browser, and the user comes back.
+      SyncService().didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await nextScreen(tester);
+      expect(find.byType(ConsentScreen), findsOneWidget);
+      expect(uploads, 0);
+
+      await tester.tap(find.text('Accept and continue'));
+      await nextScreen(tester);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(uploads, 1);
+    });
+  });
+
+  testWidgets('a user who accepted the terms before sends them at the sign-in', (tester) async {
+    await signIn(tester, termsAcceptedAt: '2026-10-01T10:00:00Z', then: () async {
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(uploads, 1);
+    });
+  });
+
+  testWidgets('two requests to sync at the same time send each observation once', (tester) async {
+    await signIn(tester, termsAcceptedAt: '2026-10-01T10:00:00Z', then: () async {
+      uploads = 0;
+      unawaited(SyncService().syncPendingObservations());
+      unawaited(SyncService().syncPendingObservations());
+      await nextScreen(tester);
+      expect(uploads, 1);
+    });
+  });
+}

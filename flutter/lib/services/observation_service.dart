@@ -9,6 +9,25 @@ import '../models/project.dart';
 import 'auth_service.dart';
 import '../utils/multilingual_utils.dart';
 
+/// What the answer to an upload means for an observation kept on the phone.
+enum UploadResult {
+  sent,
+
+  /// The API refused this observation, and would refuse it again.
+  refused,
+
+  /// Nothing is wrong with the observation: no network, nobody signed in, or an
+  /// API that accepts no uploads now.
+  tryLater;
+
+  static UploadResult fromStatus(int status) => switch (status) {
+        200 || 201 => sent,
+        401 || 408 || 429 => tryLater,
+        >= 400 && < 500 => refused,
+        _ => tryLater,
+      };
+}
+
 class ObservationService {
   final _authService = AuthService();
 
@@ -254,12 +273,33 @@ class ObservationService {
     required Map<String, dynamic> data,
     Map<String, List<File>>? images,
     Map<String, File>? audios,
+  }) async =>
+      await uploadObservation(
+        fieldFormId: fieldFormId,
+        latitude: latitude,
+        longitude: longitude,
+        data: data,
+        images: images,
+        audios: audios,
+      ) ==
+      UploadResult.sent;
+
+  /// [recordedAt] is when the user made an observation kept on the phone.
+  /// Without it, the observation is from now.
+  Future<UploadResult> uploadObservation({
+    required int fieldFormId,
+    required double latitude,
+    required double longitude,
+    required Map<String, dynamic> data,
+    Map<String, List<File>>? images,
+    Map<String, File>? audios,
+    DateTime? recordedAt,
   }) async {
     try {
       final key = await _authService.getToken();
       if (key == null) {
         debugPrint('No auth token available');
-        return false;
+        return UploadResult.tryLater;
       }
 
       var request = http.MultipartRequest(
@@ -272,7 +312,8 @@ class ObservationService {
 
       request.fields['field_form'] = fieldFormId.toString();
       request.fields['geoposition'] = 'POINT($longitude $latitude)';
-      request.fields['timestamp'] = DateTime.now().toUtc().toIso8601String();
+      request.fields['timestamp'] =
+          (recordedAt ?? DateTime.now()).toUtc().toIso8601String();
 
       // Solo claves numéricas (ids de pregunta): _formData también contiene
       // claves de control de la UI (_selected, _is_other, _other_text) que no
@@ -322,10 +363,10 @@ class ObservationService {
         debugPrint('Response body (truncated): ${response.body.substring(0, response.body.length > 200 ? 200 : response.body.length)}');
       }
 
-      return response.statusCode == 201 || response.statusCode == 200;
+      return UploadResult.fromStatus(response.statusCode);
     } catch (e) {
       debugPrint('Error creating observation: $e');
-      return false;
+      return UploadResult.tryLater;
     }
   }
 }

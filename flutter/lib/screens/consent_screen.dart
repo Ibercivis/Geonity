@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../config/app_config.dart';
 import '../l10n/app_localizations.dart';
 import '../services/auth_service.dart';
+import '../services/sync_service.dart';
 import 'home_screen.dart';
 
 class ConsentScreen extends StatefulWidget {
@@ -26,6 +29,8 @@ class _ConsentScreenState extends State<ConsentScreen> {
     setState(() => _isLoading = false);
 
     if (error == null) {
+      final sync = SyncService()..waitsForTerms = false;
+      unawaited(sync.syncPendingObservations());
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const HomeScreen()),
       );

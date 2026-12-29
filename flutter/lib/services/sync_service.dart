@@ -25,6 +25,10 @@ class SyncService extends ChangeNotifier with WidgetsBindingObserver {
 
   int _pendingCount = 0;
 
+  /// True from a sign-in until the app knows that the user has accepted the
+  /// terms. Nothing is sent meanwhile, whatever asks for it.
+  bool waitsForTerms = false;
+
   bool get isSyncing => _syncLock != null && !_syncLock!.isCompleted;
   int get pendingCount => _pendingCount;
 
@@ -74,20 +78,21 @@ class SyncService extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Uploads every pending observation silently in the background.
   Future<void> syncPendingObservations() async {
-    if (kIsWeb) return;
-    // C3: Atomic lock — if already syncing, wait for it to finish then return.
-    if (_syncLock != null && !_syncLock!.isCompleted) return;
-
-    final pending = await _offlineService.getPendingObservations();
-    if (pending.isEmpty) return;
-
+    if (kIsWeb || waitsForTerms) return;
+    // Take the lock before the first await. Otherwise two calls that overlap
+    // both read the queue, and each observation is sent twice.
+    if (isSyncing) return;
     _syncLock = Completer<void>();
-    notifyListeners();
 
+    var pending = const <Map<String, dynamic>>[];
     int synced = 0;
     try {
+      pending = await _offlineService.getPendingObservations();
+      if (pending.isEmpty) return;
+      notifyListeners();
+
       for (final obs in pending) {
-        // M3: Skip observations that have failed too many times.
+        // M3: Skip observations that the API has refused too many times.
         final attempts = obs['attempts'] as int? ?? 0;
         if (attempts >= 5) {
           debugPrint('SyncService: skipping observation ${obs['id']} after $attempts failed attempts');
@@ -120,20 +125,24 @@ class SyncService extends ChangeNotifier with WidgetsBindingObserver {
             if (f.existsSync()) audios[entry.key] = f;
           }
 
-          final success = await _observationService.createObservation(
+          final result = await _observationService.uploadObservation(
             fieldFormId: obs['field_form_id'] as int,
             latitude: obs['latitude'] as double,
             longitude: obs['longitude'] as double,
             data: data,
             images: images.isEmpty ? null : images,
             audios: audios.isEmpty ? null : audios,
+            recordedAt: DateTime.parse(obs['created_at'] as String),
           );
 
-          if (success) {
-            await _offlineService.removePendingObservation(obs['id'] as int);
-            synced++;
-          } else {
-            await _offlineService.incrementAttempts(obs['id'] as int);
+          switch (result) {
+            case UploadResult.sent:
+              await _offlineService.removePendingObservation(obs['id'] as int);
+              synced++;
+            case UploadResult.refused:
+              await _offlineService.incrementAttempts(obs['id'] as int);
+            case UploadResult.tryLater:
+              break;
           }
         } catch (e) {
           debugPrint('Error syncing observation ${obs['id']}: $e');
