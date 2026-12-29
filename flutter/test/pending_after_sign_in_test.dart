@@ -60,6 +60,9 @@ Future<Object?> database(MethodCall call) async {
 void main() {
   late int uploads;
 
+  /// The status of the answer that says if the user accepted the terms.
+  late int userInfoStatus;
+
   /// The answer to the next upload, if a test holds it back.
   Completer<http.Response>? answer;
 
@@ -69,6 +72,7 @@ void main() {
     installAsInPubspec();
     SharedPreferences.setMockInitialValues({});
     uploads = 0;
+    userInfoStatus = 200;
     answer = null;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(const MethodChannel('com.tekartik.sqflite'), database);
@@ -114,7 +118,8 @@ void main() {
           case '/api/users/authentication/login/':
             return http.Response(jsonEncode({'key': 'a-token'}), 200);
           case '/api/users/authentication/user/':
-            return http.Response(jsonEncode({'pk': 1, 'terms_accepted_at': termsAcceptedAt}), 200);
+            return http.Response(jsonEncode({'pk': 1, 'terms_accepted_at': termsAcceptedAt}),
+                userInfoStatus);
           case '/api/users/consent/':
             return http.Response('{}', 200);
           case '/api/observations/':
@@ -171,6 +176,18 @@ void main() {
         expect(await relaunch(tester), isNull);
         expect(find.byType(LoginScreen), findsOneWidget);
         expect(uploads, 0);
+      });
+    });
+
+    testWidgets('keeps the user signed in if they had accepted, and the API did not say so before',
+        (tester) async {
+      userInfoStatus = 503;
+      await signIn(tester, termsAcceptedAt: '2026-10-01T10:00:00Z', then: () async {
+        expect(find.byType(ConsentScreen), findsOneWidget);
+
+        userInfoStatus = 200;
+        expect(await relaunch(tester), 'a-token');
+        expect(find.byType(HomeScreen), findsOneWidget);
       });
     });
 

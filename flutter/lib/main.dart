@@ -219,12 +219,18 @@ class _AuthCheckState extends State<AuthCheck> {
   Future<void> _checkAuth() async {
     final mustUpdate = await updateRequired();
     var loggedIn = await _authService.isLoggedIn();
-    // The user closed the app without accepting the terms. They sign in again,
-    // which opens ConsentScreen. Opening it from here would trap a user whose
-    // token is no longer valid, because that screen has no way out.
+    // The app closed before it knew that the user had accepted the terms. If
+    // they have not, they sign in again, which opens ConsentScreen. Opening it
+    // from here would trap a user whose token is no longer valid, because that
+    // screen has no way out.
     if (!mustUpdate && loggedIn && await SyncService().closedBeforeTerms()) {
-      await _authService.logout();
-      loggedIn = false;
+      final userInfo = await _authService.getUserInfo();
+      if (userInfo?['terms_accepted_at'] != null) {
+        await SyncService().setWaitsForTerms(false);
+      } else {
+        await _authService.logout();
+        loggedIn = false;
+      }
     }
     if (!mounted) return;
     if (!mustUpdate) widget.onBuildAccepted();
