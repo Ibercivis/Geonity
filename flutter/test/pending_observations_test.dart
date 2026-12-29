@@ -1,5 +1,8 @@
 // What the app stores about an observation that it keeps on the phone, and what
 // it does with it after each answer of the API.
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geonity/services/auth_service.dart';
@@ -21,6 +24,12 @@ void main() {
   /// The failed attempts of the one observation on the phone.
   late int attempts;
 
+  /// The photos of that observation, as the database stores them.
+  late String imagePaths;
+
+  /// The folder that the phone gives the app for its files.
+  late Directory documents;
+
   /// What the app writes in the database.
   late List<MethodCall> writes;
 
@@ -28,6 +37,12 @@ void main() {
     installAsInPubspec();
     SharedPreferences.setMockInitialValues({AuthService.keyStorageKey: 'a-token'});
     attempts = 0;
+    imagePaths = '{}';
+    documents = Directory.systemTemp.createTempSync();
+    addTearDown(() => documents.deleteSync(recursive: true));
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('plugins.flutter.io/path_provider'),
+            (_) async => documents.path);
     writes = [];
     databaseFactory = databaseFactorySqflitePlugin;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -56,7 +71,7 @@ void main() {
             'latitude': 41.6,
             'longitude': -0.9,
             'data_json': '{}',
-            'image_paths_json': '{}',
+            'image_paths_json': imagePaths,
             'audio_paths_json': '{}',
             'created_at': '2026-11-03T09:30:00.000Z',
             'attempts': attempts,
@@ -132,6 +147,17 @@ void main() {
 
     test('uses the date it was made', () async {
       expect(await sync(201), [contains('2026-11-03T09:30:00.000Z')]);
+    });
+
+    test('includes its photo after iOS moved the folder of the app', () async {
+      File('${documents.path}/offline_images/1/5_tree.jpg')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('a photo');
+      imagePaths = jsonEncode({
+        '401': ['/before-the-update/Documents/offline_images/1/5_tree.jpg'],
+      });
+
+      expect(await sync(201), [contains('filename="5_tree.jpg"')]);
     });
 
     test('uses the same identifier in each attempt', () async {

@@ -68,6 +68,9 @@ void main() {
     uploads = 0;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(const MethodChannel('com.tekartik.sqflite'), database);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('plugins.flutter.io/path_provider'),
+            (_) async => '/documents');
   });
 
   /// Waits for the next screen. pumpAndSettle would time out: HomeScreen keeps

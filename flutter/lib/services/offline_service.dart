@@ -414,7 +414,24 @@ class OfflineService {
   Future<List<Map<String, dynamic>>> getPendingObservations() async {
     if (kIsWeb) return [];
     final db = await database;
-    return db.query('pending_observations', orderBy: 'created_at ASC');
+    final rows =
+        await db.query('pending_observations', orderBy: 'created_at ASC');
+    if (rows.isEmpty) return rows;
+    // iOS moves the app's folder on every update, so the folder in the stored
+    // paths may be an old one.
+    final dir = await getApplicationDocumentsDirectory();
+    String inCurrentFolder(Object? json) =>
+        ((json as String?) ?? '{}').replaceAllMapped(
+            RegExp(r'"[^"]*/(offline_(?:images|audios)/)'),
+            (match) => '"${dir.path}/${match[1]}');
+    return [
+      for (final row in rows)
+        {
+          ...row,
+          'image_paths_json': inCurrentFolder(row['image_paths_json']),
+          'audio_paths_json': inCurrentFolder(row['audio_paths_json']),
+        },
+    ];
   }
 
   Future<void> removePendingObservation(int id) async {
