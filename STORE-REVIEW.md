@@ -7,6 +7,10 @@ Before you submit the release, do these things:
 
 - Raise the build number in `flutter/pubspec.yaml` above the last one in each store. The API compares
   that number with the oldest build it accepts.
+- Test the update on an Android phone and on an iPhone. Install the published build, save an
+  observation with a photo and without a network, and then install the new build over it. Connect the
+  phone, and check that the observation reaches the API with its photo. The update changes the
+  database on the phone, and iOS can move the folder that has the photos.
 - Check that the sign-in with an Ibercivis account works in production. There,
   `GET /api/users/authentication/sign-in-options/` has to answer with an `app_sign_in` that is not
   null. If it is null, step 3 below ends in "not available on this server", and a reviewer cannot
